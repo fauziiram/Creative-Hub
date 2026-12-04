@@ -5,7 +5,6 @@ import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import path from "node:path";
 import { downloadWhisperModel, installWhisperCpp, transcribe, type WhisperModel } from "@remotion/install-whisper-cpp";
-import { getSilentParts } from "@remotion/renderer";
 import type { KataWhisper } from "../suara/selaras";
 
 const require = createRequire(import.meta.url);
@@ -62,6 +61,45 @@ export const hashBerkas = (berkas: string) =>
       .on("error", reject);
   });
 
+/**
+ * Awal dan akhir bagian bersuara dari WAV PCM 16-bit mono: jendela 20 ms
+ * pertama dan terakhir yang lebih keras dari ambang (dBFS).
+ */
+export const cariBagianBersuara = (wav: Buffer, sampleRate: number, ambangDb = -40) => {
+  let p = 12;
+  let data = wav.subarray(44);
+  while (p + 8 <= wav.length) {
+    const id = wav.toString("ascii", p, p + 4);
+    const ukuran = wav.readUInt32LE(p + 4);
+    if (id === "data") {
+      data = wav.subarray(p + 8, Math.min(wav.length, p + 8 + ukuran));
+      break;
+    }
+    p += 8 + ukuran + (ukuran % 2);
+  }
+  const n = Math.floor(data.length / 2);
+  const durasi = n / sampleRate;
+  const jendela = Math.round(sampleRate * 0.02);
+  const ambang = 32768 * Math.pow(10, ambangDb / 20);
+  let pertama = -1;
+  let terakhir = -1;
+  for (let w = 0; w * jendela < n; w++) {
+    let jumlah = 0;
+    const akhirW = Math.min(n, (w + 1) * jendela);
+    for (let i = w * jendela; i < akhirW; i++) {
+      const v = data.readInt16LE(i * 2);
+      jumlah += v * v;
+    }
+    const rms = Math.sqrt(jumlah / Math.max(1, akhirW - w * jendela));
+    if (rms > ambang) {
+      if (pertama < 0) pertama = w;
+      terakhir = w;
+    }
+  }
+  if (pertama < 0) return { awal: 0, akhir: durasi, durasi };
+  return { awal: (pertama * jendela) / sampleRate, akhir: Math.min(durasi, ((terakhir + 1) * jendela) / sampleRate), durasi };
+};
+
 export type HasilPraproses = {
   /** WAV 48 kHz untuk render. */
   narasi: string;
@@ -79,14 +117,18 @@ export type HasilPraproses = {
  */
 export const praprosesAudio = async (masuk: string, folder: string): Promise<HasilPraproses> => {
   mkdirSync(folder, { recursive: true });
-  const { audibleParts, durationInSeconds } = await getSilentParts({ src: path.resolve(masuk), noiseThresholdInDecibels: -40, minDurationInSeconds: 0.3 });
+  const ff = pathFfmpeg();
+  // Deteksi hening sendiri dari PCM 16 kHz (tidak bergantung pada filter ffmpeg tertentu).
+  const penuh = path.join(folder, "narasi-penuh-16k.wav");
+  await jalankan(ff, ["-y", "-hide_banner", "-loglevel", "error", "-i", masuk, "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", penuh]);
+  const { awal: awalSuara, akhir: akhirSuara, durasi: durationInSeconds } = cariBagianBersuara(readFileSync(penuh), 16000);
+  rmSync(penuh, { force: true });
   const sisa = 0.25;
-  const awal = audibleParts.length ? Math.max(0, audibleParts[0].startInSeconds - sisa) : 0;
-  const akhir = audibleParts.length ? Math.min(durationInSeconds, audibleParts[audibleParts.length - 1].endInSeconds + sisa) : durationInSeconds;
+  const awal = Math.max(0, awalSuara - sisa);
+  const akhir = Math.min(durationInSeconds, akhirSuara + sisa);
   const narasi = path.join(folder, "narasi.wav");
   const whisper = path.join(folder, "narasi-16k.wav");
   const potong = ["-ss", awal.toFixed(3), "-to", akhir.toFixed(3)];
-  const ff = pathFfmpeg();
   await jalankan(ff, ["-y", "-hide_banner", "-loglevel", "error", "-i", masuk, ...potong, "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", narasi]);
   await jalankan(ff, ["-y", "-hide_banner", "-loglevel", "error", "-i", masuk, ...potong, "-ar", "16000", "-ac", "1", "-c:a", "pcm_s16le", whisper]);
   return {
