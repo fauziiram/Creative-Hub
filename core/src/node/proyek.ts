@@ -80,6 +80,21 @@ export const bacaProyek = (folder: string): Proyek => {
  * Menyusun props renderer. Tanpa rekaman, waktu kata diperkirakan dari
  * kecepatan bicara seri, jadi storyboard tetap bisa dipratinjau.
  */
+/** Berkas review versi turunan untuk satu rasio, misalnya 03-storyboard/turunan-9x16.json. */
+export const berkasTurunan = (folder: string, rasio: RasioId) => path.join(folder, "03-storyboard", `turunan-${rasio.replace(":", "x")}.json`);
+
+/** Data scene khusus rasio turunan (heading pendek, aset yang disusun ulang). */
+export const timpaTurunan = (folder: string, rasio: RasioId): Record<string, Record<string, unknown>> => {
+  const f = berkasTurunan(folder, rasio);
+  if (!existsSync(f)) return {};
+  const t = bacaJson(f) as { scene?: Record<string, { timpa?: Record<string, unknown> }> };
+  return Object.fromEntries(Object.entries(t.scene ?? {}).flatMap(([id, x]) => (x.timpa && Object.keys(x.timpa).length ? [[id, x.timpa]] : [])));
+};
+
+/**
+ * Menyusun props renderer. Rasio selain format video memakai data scene
+ * turunan (jika ada) di atas scene utama.
+ */
 export const buatProps = (p: Proyek, o: { rasio?: RasioId; debug_safezone?: boolean } = {}): VideoProps => {
   if (!p.scenes) throw new Error("Belum ada 03-storyboard/storyboard.json");
   const bible = p.seri?.bible ?? BibleSchema.parse({ bahasa: "id", tema: "cetak-biru", kecepatan_bicara_kpd: 2.5, rasio_bawaan: [p.video.ide.format], transisi: "fade" });
@@ -87,12 +102,15 @@ export const buatProps = (p: Proyek, o: { rasio?: RasioId; debug_safezone?: bool
   if (transkrip.kalimat.length !== p.naskah.kalimat.length) {
     throw new Error(`Transkrip punya ${transkrip.kalimat.length} kalimat, naskah ${p.naskah.kalimat.length}. Naskah berubah setelah rekaman? Jalankan ulang "hub suara".`);
   }
+  const rasio = o.rasio ?? p.video.ide.format;
+  const timpa = rasio !== p.video.ide.format ? timpaTurunan(p.folder, rasio) : {};
+  const scenes = p.scenes.map((s) => (timpa[s.id] ? SceneSchema.parse({ ...s, ...timpa[s.id] }) : s));
   return VideoPropsSchema.parse({
     judul: p.video.judul,
-    rasio: o.rasio ?? p.video.ide.format,
+    rasio,
     debug_safezone: o.debug_safezone ?? false,
     bible,
     transkrip,
-    scenes: p.scenes,
+    scenes,
   });
 };

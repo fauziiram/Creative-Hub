@@ -7,6 +7,7 @@ import { Render } from "./layar/Render";
 import { Seri, SeriBaru } from "./layar/Seri";
 import { Storyboard } from "./layar/Storyboard";
 import { Suara } from "./layar/Suara";
+import { Turunan } from "./layar/Turunan";
 import { TAHAP, useRute, type Tahap } from "./rute";
 
 /** Tahap bawaan saat video dibuka tanpa tahap: tahap langkah berikutnya. */
@@ -15,9 +16,10 @@ const tahapBawaan = (d: DataVideo): Tahap => {
   return no >= 1 && no <= 5 ? TAHAP[no - 1] : "render";
 };
 
-const LayarVideo = ({ id, tahap }: { id: string; tahap?: string }) => {
+const LayarVideo = ({ id, tahap, rasio }: { id: string; tahap?: string; rasio?: string }) => {
   const { data: d, galat, muat } = useData<DataVideo>(`/api/video/${encodeURIComponent(id)}`, { selama: (x) => jobAktif(x.jobs).length > 0 });
-  const kini = TAHAP.includes(tahap as Tahap) ? (tahap as Tahap) : d ? tahapBawaan(d) : "ide";
+  const turunan = tahap === "turunan" && rasio;
+  const kini = turunan ? "render" : TAHAP.includes(tahap as Tahap) ? (tahap as Tahap) : d ? tahapBawaan(d) : "ide";
   const ulang = () => void muat();
 
   return (
@@ -42,7 +44,7 @@ const LayarVideo = ({ id, tahap }: { id: string; tahap?: string }) => {
           {kini === "naskah" && <Naskah d={d} muat={ulang} />}
           {kini === "storyboard" && <Storyboard d={d} muat={ulang} />}
           {kini === "suara" && <Suara d={d} muat={ulang} />}
-          {kini === "render" && <Render d={d} muat={ulang} />}
+          {kini === "render" && (turunan ? <Turunan key={rasio} d={d} muat={ulang} rasio={rasio} /> : <Render d={d} muat={ulang} />)}
         </>
       )}
     </>
@@ -50,12 +52,12 @@ const LayarVideo = ({ id, tahap }: { id: string; tahap?: string }) => {
 };
 
 export const App = () => {
-  const [a, b, c] = useRute();
+  const [a, b, c, e] = useRute();
   if (!a) return <Beranda />;
   if (a === "baru") return <Ide />;
   if (a === "seri-baru") return <SeriBaru />;
   if (a === "seri" && b) return <Seri key={b} id={b} />;
-  if (a === "video" && b) return <LayarVideo key={b} id={b} tahap={c} />;
+  if (a === "video" && b) return <LayarVideo key={b} id={b} tahap={c} rasio={e} />;
   return (
     <>
       <Bilah remah="Studio" />

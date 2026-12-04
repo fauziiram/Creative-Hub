@@ -4,6 +4,7 @@ import { msKeFrame, RASIO } from "@creative-hub/core";
 import { formatDurasi, formatUkuran, GalatPermintaan, minta, type DataVideo, type HasilQc } from "../api";
 import { Pratinjau } from "../komponen/pratinjau";
 import { PanelMetadata, PilihThumbnail } from "../komponen/unggah";
+import { hrefTurunan } from "./Turunan";
 import { DaftarQc, Galat, StatusJob, Usang, sedangJalan } from "../komponen/umum";
 import { hrefTahap } from "../rute";
 
@@ -11,7 +12,7 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
   const id = d.video.id;
   const pemutar = useRef<PlayerRef>(null);
   const [galat, setGalat] = useState<{ pesan: string; hasil?: HasilQc[] } | null>(null);
-  const [rasio, setRasio] = useState<string>(d.ide.format);
+  const rasio = d.ide.format;
   const jalan = sedangJalan(d.jobs, ["render"]);
   const g = d.video.gerbang;
   const qc = d.qc.render;
@@ -141,6 +142,23 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
             </section>
           )}
 
+          {d.turunan.length > 0 && (
+            <section className="blok">
+              <h2 style={{ fontSize: 16 }}>Versi rasio lain</h2>
+              <p className="redup" style={{ fontSize: 14 }}>
+                Turunan dari storyboard {d.ide.format}. Setiap scene wajib kamu lihat di rasio itu sebelum render final.
+              </p>
+              <div className="aksi" style={{ flexWrap: "wrap" }}>
+                {d.turunan.map((t) => (
+                  <a key={t.rasio} className="tombol" href={hrefTurunan(id, t.rasio)}>
+                    <span className={`titik ${t.render?.status === "disetujui" ? "hijau" : t.siap ? "hijau" : t.disetujui ? "oranye" : "abu"}`} />
+                    Versi {t.rasio} · {t.render?.status === "disetujui" ? "selesai" : `${t.disetujui}/${t.total} scene${t.belum_muat ? ` · ${t.belum_muat} belum muat` : ""}${t.galat ? ` · ${t.galat}` : ""}`}
+                  </a>
+                ))}
+              </div>
+            </section>
+          )}
+
           <PilihThumbnail d={d} muat={muat} />
           <PanelMetadata d={d} muat={muat} />
         </div>
@@ -180,18 +198,6 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
               </span>
             </div>
           )}
-
-          <label className="medan">
-            <span>Rasio</span>
-            <select value={rasio} onChange={(e) => setRasio(e.target.value)}>
-              {Object.keys(RASIO).map((r) => (
-                <option key={r} value={r}>
-                  {r}
-                  {r === d.ide.format ? " · format video" : ""}
-                </option>
-              ))}
-            </select>
-          </label>
 
           {berkasFinal && !usangRender.length && (
             disetujui ? (

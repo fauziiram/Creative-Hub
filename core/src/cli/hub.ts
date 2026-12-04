@@ -21,6 +21,12 @@ import {
   formatWaktu,
   keadaanMetadata,
   tahapMetadata,
+  asetTurunan,
+  bacaTurunan,
+  keadaanTurunan,
+  setujuiRenderTurunan,
+  setujuiSceneTurunan,
+  ubahTimpaTurunan,
   daftarVideo,
   formatQc,
   GerbangDitolak,
@@ -219,6 +225,43 @@ const setujui_ = (p: Proyek) => {
   log(`✓ Gerbang ${tahap} disetujui.`);
 };
 
+/** Versi turunan: hub turunan <video> [setujui s1 s2 | aset s6 | heading s9 "teks" | render] --rasio 9:16 */
+const turunan = async (p: Proyek) => {
+  const format = p.video.ide.format as RasioId;
+  const rasio = (values.rasio ?? (format === "16:9" ? "9:16" : "16:9")) as RasioId;
+  if (!(RASIO_IDS as readonly string[]).includes(rasio)) gagal(`Rasio "${rasio}" tidak dikenal. Pilihan: ${RASIO_IDS.join(", ")}`);
+  const [aksi, ...arg] = positionals.slice(2);
+  if (aksi === "setujui") {
+    if (!arg.length) gagal(`Pemakaian: hub turunan ${p.video.id} setujui s1 s2 ... --rasio ${rasio}`);
+    setujuiSceneTurunan(p.folder, rasio, arg);
+  } else if (aksi === "aset") {
+    if (!arg[0]) gagal(`Pemakaian: hub turunan ${p.video.id} aset <scene> --rasio ${rasio}`);
+    log(`Menyusun ulang aset ${arg[0]} untuk ${rasio}…`);
+    await asetTurunan(p.folder, rasio, arg[0], konteks());
+  } else if (aksi === "heading") {
+    if (!arg[0]) gagal(`Pemakaian: hub turunan ${p.video.id} heading <scene> "heading pendek" --rasio ${rasio} (tanpa teks: kembali ke heading utama)`);
+    const { heading: _h, ...sisa } = bacaTurunan(p.folder, rasio).scene[arg[0]]?.timpa ?? {};
+    ubahTimpaTurunan(p.folder, rasio, arg[0], arg[1] ? { ...sisa, heading: arg[1] } : sisa);
+  } else if (aksi === "render") {
+    setujuiRenderTurunan(p.folder, rasio);
+    return log(`✓ Render ${rasio} disetujui.`);
+  } else if (aksi) gagal(`Aksi "${aksi}" tidak dikenal: setujui, aset, heading, render`);
+
+  const k = keadaanTurunan(p.folder, rasio);
+  log(`Versi ${rasio} dari video ${format} · ${k.disetujui}/${k.scenes.length} scene disetujui${k.kaku ? ` · ${k.kaku} aturan kaku gagal` : ""}\n`);
+  for (const s of k.scenes) {
+    const tanda = s.status === "disetujui" ? "✓" : s.status === "usang" ? "!" : "·";
+    log(`${tanda} ${s.id.padEnd(4)} ${s.template.padEnd(9)} ${s.status.padEnd(12)} ${s.heading}${s.ditimpa.length ? `  [khusus ${rasio}: ${s.ditimpa.join(", ")}]` : ""}`);
+    for (const m of s.masalah) log(`       ${m.jenis === "kaku" ? "✗" : "~"} ${m.pesan}`);
+  }
+  const kaku = k.scenes.filter((s) => s.masalah.some((m) => m.jenis === "kaku")).map((s) => s.id);
+  const siapSetuju = k.scenes.filter((s) => s.status !== "disetujui" && !kaku.includes(s.id)).map((s) => s.id);
+  log("");
+  if (kaku.length) log(`Belum muat: ${kaku.join(", ")}. Susun ulang asetnya: hub turunan ${p.video.id} aset ${kaku[0]} --rasio ${rasio}`);
+  if (siapSetuju.length) log(`Tinjau dulu (hub still ${p.video.id} --rasio ${rasio}), lalu: hub turunan ${p.video.id} setujui ${siapSetuju.join(" ")} --rasio ${rasio}`);
+  if (k.siap) log(`✓ Siap render: hub render ${p.video.id} --rasio ${rasio}${k.render ? `\nRender terakhir: ${k.render.berkas} (${k.render.status})` : ""}`);
+};
+
 const cekAset = (p: Proyek) => {
   const ids = positionals.slice(2);
   const { keadaan: k } = tulisRingkasan(p.folder);
@@ -304,6 +347,8 @@ const BANTUAN = `Pemakaian: npm run hub -- <perintah> <video> [opsi]
   storyboard <video>        naskah terkunci → 03-storyboard/storyboard.json
   aset       <video> [--scene s03]  data aset per scene (kode diperiksa parser)
   metadata   <video>        judul, deskripsi, chapter, tag → 05-render/metadata.md
+  turunan    <video> [--rasio 9:16]   review versi rasio lain, per scene
+             setujui s1 s2 | aset s6 | heading s9 "teks pendek" | render
   biaya                     ringkasan token dan biaya LLM
          --ulang            abaikan cache LLM
 
@@ -356,7 +401,7 @@ try {
     process.exit(perintah ? 1 : 0);
   }
   const folderVideo = cariFolderVideo(kunci);
-  const tahapAi: Record<string, (p: Proyek) => unknown> = { alur, naskah, revisi, kunci: kunci_(false), "buka-kunci": kunci_(true), storyboard, aset, metadata, status, setujui: setujui_, "cek-aset": cekAset };
+  const tahapAi: Record<string, (p: Proyek) => unknown> = { alur, naskah, revisi, kunci: kunci_(false), "buka-kunci": kunci_(true), storyboard, aset, metadata, turunan, status, setujui: setujui_, "cek-aset": cekAset };
   // Tahap awal belum punya naskah/storyboard lengkap, jadi tidak lewat bacaProyek penuh.
   const proyekRingan = (): Proyek => ({ folder: folderVideo, video: JSON.parse(readFileSync(path.join(folderVideo, "video.json"), "utf8")), seri: null, naskah: null as never, scenes: null, transkrip: null });
   /** README.md dan langkah berikutnya selalu mengikuti isi folder, juga saat perintah gagal. */

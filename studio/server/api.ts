@@ -26,7 +26,12 @@ import {
   aturKunci,
   bacaKeadaan,
   bacaThumbnail,
+  bacaTurunan,
   keadaanMetadata,
+  keadaanTurunan,
+  setujuiRenderTurunan,
+  setujuiSceneTurunan,
+  ubahTimpaTurunan,
   ubahMetadata,
   bacaProyek,
   buatProps,
@@ -200,6 +205,7 @@ export const dataVideo = (id: string, indeks: Indeks) => {
     qc: { storyboard: qc("storyboard"), render: qc("render") },
     render: daftarBerkas(path.join(folder, "05-render"), /\.mp4$/i).filter((f) => !f.nama.includes("-mentah")),
     metadata: keadaanMetadata(folder),
+    turunan: ringkasTurunan(folder, k.video.ide.format),
     thumbnail: bacaThumbnail(folder),
     jobs: indeks.job.daftar(id, 15),
   };
@@ -220,6 +226,32 @@ const dataSeri = (id: string, indeks: Indeks) => {
 // ---------- Rute ----------
 type Konteks = { indeks: Indeks; antrean: Antrean };
 type Penangan = (m: RegExpMatchArray, req: IncomingMessage, k: Konteks) => Promise<unknown> | unknown;
+
+/** "9x16" di URL → "9:16". */
+const rasioUrl = (x: string): RasioId => {
+  const r = x.replace("x", ":");
+  if (!(RASIO_IDS as readonly string[]).includes(r)) throw new GalatApi(400, `Rasio ${x} tidak dikenal`);
+  return r as RasioId;
+};
+
+/** Status singkat versi turunan: rasio lawan format utama, ditambah yang sudah pernah direview. */
+const ringkasTurunan = (folder: string, format: string) =>
+  RASIO_IDS.filter((r) => r !== format && (r === (format === "16:9" ? "9:16" : "16:9") || existsSync(path.join(folder, "03-storyboard", `turunan-${r.replace(":", "x")}.json`)))).map((rasio) => {
+    try {
+      const k = keadaanTurunan(folder, rasio);
+      return { rasio, total: k.scenes.length, disetujui: k.disetujui, belum_muat: k.scenes.filter((s) => s.masalah.some((m) => m.jenis === "kaku")).length, siap: k.siap, render: k.render, galat: null };
+    } catch (e) {
+      return { rasio, total: 0, disetujui: 0, belum_muat: 0, siap: false, render: bacaTurunan(folder, rasio).render ?? null, galat: e instanceof Error ? e.message : String(e) };
+    }
+  });
+
+const jawabTurunan = (folder: string, rasio: RasioId) => {
+  try {
+    return keadaanTurunan(folder, rasio);
+  } catch (e) {
+    throw new GalatApi(400, e instanceof Error ? e.message : String(e));
+  }
+};
 
 const segarkan = (k: Konteks, id: string) => {
   try {
@@ -374,6 +406,42 @@ export const RUTE: [string, RegExp, Penangan][] = [
       aturKunci(folderVideo(m[1]), false);
       segarkan(k, m[1]);
       return dataVideo(m[1], k.indeks);
+    },
+  ],
+  [
+    "GET",
+    /^\/api\/video\/([^/]+)\/turunan\/([0-9x]+)$/,
+    async (m) => jawabTurunan(folderVideo(m[1]), rasioUrl(m[2])),
+  ],
+  [
+    "POST",
+    /^\/api\/video\/([^/]+)\/turunan\/([0-9x]+)\/setujui$/,
+    async (m, req, k) => {
+      const b = await bacaBody<{ ids?: string[]; render?: boolean }>(req);
+      const folder = folderVideo(m[1]);
+      try {
+        if (b.render) setujuiRenderTurunan(folder, rasioUrl(m[2]));
+        else setujuiSceneTurunan(folder, rasioUrl(m[2]), b.ids ?? []);
+      } catch (e) {
+        throw new GalatApi(400, e instanceof Error ? e.message : String(e));
+      }
+      segarkan(k, m[1]);
+      return jawabTurunan(folder, rasioUrl(m[2]));
+    },
+  ],
+  [
+    "PUT",
+    /^\/api\/video\/([^/]+)\/turunan\/([0-9x]+)\/scene\/([a-z0-9_-]+)$/i,
+    async (m, req, k) => {
+      const b = await bacaBody<{ timpa: Record<string, unknown> | null }>(req);
+      const folder = folderVideo(m[1]);
+      try {
+        ubahTimpaTurunan(folder, rasioUrl(m[2]), m[3], b.timpa);
+      } catch (e) {
+        throw new GalatApi(400, e instanceof Error ? e.message : String(e));
+      }
+      segarkan(k, m[1]);
+      return jawabTurunan(folder, rasioUrl(m[2]));
     },
   ],
   [

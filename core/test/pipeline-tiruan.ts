@@ -71,9 +71,9 @@ export const penyediaPipeline = () =>
 type Node = typeof import("../src/node");
 
 /** Menjalankan pipeline AI sampai storyboard beraset. */
-export const jalankanPipeline = async (node: Node, o: { sensitif?: boolean; judul?: string } = {}) => {
+export const jalankanPipeline = async (node: Node, o: { sensitif?: boolean; judul?: string; format?: "9:16" | "16:9" } = {}) => {
   const k = { penyedia: penyediaPipeline(), model: () => "tiruan", tanpaCache: true };
-  const folder = node.buatVideo({ ide: "Kenapa aplikasi lambat dan bagaimana cache membantu", seri: "uji", durasi: 30, sensitif: o.sensitif, judul: o.judul });
+  const folder = node.buatVideo({ ide: "Kenapa aplikasi lambat dan bagaimana cache membantu", seri: "uji", durasi: 30, sensitif: o.sensitif, judul: o.judul, format: o.format });
   await node.tahapAlur(folder, k);
   await node.tahapNaskah(folder, k);
   await expect(node.tahapStoryboard(folder, k)).rejects.toThrow(/belum terkunci/);

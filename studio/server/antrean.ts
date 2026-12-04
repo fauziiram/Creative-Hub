@@ -6,6 +6,7 @@
 import path from "node:path";
 import {
   buatThumbnail,
+  asetTurunan,
   KONTEN,
   konteksBawaan,
   prosesSuara,
@@ -24,7 +25,7 @@ import {
 import type { RasioId } from "@creative-hub/core";
 import type { Indeks } from "./indeks";
 
-export const JENIS_JOB = ["alur", "naskah", "revisi", "storyboard", "aset", "suara", "render", "metadata", "thumbnail"] as const;
+export const JENIS_JOB = ["alur", "naskah", "revisi", "storyboard", "aset", "suara", "render", "metadata", "thumbnail", "aset-turunan"] as const;
 export type JenisJob = (typeof JENIS_JOB)[number];
 
 type Masukan = { indeks?: number; instruksi?: string; scene?: string; ulang?: boolean; model?: string; paksa?: boolean; rekaman?: string; rasio?: RasioId; draf?: boolean; posisi?: number };
@@ -81,6 +82,12 @@ const PELAKSANA: Record<JenisJob, Pelaksana> = {
   thumbnail: async (f, m, l) => {
     if (!m.scene) throw new Error("Pilih scene untuk thumbnail");
     return buatThumbnail(f, { ...l, scene: m.scene, posisi: m.posisi, rasio: m.rasio });
+  },
+  "aset-turunan": async (f, m, l, k) => {
+    if (!m.scene || !m.rasio) throw new Error("Butuh scene dan rasio");
+    l.progres(0.1, `Aset ${m.scene} untuk ${m.rasio}`);
+    await asetTurunan(f, m.rasio, m.scene, k());
+    return { scene: m.scene, rasio: m.rasio };
   },
   render: async (f, m, l) => {
     try {

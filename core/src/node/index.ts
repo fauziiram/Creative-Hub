@@ -8,3 +8,4 @@ export * from "./gerbang";
 export * from "./ringkasan";
 export * from "./pipeline";
 export * from "./metadata";
+export * from "./turunan";

@@ -19,6 +19,7 @@ import { periksaVideo } from "../schema/validasi";
 import { cariUsang, hitungSidik, sidikRender, type Sidik, type Usang } from "./jejak";
 import { aturKunci, bacaSeri, bacaVideo, butuhAset, tulisVideo, type Seri, type VideoJson } from "./produksi";
 import { bacaProyek, buatProps, KONTEN, ROOT } from "./proyek";
+import { catatRenderTurunan, keadaanTurunan, versiRenderTurunan } from "./turunan";
 
 const bacaJson = <T>(f: string): T | null => (existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as T) : null);
 const tulisJson = (f: string, isi: unknown) => {
@@ -204,6 +205,18 @@ export const periksaKualitas = (folder: string, tujuan: Tujuan, o: { rasio?: Ras
       for (const g of ["alur", "storyboard"] as const)
         if (k.video.gerbang[g]?.status !== "disetujui") t(tegas, "8.1-3", g, `Gerbang ${g} belum disetujui. Jalankan hub setujui ${k.video.id} ${g}`);
     });
+
+    // Versi turunan: setiap scene direview di rasio itu (PRD F29, §8.9-2).
+    if (rasio !== k.video.ide.format)
+      grup((t) => {
+        try {
+          for (const s of keadaanTurunan(folder, rasio).scenes)
+            if (s.status !== "disetujui")
+              t(tegas, "F29", `turunan-${rasio}/${s.id}`, s.status === "usang" ? "Scene berubah setelah direview di rasio ini; review ulang" : `Belum direview di ${rasio}. Lihat: hub turunan ${k.video.id} --rasio ${rasio}`);
+        } catch (e) {
+          t("kaku", "F29", `turunan-${rasio}`, e instanceof Error ? e.message : String(e));
+        }
+      });
 
     // Suara (PRD §8.7-6).
     grup((t) => {
@@ -393,13 +406,15 @@ export const catatSuara = (folder: string, skor: number) => {
 /** Nama hasil render: seri, video, rasio, versi (PRD §8.9-4). */
 export const namaRender = (folder: string, rasio: RasioId, draf: boolean) => {
   const v = bacaVideo(folder);
-  const versi = (v.gerbang.render?.versi ?? 0) + 1;
+  const versi = rasio === v.ide.format ? (v.gerbang.render?.versi ?? 0) + 1 : versiRenderTurunan(folder, rasio);
   return { nama: `${v.seri ?? "lepas"}-${v.id}-${rasio.replace(":", "x")}${draf ? "-draf" : `-v${versi}`}.mp4`, versi };
 };
 
 /** Dipanggil setelah render final selesai: gerbang render menunggu review. */
 export const catatRender = (folder: string, o: { berkas: string; versi: number; rasio: RasioId }) => {
   const v = bacaVideo(folder);
+  // Render rasio turunan dicatat di berkas turunannya; gerbang render milik format utama.
+  if (o.rasio !== v.ide.format) return catatRenderTurunan(folder, o.rasio, o);
   const sidik = hitungSidik(folder, v.ide);
   v.gerbang.render = { status: "menunggu review", versi: o.versi, rasio: o.rasio, berkas: path.relative(folder, o.berkas).replace(/\\/g, "/"), pada: new Date().toISOString() };
   v.jejak = { ...v.jejak, render: { isi: sidikRender(sidik) } };

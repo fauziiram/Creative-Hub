@@ -150,3 +150,28 @@ npm run hub -- thumbnail index --scene s03 --posisi 0.6   # → 05-render/thumbn
 - `metadata.md` siap tempel; `metadata.json` boleh disunting (atau lewat Studio, layar Render).
 - Thumbnail adalah satu frame scene pilihan tanpa caption, dari renderer yang sama dengan video.
   16:9 diperkecil ke 1280×720; potret ukuran penuh. Di Studio, pratinjaunya tampil langsung saat memilih scene.
+
+## Versi rasio lain (turunan)
+
+Storyboard dibuat untuk format yang dipilih di Ide. Versi rasio lain (misalnya 9:16 dari video 16:9) adalah
+turunan: template menyusun ulang tata letaknya dari ukuran frame, tetapi setiap scene **wajib kamu lihat**
+di rasio itu sebelum render final.
+
+```console
+npm run hub -- turunan index --rasio 9:16                 # status per scene dan yang belum muat
+npm run hub -- still index --rasio 9:16                   # gambar tiap scene untuk direview
+npm run hub -- turunan index aset s06 --rasio 9:16        # AI menyusun ulang aset untuk batas 9:16
+npm run hub -- turunan index heading s09 "Tiga alasannya" --rasio 9:16
+npm run hub -- turunan index setujui s01 s02 --rasio 9:16
+npm run hub -- render index --rasio 9:16                  # ditolak sampai semua scene disetujui
+npm run hub -- turunan index render --rasio 9:16          # setujui hasilnya setelah ditonton
+```
+
+- Batas aset per rasio (baris dan lebar kode, baris terminal, jumlah node) berlaku penuh: kode 14 baris yang
+  muat di 16:9 ditolak di 9:16 sampai asetnya disusun ulang.
+- Heading pendek dan aset yang disusun ulang disimpan di `03-storyboard/turunan-9x16.json` dan hanya dipakai
+  untuk rasio itu. Scene utama tidak berubah.
+- Persetujuan per scene ikut sidik isinya: kalau scene utama atau data turunannya berubah, scene itu perlu
+  dilihat lagi.
+- Render turunan dicatat di berkas turunannya dan tidak menyentuh gerbang render format utama.
+- Di Studio: layar Render → "Versi rasio lain".
