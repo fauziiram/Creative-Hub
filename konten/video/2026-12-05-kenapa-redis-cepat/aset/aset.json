@@ -1,0 +1,30 @@
+{
+  "aset": [
+    {
+      "id": "logo-redis",
+      "jenis": "logo",
+      "asal": "seri",
+      "berkas": "../../seri/system-design-santai/aset/unduhan/logo-redis.svg",
+      "status": "perlu dilengkapi",
+      "catatan": "Memakai aset seri; belum diunduh"
+    },
+    {
+      "id": "ram-vs-disk",
+      "jenis": "ilustrasi",
+      "asal": "ai",
+      "berkas": "ai/ram-vs-disk.svg",
+      "dibuat_oleh": "skill aset v1",
+      "status": "perlu cek",
+      "catatan": "Contoh: ilustrasi SVG sederhana buatan AI"
+    },
+    {
+      "id": "diagram-arsitektur",
+      "jenis": "gambar",
+      "asal": "manual",
+      "berkas": "manual/arsitektur-kantor.png",
+      "lisensi": "milik sendiri",
+      "status": "siap",
+      "catatan": "Contoh: diagram yang kamu buat sendiri"
+    }
+  ]
+}

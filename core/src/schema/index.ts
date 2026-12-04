@@ -1,0 +1,246 @@
+/**
+ * Kontrak data video (PRD §12). Dipakai bersama renderer, pipeline, CLI,
+ * dan Studio web.
+ *
+ * Prinsip: naskah adalah sumber teks, rekaman adalah sumber waktu.
+ * Scene berjangkar pada kalimat naskah; waktu scene diturunkan dari waktu
+ * kata. Sebelum ada rekaman, waktu kata adalah perkiraan.
+ */
+import { z } from "zod";
+import { RASIO_IDS } from "../config/rasio";
+import { TEMA, TEMA_IDS } from "../tema";
+import {
+  EKSPRESI_IDS,
+  IKON_IDS,
+  KARAKTER_IDS,
+  type KarakterId,
+  LATAR_IDS,
+  LOGO_IDS,
+  TEMPLATE_IDS,
+} from "../library";
+
+// ---------- Bible seri ----------
+// Semua keputusan visual (warna, font, latar, gaya heading, warna maskot)
+// datang dari paket tema. Bible hanya memilih tema dan hal yang khusus seri.
+export const BibleSchema = z.object({
+  bahasa: z.string().default("id"),
+  tema: z.enum(TEMA_IDS),
+  /** Kosong = maskot bawaan tema. */
+  karakter_utama: z.enum(KARAKTER_IDS).optional(),
+  kecepatan_bicara_kpd: z.number().positive(),
+  rasio_bawaan: z.array(z.enum(RASIO_IDS)).min(1),
+  transisi: z.enum(["fade"]).default("fade"),
+});
+export type Bible = z.infer<typeof BibleSchema>;
+
+export const karakterUtama = (bible: Bible): KarakterId =>
+  bible.karakter_utama ?? TEMA[bible.tema].maskot.id;
+
+// ---------- Transkrip ----------
+export const KataSchema = z.object({
+  i: z.number().int().nonnegative(),
+  teks: z.string().min(1),
+  mulai_ms: z.number().nonnegative(),
+  selesai_ms: z.number().nonnegative(),
+  /** Waktu kata ini diinterpolasi (tidak cocok dengan rekaman). */
+  interpolasi: z.boolean().default(false),
+});
+export type Kata = z.infer<typeof KataSchema>;
+
+/** Kalimat naskah terkunci, dengan rentang kata. Batas scene selalu di sini. */
+export const KalimatSchema = z.object({
+  i: z.number().int().nonnegative(),
+  kata_mulai: z.number().int().nonnegative(),
+  kata_selesai: z.number().int().nonnegative(),
+});
+export type Kalimat = z.infer<typeof KalimatSchema>;
+
+export const TranskripSchema = z.object({
+  audio: z.object({
+    /** Path relatif ke folder public, atau null jika belum ada rekaman. */
+    berkas: z.string().nullable().default(null),
+    durasi_ms: z.number().positive(),
+  }),
+  /** true = waktu kata masih perkiraan dari kecepatan bicara. */
+  perkiraan: z.boolean().default(false),
+  kata: z.array(KataSchema).min(1),
+  kalimat: z.array(KalimatSchema).min(1),
+});
+export type Transkrip = z.infer<typeof TranskripSchema>;
+
+// ---------- Bagian scene ----------
+/** Ketukan visual di tengah scene, dipicu oleh kata yang diucapkan. */
+export const KetukanSchema = z.discriminatedUnion("aksi", [
+  z.object({ aksi: z.literal("ekspresi"), pada_kata: z.number().int().nonnegative(), nilai: z.enum(EKSPRESI_IDS) }),
+  /** Memunculkan bagian aset (node diagram, sisi compare) yang id-nya disebut. */
+  z.object({ aksi: z.literal("munculkan"), pada_kata: z.number().int().nonnegative(), target: z.string().min(1) }),
+  /** Menyorot bagian aset (baris kode bernomor "3", node diagram "redis"). */
+  z.object({ aksi: z.literal("sorot"), pada_kata: z.number().int().nonnegative(), target: z.string().min(1) }),
+]);
+export type Ketukan = z.infer<typeof KetukanSchema>;
+
+export const PoinSchema = z.object({
+  teks: z.string().min(1),
+  /** Poin muncul saat kata ini diucapkan. */
+  pada_kata: z.number().int().nonnegative(),
+});
+export type Poin = z.infer<typeof PoinSchema>;
+
+/** Gambar sebuah node atau header: ikon library atau logo dari brand kit. */
+export const GambarSchema = z.union([
+  z.object({ ikon: z.enum(IKON_IDS) }),
+  z.object({ logo: z.enum(LOGO_IDS) }),
+]);
+export type Gambar = z.infer<typeof GambarSchema>;
+
+export const STATUS_CEK = ["lolos-parser", "lolos-otomatis", "perlu-cek", "dicek"] as const;
+export const StatusCekSchema = z.enum(STATUS_CEK);
+
+/** Warna token kode, dipetakan ke warna kode tema. */
+export const JENIS_TOKEN = ["teks", "kunci", "string", "angka", "komentar", "fungsi"] as const;
+export const TokenSchema = z.tuple([z.string(), z.enum(JENIS_TOKEN)]);
+
+/** Code: potongan kode dengan baris yang disorot mengikuti narasi. */
+export const KodeSchema = z.object({
+  bahasa: z.string().min(1),
+  baris: z.array(z.string()).min(1),
+  /** Token berwarna per baris, dibuat skrip penyiapan aset (Shiki). Kosong = satu warna. */
+  token: z.array(z.array(TokenSchema)).optional(),
+  status_cek: StatusCekSchema.default("perlu-cek"),
+});
+export type Kode = z.infer<typeof KodeSchema>;
+
+/** Terminal: perintah yang diketik dan output-nya. */
+export const TerminalSchema = z.object({
+  prompt: z.string().default("$"),
+  baris: z
+    .array(
+      z.object({
+        tipe: z.enum(["perintah", "output"]),
+        teks: z.string(),
+        /** Untuk perintah: mulai diketik saat kata ini. Kosong = setelah baris sebelumnya selesai. */
+        pada_kata: z.number().int().nonnegative().optional(),
+      }),
+    )
+    .min(1),
+  /** Output ditulis AI, jadi terminal selalu perlu dicek pemilik. */
+  status_cek: StatusCekSchema.default("perlu-cek"),
+});
+export type Terminal = z.infer<typeof TerminalSchema>;
+
+/** Diagram: kotak dan panah, muncul sesuai urutan narasi. */
+export const DiagramSchema = z.object({
+  /** otomatis = mendatar di 16:9, menurun di 9:16. */
+  tata: z.enum(["otomatis", "bertingkat"]).default("otomatis"),
+  node: z
+    .array(z.object({ id: z.string().min(1), label: z.string().min(1), gambar: GambarSchema.optional() }))
+    .min(2),
+  edge: z.array(z.object({ dari: z.string().min(1), ke: z.string().min(1), label: z.string().optional() })),
+  status_cek: StatusCekSchema.default("lolos-otomatis"),
+});
+export type Diagram = z.infer<typeof DiagramSchema>;
+
+/** Compare: 2–3 sisi berdampingan, masing-masing dengan poin. */
+export const CompareSchema = z.object({
+  sisi: z
+    .array(
+      z.object({
+        id: z.string().min(1),
+        judul: z.string().min(1),
+        gambar: GambarSchema.optional(),
+        nada: z.enum(["baik", "buruk", "netral"]).default("netral"),
+        /** Panjang batang relatif 0..1, tanpa angka. */
+        batang: z.number().min(0).max(1).optional(),
+        poin: z.array(z.string().min(1)).max(3).default([]),
+      }),
+    )
+    .min(2)
+    .max(3),
+  status_cek: StatusCekSchema.default("lolos-otomatis"),
+});
+export type Compare = z.infer<typeof CompareSchema>;
+
+/** Chat: percakapan yang muncul mengikuti narasi. */
+export const ChatSchema = z.object({
+  judul: z.string().min(1),
+  subjudul: z.string().optional(),
+  gambar: GambarSchema.optional(),
+  pesan: z
+    .array(
+      z.object({
+        dari: z.enum(["kiri", "kanan"]),
+        teks: z.string().min(1),
+        pada_kata: z.number().int().nonnegative(),
+        /** Untuk pesan kanan: kata saat statusnya berubah jadi "dibaca". */
+        dibaca_pada_kata: z.number().int().nonnegative().optional(),
+      }),
+    )
+    .min(1)
+    .max(6),
+});
+export type Chat = z.infer<typeof ChatSchema>;
+
+/** Alur: node dan paket data yang bergerak di antaranya. */
+export const AlurSchema = z.object({
+  node: z
+    .array(z.object({ id: z.string().min(1), label: z.string().min(1), gambar: GambarSchema }))
+    .min(2)
+    .max(4),
+  langkah: z
+    .array(
+      z.object({
+        /** Node asal. Tanpa `ke` = aksi di node itu sendiri (misalnya enkripsi). */
+        dari: z.string().min(1),
+        ke: z.string().min(1).optional(),
+        label: z.string().min(1),
+        ikon: z.enum(IKON_IDS).optional(),
+        pada_kata: z.number().int().nonnegative(),
+      }),
+    )
+    .min(1)
+    .max(8),
+});
+export type Alur = z.infer<typeof AlurSchema>;
+
+// ---------- Scene ----------
+export const SceneSchema = z.object({
+  id: z.string().min(1),
+  peran: z.enum(["hook", "isi", "transisi", "penutup"]),
+  template: z.enum(TEMPLATE_IDS),
+  heading: z.string().min(1),
+  subjudul: z.string().optional(),
+  /** Rentang kalimat naskah (inklusif). Batas scene selalu di batas kalimat. */
+  kalimat_mulai: z.number().int().nonnegative(),
+  kalimat_selesai: z.number().int().nonnegative(),
+  karakter: z.object({ id: z.enum(KARAKTER_IDS), ekspresi: z.enum(EKSPRESI_IDS) }).optional(),
+  /** Kosong = latar bawaan tema. */
+  latar: z.enum(LATAR_IDS).optional(),
+  poin: z.array(PoinSchema).optional(),
+  kode: KodeSchema.optional(),
+  terminal: TerminalSchema.optional(),
+  diagram: DiagramSchema.optional(),
+  compare: CompareSchema.optional(),
+  chat: ChatSchema.optional(),
+  alur: AlurSchema.optional(),
+  ketukan: z.array(KetukanSchema).default([]),
+});
+export type Scene = z.infer<typeof SceneSchema>;
+
+/** Rentang kata (inklusif) sebuah scene, diturunkan dari kalimatnya. */
+export const rentangKata = (scene: Scene, transkrip: Transkrip) => ({
+  mulai: transkrip.kalimat[scene.kalimat_mulai].kata_mulai,
+  selesai: transkrip.kalimat[scene.kalimat_selesai].kata_selesai,
+});
+
+// ---------- Props komposisi video ----------
+export const VideoPropsSchema = z.object({
+  judul: z.string(),
+  rasio: z.enum(RASIO_IDS),
+  /** Tampilkan area di luar safe zone (untuk meninjau layout di Studio). */
+  debug_safezone: z.boolean().default(false),
+  bible: BibleSchema,
+  transkrip: TranskripSchema,
+  scenes: z.array(SceneSchema).min(1),
+});
+export type VideoProps = z.infer<typeof VideoPropsSchema>;
+export type VideoPropsMasukan = z.input<typeof VideoPropsSchema>;

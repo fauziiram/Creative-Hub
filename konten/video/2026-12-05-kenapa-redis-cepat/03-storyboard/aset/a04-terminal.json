@@ -1,0 +1,23 @@
+{
+  "id": "a04-terminal",
+  "jenis": "terminal",
+  "baris": [
+    {
+      "tipe": "perintah",
+      "teks": "redis-cli SET user:42 \"Fauzi\""
+    },
+    {
+      "tipe": "output",
+      "teks": "OK"
+    },
+    {
+      "tipe": "perintah",
+      "teks": "redis-cli GET user:42"
+    },
+    {
+      "tipe": "output",
+      "teks": "\"Fauzi\""
+    }
+  ],
+  "status_cek": "perlu-cek"
+}

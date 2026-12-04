@@ -1,0 +1,33 @@
+{
+  "id": "system-design-santai",
+  "nama": "System Design Santai",
+  "kategori": "teknologi",
+  "bible": {
+    "bahasa": "id",
+    "tema": "cetak-biru",
+    "kecepatan_bicara_kpd": 2.5,
+    "rasio_bawaan": [
+      "16:9"
+    ],
+    "transisi": "fade"
+  },
+  "template_aktif": [
+    "title",
+    "character",
+    "list",
+    "alur",
+    "chat"
+  ],
+  "glosarium": [
+    "Redis",
+    "Kafka",
+    "Kubernetes",
+    "PostgreSQL",
+    "load balancer",
+    "event loop",
+    "sharding",
+    "replica",
+    "latency",
+    "throughput"
+  ]
+}

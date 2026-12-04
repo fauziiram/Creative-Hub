@@ -1,0 +1,19 @@
+{
+  "name": "creative-hub",
+  "private": true,
+  "description": "Creative Hub — platform generator video animasi (Remotion)",
+  "workspaces": [
+    "core",
+    "remotion"
+  ],
+  "engines": {
+    "node": "^20.19.0 || ^22.13.0 || >=24"
+  },
+  "scripts": {
+    "dev": "npm run dev -w @creative-hub/remotion",
+    "render": "npm run render -w @creative-hub/remotion",
+    "contoh": "npm run contoh:buat -w @creative-hub/remotion",
+    "test": "npm run test -w @creative-hub/core",
+    "cek": "npm run cek -w @creative-hub/core && npm run lint -w @creative-hub/remotion"
+  }
+}

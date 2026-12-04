@@ -1,0 +1,37 @@
+/**
+ * Angka-angka aturan (PRD §8). Nilai awal, sengaja dikumpulkan di satu tempat
+ * supaya mudah disetel setelah uji coba.
+ */
+export const ATURAN = {
+  scene: {
+    /** Kaku: durasi minimal scene (ms). */
+    min_ms: 1200,
+    /** Saran: rentang durasi ideal (ms). */
+    ideal_min_ms: 2000,
+    ideal_maks_ms: 6000,
+    /** Saran: scene lebih panjang dari ini sebaiknya punya ketukan visual. */
+    butuh_ketukan_ms: 8000,
+    /** Saran: hook sebaiknya selesai dalam waktu ini. */
+    hook_maks_ms: 4000,
+    heading_maks_kata: 6,
+    /** Fade masuk konten scene dan crossfade latar (ms). */
+    transisi_ms: 300,
+  },
+  list: {
+    min_poin: 2,
+    maks_poin: 5,
+    maks_kata_per_poin: 8,
+  },
+  caption: {
+    maks_baris: 2,
+    /** Jeda yang memulai halaman caption baru (ms). */
+    jeda_halaman_ms: 300,
+    /** Ukuran huruf pada lebar 1080 px. Minimal 48 (PRD §15.7). */
+    ukuran_px: 62,
+    ukuran_min_px: 48,
+  },
+  video: {
+    /** Ekor setelah kata terakhir supaya video tidak berhenti mendadak (ms). */
+    ekor_ms: 700,
+  },
+} as const;

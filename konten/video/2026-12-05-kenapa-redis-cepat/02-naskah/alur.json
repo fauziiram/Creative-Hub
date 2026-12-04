@@ -1,0 +1,11 @@
+{
+  "versi": 1,
+  "hook": "Kenapa Redis bisa secepat itu?",
+  "poin": [
+    "Data di memori",
+    "Satu thread, event loop",
+    "Struktur data sederhana",
+    "Kapan jangan pakai Redis"
+  ],
+  "penutup": "Ringkas tiga alasan, ajak simpan video"
+}

@@ -1,0 +1,44 @@
+{
+  "versi": 1,
+  "scenes": [
+    {
+      "id": "s01",
+      "peran": "hook",
+      "template": "character",
+      "heading": "Kenapa Redis cepat?",
+      "kalimat_mulai": 0,
+      "kalimat_selesai": 1,
+      "karakter": {
+        "id": "kursor",
+        "ekspresi": "kaget"
+      }
+    },
+    {
+      "id": "s02",
+      "peran": "isi",
+      "template": "alur",
+      "heading": "Redis di depan database",
+      "kalimat_mulai": 2,
+      "kalimat_selesai": 2,
+      "aset": "a02-alur"
+    },
+    {
+      "id": "s03",
+      "peran": "isi",
+      "template": "compare",
+      "heading": "RAM vs disk",
+      "kalimat_mulai": 3,
+      "kalimat_selesai": 4,
+      "aset": "a03-compare"
+    },
+    {
+      "id": "s04",
+      "peran": "isi",
+      "template": "terminal",
+      "heading": "Coba sendiri",
+      "kalimat_mulai": 4,
+      "kalimat_selesai": 4,
+      "aset": "a04-terminal"
+    }
+  ]
+}

@@ -1,0 +1,36 @@
+{
+  "id": "a02-alur",
+  "jenis": "alur",
+  "node": [
+    {
+      "id": "app",
+      "label": "Aplikasi",
+      "gambar": {
+        "ikon": "laptop"
+      }
+    },
+    {
+      "id": "redis",
+      "label": "Redis",
+      "gambar": {
+        "logo": "redis"
+      }
+    },
+    {
+      "id": "db",
+      "label": "Database",
+      "gambar": {
+        "ikon": "database"
+      }
+    }
+  ],
+  "langkah": [
+    {
+      "dari": "app",
+      "ke": "redis",
+      "label": "cek cache",
+      "pada_kalimat": 0
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

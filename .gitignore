@@ -1,0 +1,9 @@
+node_modules
+.env
+data/
+out/
+dist/
+.DS_Store
+
+# Folder kerja aplikasi Claude
+Claude outputs/
