@@ -1,6 +1,6 @@
 import { spawn } from "node:child_process";
 import { createHash } from "node:crypto";
-import { createReadStream, existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
+import { createReadStream, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { createRequire } from "node:module";
 import path from "node:path";
@@ -154,22 +154,79 @@ export type OpsiWhisper = {
 /** Model dan versi bawaan. Bisa diganti lewat CH_WHISPER_MODEL dan CH_WHISPER_VERSI. */
 export const WHISPER_BAWAAN = {
   model: (process.env.CH_WHISPER_MODEL ?? "medium") as WhisperModel,
-  versi: process.env.CH_WHISPER_VERSI ?? "1.5.5",
+  versi: process.env.CH_WHISPER_VERSI ?? "1.7.6",
+};
+
+/** Mengunduh berkas dengan pesan galat yang menyebut URL-nya. */
+const unduh = async (url: string, tujuan: string, label: string) => {
+  let res: Response;
+  try {
+    res = await fetch(url, { redirect: "follow" });
+  } catch (e) {
+    throw new Error(`Gagal mengunduh ${label} dari ${url}: ${(e as Error & { cause?: Error }).cause?.message ?? (e as Error).message}. Periksa koneksi internet, proxy, atau antivirus.`);
+  }
+  if (!res.ok || !res.body) throw new Error(`Gagal mengunduh ${label} dari ${url}: HTTP ${res.status}`);
+  const total = Number(res.headers.get("content-length") ?? 0);
+  const bagian: Uint8Array[] = [];
+  let diterima = 0;
+  let terakhir = -1;
+  for await (const potong of res.body as unknown as AsyncIterable<Uint8Array>) {
+    bagian.push(potong);
+    diterima += potong.length;
+    const persen = total ? Math.floor((diterima / total) * 20) * 5 : -1;
+    if (persen !== terakhir && persen >= 0) process.stdout.write(`   ${label}: ${persen}%\r`);
+    terakhir = persen;
+  }
+  writeFileSync(tujuan, Buffer.concat(bagian));
+  process.stdout.write("\n");
+};
+
+/** Lokasi whisper-cli yang dicari @remotion/install-whisper-cpp untuk versi ≥ 1.7.4. */
+const pathWhisperCli = (folder: string) => path.join(path.resolve(folder), "build", "bin", process.platform === "win32" ? "whisper-cli.exe" : "whisper-cli");
+
+/**
+ * Windows: pakai biner rilis resmi whisper.cpp dari GitHub. Isi zip-nya ada di
+ * folder Release/, jadi dipindah ke build/bin/ tempat transcribe() mencarinya.
+ */
+const pasangWhisperWindows = async (folder: string, versi: string) => {
+  mkdirSync(folder, { recursive: true });
+  const zip = path.join(folder, "whisper-bin-x64.zip");
+  const sementara = path.join(folder, "_ekstrak");
+  await unduh(`https://github.com/ggml-org/whisper.cpp/releases/download/v${versi}/whisper-bin-x64.zip`, zip, `whisper.cpp ${versi}`);
+  rmSync(sementara, { recursive: true, force: true });
+  await jalankan("powershell.exe", ["-NoProfile", "-NonInteractive", "-Command", `Expand-Archive -Force -LiteralPath '${zip}' -DestinationPath '${sementara}'`]);
+  const sumber = existsSync(path.join(sementara, "Release")) ? path.join(sementara, "Release") : sementara;
+  const bin = path.dirname(pathWhisperCli(folder));
+  mkdirSync(bin, { recursive: true });
+  for (const f of readdirSync(sumber)) renameSync(path.join(sumber, f), path.join(bin, f));
+  rmSync(sementara, { recursive: true, force: true });
+  rmSync(zip, { force: true });
+  if (!existsSync(pathWhisperCli(folder))) throw new Error(`whisper-cli.exe tidak ada di ${bin} setelah ekstrak.`);
 };
 
 /** Memasang whisper.cpp dan mengunduh model jika belum ada. */
 export const siapkanWhisper = async (o: Pick<OpsiWhisper, "folder" | "model" | "versi">) => {
   const versi = o.versi ?? WHISPER_BAWAAN.versi;
   const model = o.model ?? WHISPER_BAWAAN.model;
-  await installWhisperCpp({ to: o.folder, version: versi, printOutput: true });
-  await downloadWhisperModel({ model, folder: o.folder, printOutput: true });
+  if (!existsSync(pathWhisperCli(o.folder))) {
+    console.log(`   Memasang whisper.cpp ${versi} ke ${o.folder} (sekali saja)…`);
+    if (process.platform === "win32") await pasangWhisperWindows(o.folder, versi);
+    else await installWhisperCpp({ to: o.folder, version: versi, printOutput: true });
+  }
+  const berkasModel = path.join(path.resolve(o.folder), `ggml-${model}.bin`);
+  if (!existsSync(berkasModel)) {
+    console.log(`   Mengunduh model ${model} (sekali saja)…`);
+    const url = `https://huggingface.co/ggerganov/whisper.cpp/resolve/main/ggml-${model}.bin`;
+    try {
+      await downloadWhisperModel({ model, folder: o.folder, printOutput: true });
+    } catch (e) {
+      rmSync(berkasModel, { force: true });
+      throw new Error(`Gagal mengunduh model dari ${url}: ${(e as Error & { cause?: Error }).cause?.message ?? (e as Error).message}. Bisa juga diunduh manual lewat browser lalu disimpan sebagai ${berkasModel}.`);
+    }
+  }
   return { versi, model };
 };
 
-/**
- * Transkripsi Bahasa Indonesia dengan waktu per kata. Hasil mentah disimpan di
- * cache; transkripsi yang sama tidak diulang selama audio, model, dan prompt sama.
- */
 /** Kunci cache transkripsi. */
 export const kunciTranskripsi = async (wav16k: string, model: string, versi: string, prompt: string) =>
   createHash("sha256").update(`${await hashBerkas(wav16k)}|${model}|${versi}|${prompt}`).digest("hex").slice(0, 16);

@@ -57,4 +57,4 @@ Pilih model dengan `--model small|medium|large-v3-turbo`. Tanpa rekaman, `cek`, 
 `render` memakai waktu perkiraan dari kecepatan bicara seri.
 
 ffmpeg tidak perlu dipasang: `hub` memakai ffmpeg bawaan Remotion. Variabel opsional: `CH_FFMPEG`,
-`CH_WHISPER_MODEL`, `CH_WHISPER_VERSI` (bawaan 1.5.5), `CH_KONTEN`.
+`CH_WHISPER_MODEL`, `CH_WHISPER_VERSI` (bawaan 1.7.6), `CH_KONTEN`.
