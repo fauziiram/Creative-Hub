@@ -5,7 +5,7 @@
  * menampilkan langkah yang sedang berjalan.
  */
 import { spawn } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { ATURAN } from "../config/aturan";
 import { RASIO, idKomposisi, type RasioId } from "../config/rasio";
@@ -14,6 +14,7 @@ import { teksKalimat } from "../naskah";
 import { periksaVideo, type HasilAturan } from "../schema/validasi";
 import { selaraskan, type LaporanSelaras } from "../suara/selaras";
 import { catatRender, catatSuara, namaRender, periksaKualitas, tulisLaporanQc, type LaporanQc } from "./gerbang";
+import { segarkanWaktuMetadata } from "./metadata";
 import { bacaProyek, buatProps, ROOT } from "./proyek";
 import { normalisasiKenyaringan, praprosesAudio, transkripsi, WHISPER_BAWAAN } from "./suara";
 
@@ -109,6 +110,11 @@ export const prosesSuara = async (folder: string, o: Pelapor & { rekaman?: strin
   if (diterima) {
     writeFileSync(path.join(folderSuara, "transkrip.json"), JSON.stringify(transkrip, null, 1) + "\n");
     catatSuara(folder, laporan.skor);
+    try {
+      if (segarkanWaktuMetadata(folder)) o.log?.("Waktu chapter metadata disegarkan dari rekaman");
+    } catch {
+      // Metadata belum bisa dihitung ulang (misalnya storyboard belum ada); tandanya muncul sebagai usang.
+    }
   }
   o.progres?.(1, diterima ? "Selesai" : "Ditolak");
   return { laporan: lengkap, tersimpan: diterima };
@@ -193,6 +199,45 @@ export const renderVideo = async (folder: string, o: Pelapor & { rasio?: RasioId
   if (!draf) catatRender(folder, { berkas: akhir, versi, rasio: props.rasio });
   o.progres?.(1, "Selesai");
   return { berkas: akhir, laporan, draf };
+};
+
+export type ThumbnailJson = { scene: string; posisi: number; rasio: RasioId; berkas: string; dibuat: string };
+
+export const bacaThumbnail = (folder: string): ThumbnailJson | null => {
+  const f = path.join(folder, "05-render", "thumbnail.json");
+  return existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as ThumbnailJson) : null;
+};
+
+/**
+ * Thumbnail dari scene pilihan (PRD F23): satu frame tanpa caption, JPEG.
+ * 16:9 diperkecil ke 1280×720 (ukuran anjuran YouTube); rasio lain ukuran penuh.
+ * `posisi` 0..1 di dalam durasi scene.
+ */
+export const buatThumbnail = async (folder: string, o: Pelapor & { scene: string; posisi?: number; rasio?: RasioId }) => {
+  const { props, folderRender } = tulisProps(folder, { rasio: o.rasio });
+  const fps = RASIO[props.rasio].fps;
+  const w = hitungWaktuScene(props.scenes, props.transkrip, fps).find((x) => x.scene.id === o.scene);
+  if (!w) throw new Error(`Scene "${o.scene}" tidak ada di storyboard`);
+  const posisi = Math.max(0, Math.min(1, o.posisi ?? 0.6));
+  const frame = w.mulai_frame + Math.min(w.durasi_frame - 1, Math.floor(w.durasi_frame * posisi));
+  const berkasProps = path.join(folderRender, "props-thumbnail.json");
+  writeFileSync(berkasProps, JSON.stringify({ ...props, tanpa_caption: true, debug_safezone: false }, null, 1));
+  const r = RASIO[props.rasio];
+  const skala = r.width > r.height ? 1280 / r.width : 1;
+  const nama = `thumbnail-${props.rasio.replace(":", "x")}.jpg`;
+  const bundel = path.join(ROOT, "data", "bundel");
+  o.progres?.(0.05, "Membuat bundel");
+  await jalankanRemotion(["bundle", `--out-dir=${bundel}`, `--public-dir=${folder}`], { log: o.log });
+  o.progres?.(0.6, `Frame ${frame} dari ${o.scene}`);
+  await jalankanRemotion(
+    ["still", bundel, idKomposisi(props.rasio), path.join(folderRender, nama), `--frame=${frame}`, `--props=${berkasProps}`, "--image-format=jpeg", "--jpeg-quality=90", `--scale=${skala}`, "--log=error"],
+    { log: o.log },
+  );
+  rmSync(berkasProps, { force: true });
+  const t: ThumbnailJson = { scene: o.scene, posisi, rasio: props.rasio, berkas: `05-render/${nama}`, dibuat: new Date().toISOString() };
+  writeFileSync(path.join(folderRender, "thumbnail.json"), JSON.stringify(t, null, 2) + "\n");
+  o.progres?.(1, "Selesai");
+  return t;
 };
 
 /** Satu gambar per scene (di 60% durasinya) ke 05-render/still/. */

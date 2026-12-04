@@ -97,6 +97,8 @@ export const NAMA_JOB: Record<string, string> = {
   aset: "Membuat aset",
   suara: "Memproses rekaman",
   render: "Render",
+  metadata: "Menulis metadata",
+  thumbnail: "Membuat thumbnail",
 };
 
 export const formatDurasi = (ms: number) => {

@@ -126,13 +126,15 @@ const IntiVideo: React.FC<VideoProps & { audioData: ReturnType<typeof useAudioDa
           </Sequence>
         ))}
 
-        <Caption
-          kata={transkrip.kata}
-          awalScene={awalScene}
-          akhirMs={totalMs(transkrip)}
-          tema={TEMA[props.bible.tema]}
-          tata={tata}
-        />
+        {!props.tanpa_caption && (
+          <Caption
+            kata={transkrip.kata}
+            awalScene={awalScene}
+            akhirMs={totalMs(transkrip)}
+            tema={TEMA[props.bible.tema]}
+            tata={tata}
+          />
+        )}
 
         {transkrip.audio.berkas && <Html5Audio src={staticFile(transkrip.audio.berkas)} />}
         {props.debug_safezone && <SafeZoneOverlay tata={tata} />}

@@ -11,12 +11,16 @@ import { formatLaporanSelaras } from "../suara/selaras";
 import { ROOT, bacaProyek, buatProps, cariFolderVideo, type Proyek } from "../node/proyek";
 import { WHISPER_BAWAAN } from "../node/suara";
 import { aturKunci, buatVideo, konteksBawaan, revisiNaskah, tahapAlur, tahapAset, tahapNaskah, tahapStoryboard, type Konteks } from "../node/produksi";
-import { buatStill, jalankanRemotion, prosesSuara, renderVideo, RenderDitolak, tulisProps, type Pelapor } from "../node/pipeline";
+import { buatStill, buatThumbnail, jalankanRemotion, prosesSuara, renderVideo, RenderDitolak, tulisProps, type Pelapor } from "../node/pipeline";
 import type { CatatanPanggilan } from "../llm/skill";
 import { ATURAN } from "../config/aturan";
 import {
   bacaVideo,
   buatSeri,
+  cekChapter,
+  formatWaktu,
+  keadaanMetadata,
+  tahapMetadata,
   daftarVideo,
   formatQc,
   GerbangDitolak,
@@ -54,6 +58,7 @@ const { positionals, values } = parseArgs({
     nama: { type: "string" },
     tema: { type: "string" },
     kategori: { type: "string" },
+    posisi: { type: "string" },
   },
 });
 const [perintah, kunci, berkasArg] = positionals;
@@ -250,6 +255,25 @@ const aset = async (p: Proyek) => {
   log(sisa ? `\n${sisa} scene masih butuh aset.` : `\n✓ Storyboard lengkap. Tinjau: npm run hub -- still ${p.video.id}`);
 };
 
+const metadata = async (p: Proyek) => {
+  log("Menulis metadata unggah…");
+  const { metadata: m } = await tahapMetadata(p.folder, konteks());
+  const k = keadaanMetadata(p.folder);
+  log(`\nJudul (${m.judul.length} karakter): ${m.judul}\n\n${m.deskripsi}\n`);
+  for (const c of m.chapter) log(`${formatWaktu(c.mulai_ms).padStart(5)} ${c.judul}`);
+  const alasan = k ? cekChapter(m.chapter, k.total_ms) : [];
+  if (alasan.length) log(`! Chapter tidak masuk deskripsi: ${alasan.join("; ")}`);
+  if (m.waktu === "perkiraan") log("! Waktu chapter masih perkiraan; otomatis disegarkan setelah hub suara.");
+  log(`\nTag: ${m.tag.join(", ")}${m.tagar.length ? `\nTagar: ${m.tagar.join(" ")}` : ""}`);
+  log(`\n✓ 05-render/metadata.md (siap tempel) dan metadata.json`);
+};
+
+const thumbnail = async (p: Proyek) => {
+  if (!values.scene) gagal("Pilih scene: hub thumbnail <video> --scene s01 [--posisi 0.6]");
+  const t = await buatThumbnail(p.folder, { ...pelaporTerminal(), scene: values.scene!, posisi: values.posisi ? Number(values.posisi) : undefined, rasio: rasioDari(p) });
+  log(`\n✓ ${t.berkas}`);
+};
+
 /** Ringkasan biaya dan token dari data/llm-log.jsonl. */
 const biaya = () => {
   const f = path.join(ROOT, "data", "llm-log.jsonl");
@@ -279,6 +303,7 @@ const BANTUAN = `Pemakaian: npm run hub -- <perintah> <video> [opsi]
   buka-kunci <video>        buka kunci; storyboard dan suara jadi usang
   storyboard <video>        naskah terkunci → 03-storyboard/storyboard.json
   aset       <video> [--scene s03]  data aset per scene (kode diperiksa parser)
+  metadata   <video>        judul, deskripsi, chapter, tag → 05-render/metadata.md
   biaya                     ringkasan token dan biaya LLM
          --ulang            abaikan cache LLM
 
@@ -296,6 +321,7 @@ const BANTUAN = `Pemakaian: npm run hub -- <perintah> <video> [opsi]
          --untuk storyboard|render|draf
   studio <video>            buka di Remotion Studio dengan audio dan data video ini
   still  <video>            satu gambar per scene ke 05-render/still/
+  thumbnail <video> --scene s03 [--posisi 0.6]   thumbnail JPEG tanpa caption ke 05-render/
   render <video>            render final (semua aturan kaku harus lolos) ke 05-render/
          --draf             render pratinjau walau gerbang belum lengkap
 
@@ -330,7 +356,7 @@ try {
     process.exit(perintah ? 1 : 0);
   }
   const folderVideo = cariFolderVideo(kunci);
-  const tahapAi: Record<string, (p: Proyek) => unknown> = { alur, naskah, revisi, kunci: kunci_(false), "buka-kunci": kunci_(true), storyboard, aset, status, setujui: setujui_, "cek-aset": cekAset };
+  const tahapAi: Record<string, (p: Proyek) => unknown> = { alur, naskah, revisi, kunci: kunci_(false), "buka-kunci": kunci_(true), storyboard, aset, metadata, status, setujui: setujui_, "cek-aset": cekAset };
   // Tahap awal belum punya naskah/storyboard lengkap, jadi tidak lewat bacaProyek penuh.
   const proyekRingan = (): Proyek => ({ folder: folderVideo, video: JSON.parse(readFileSync(path.join(folderVideo, "video.json"), "utf8")), seri: null, naskah: null as never, scenes: null, transkrip: null });
   /** README.md dan langkah berikutnya selalu mengikuti isi folder, juga saat perintah gagal. */
@@ -345,7 +371,7 @@ try {
   };
   if (tahapAi[perintah]) await tahapAi[perintah](proyekRingan());
   else {
-    const aksi: Record<string, (p: Proyek) => unknown> = { suara, cek, studio, still, render };
+    const aksi: Record<string, (p: Proyek) => unknown> = { suara, cek, studio, still, thumbnail, render };
     if (!aksi[perintah]) gagal(`Perintah "${perintah}" tidak dikenal.\n\n${BANTUAN}`);
     await aksi[perintah](bacaProyek(folderVideo));
   }

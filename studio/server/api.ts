@@ -25,6 +25,9 @@ import {
 import {
   aturKunci,
   bacaKeadaan,
+  bacaThumbnail,
+  keadaanMetadata,
+  ubahMetadata,
   bacaProyek,
   buatProps,
   buatSeri,
@@ -196,6 +199,8 @@ export const dataVideo = (id: string, indeks: Indeks) => {
     },
     qc: { storyboard: qc("storyboard"), render: qc("render") },
     render: daftarBerkas(path.join(folder, "05-render"), /\.mp4$/i).filter((f) => !f.nama.includes("-mentah")),
+    metadata: keadaanMetadata(folder),
+    thumbnail: bacaThumbnail(folder),
     jobs: indeks.job.daftar(id, 15),
   };
 };
@@ -311,6 +316,21 @@ export const RUTE: [string, RegExp, Penangan][] = [
       if (!r.success) throw new GalatApi(400, `Alur tidak valid: ${r.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
       const f = path.join(folder, "02-naskah", "alur.json");
       tulisJson(f, { versi: bacaJson<{ versi?: number }>(f)?.versi ?? 1, ...r.data });
+      segarkan(k, m[1]);
+      return dataVideo(m[1], k.indeks);
+    },
+  ],
+  [
+    "PUT",
+    /^\/api\/video\/([^/]+)\/metadata$/,
+    async (m, req, k) => {
+      const folder = folderVideo(m[1]);
+      const b = await bacaBody<Parameters<typeof ubahMetadata>[1]>(req);
+      try {
+        ubahMetadata(folder, b);
+      } catch (e) {
+        throw new GalatApi(400, e instanceof Error ? e.message : String(e));
+      }
       segarkan(k, m[1]);
       return dataVideo(m[1], k.indeks);
     },

@@ -85,6 +85,9 @@ const jalankan = <M, K>(skill: Skill<M, K>, masukan: M, k: Konteks) => {
   return jalankanSkill(skill, masukan, opsi);
 };
 
+/** Menjalankan skill dengan cache, log biaya, dan penyedia dari konteks. */
+export const jalankanLlm = jalankan;
+
 // ---------- Berkas video ----------
 const bacaJson = <T = Record<string, unknown>>(f: string): T => JSON.parse(readFileSync(f, "utf8"));
 const tulisJson = (f: string, isi: unknown) => {
@@ -171,7 +174,7 @@ const catatanIde = (folder: string) => {
   return m?.[1].trim() || undefined;
 };
 
-const ideDari = (folder: string, v: VideoJson): Ide => ({
+export const ideDari = (folder: string, v: VideoJson): Ide => ({
   teks: v.ide.teks,
   durasi_detik: v.ide.durasi_detik,
   format: v.ide.format,

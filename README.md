@@ -134,3 +134,19 @@ daftar siap render, draf dan final, setujui).
   ditandai gagal.
 - CLI `hub` dan Studio memakai pipeline yang sama (`core/src/node/pipeline.ts`), jadi keduanya bisa dipakai
   bergantian pada video yang sama.
+
+## Bahan unggah: metadata dan thumbnail
+
+```console
+npm run hub -- metadata index               # judul, deskripsi, chapter, tag → 05-render/metadata.md
+npm run hub -- thumbnail index --scene s03 --posisi 0.6   # → 05-render/thumbnail-16x9.jpg
+```
+
+- Judul, deskripsi, judul chapter, tag, dan tagar ditulis AI dari naskah terkunci. **Waktu chapter dihitung
+  kode** dari scene pertama tiap bagian naskah, jadi selalu mengikuti scene. Setelah `hub suara`, waktunya
+  disegarkan otomatis dari rekaman tanpa memanggil AI lagi; naskah yang berubah membuat metadata usang.
+- Chapter hanya dimasukkan ke deskripsi kalau memenuhi syarat YouTube (minimal 3, masing-masing minimal
+  10 detik, mulai 0:00). Video pendek biasanya tidak memenuhi, dan itu tidak apa-apa.
+- `metadata.md` siap tempel; `metadata.json` boleh disunting (atau lewat Studio, layar Render).
+- Thumbnail adalah satu frame scene pilihan tanpa caption, dari renderer yang sama dengan video.
+  16:9 diperkecil ke 1280×720; potret ukuran penuh. Di Studio, pratinjaunya tampil langsung saat memilih scene.

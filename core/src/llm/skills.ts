@@ -323,4 +323,53 @@ Ikon yang tersedia: ${IKON_IDS.join(", ")}. Logo merek (hanya jika topiknya mema
   },
 };
 
+// ---------- Skill Metadata (P1) ----------
+export type MasukanMetadata = {
+  ide: Ide;
+  seri: InfoSeri;
+  /** Judul kerja dari alur. */
+  judul_kerja: string;
+  /** Bagian naskah berurutan; satu bagian = satu chapter. */
+  bagian: { judul: string; teks: string }[];
+};
+
+const M = ATURAN.metadata;
+
+export const skemaMetadata = (m: MasukanMetadata) =>
+  z.object({
+    judul: z.string().min(10).max(100),
+    /** Deskripsi tanpa timestamp chapter (ditambahkan kode). */
+    deskripsi: z.string().min(50).max(M.deskripsi_maks),
+    /** Judul chapter, satu per bagian naskah, berurutan. */
+    chapter: z.array(z.string().min(2)).length(m.bagian.length),
+    tag: z.array(z.string().min(2)).min(M.tag_min).max(M.tag_maks),
+    tagar: z.array(z.string()).max(M.tagar_maks).default([]),
+  });
+export type HasilMetadata = z.infer<ReturnType<typeof skemaMetadata>>;
+
+export const skillMetadata: Skill<MasukanMetadata, HasilMetadata> = {
+  id: "metadata",
+  versi: 1,
+  suhu: 0.6,
+  sistem: () =>
+    `Kamu menyiapkan metadata unggah (YouTube, TikTok, Reels) untuk video edukasi pendek dari naskahnya yang sudah final. Judul jujur dan spesifik, memancing rasa ingin tahu tanpa clickbait, maksimal ${M.judul_maks} karakter. Deskripsi 2–3 paragraf pendek: apa yang dipelajari penonton, lalu ringkasan isi; tanpa timestamp, tanpa tagar, tanpa link, tanpa emoji berlebihan. Judul chapter singkat (maksimal ${M.judul_chapter_maks} karakter), satu per bagian naskah, berurutan. Tag berupa kata kunci pencarian tanpa tanda #, campuran istilah teknis dan bahasa sehari-hari. Tagar 0–${M.tagar_maks}, diawali #, tanpa spasi. Semua isi harus didukung naskah: jangan menambah klaim, angka, atau janji yang tidak ada di naskah. ${GAYA}`,
+  pengguna: ({ ide, seri, judul_kerja, bagian }) =>
+    `${blokIde(ide, seri)}\nJudul kerja: ${judul_kerja}\n\nNaskah final per bagian:\n${bagian.map((b, i) => `[${i + 1}] ${b.judul}\n${b.teks}`).join("\n\n")}\n\nBuat tepat ${bagian.length} judul chapter.`,
+  skema: skemaMetadata,
+  periksa: (h) => {
+    const e: string[] = [];
+    if (h.judul.length > M.judul_maks) e.push(`Judul ${h.judul.length} karakter, maksimal ${M.judul_maks}`);
+    h.chapter.forEach((c, i) => c.length > M.judul_chapter_maks && e.push(`Judul chapter ${i + 1} ${c.length} karakter, maksimal ${M.judul_chapter_maks}`));
+    if (/\b\d{1,2}:\d{2}\b/.test(h.deskripsi)) e.push("Deskripsi berisi timestamp; chapter ditambahkan otomatis, hapus timestamp");
+    if (/(^|\s)#\w/.test(h.deskripsi)) e.push("Deskripsi berisi tagar; taruh tagar di field tagar");
+    const tagBersih = h.tag.map((t) => t.trim().toLowerCase());
+    if (h.tag.some((t) => t.includes("#"))) e.push("Tag tidak boleh memakai #");
+    if (new Set(tagBersih).size !== tagBersih.length) e.push("Ada tag ganda");
+    const total = h.tag.join(",").length;
+    if (total > M.tag_total_maks) e.push(`Total tag ${total} karakter, maksimal ${M.tag_total_maks}`);
+    h.tagar.forEach((t) => !/^#[\p{L}\p{N}_]+$/u.test(t) && e.push(`Tagar "${t}" harus diawali # tanpa spasi`));
+    return e;
+  },
+};
+
 export { TEMPLATE_IDS };

@@ -5,6 +5,7 @@
  */
 import path from "node:path";
 import {
+  buatThumbnail,
   KONTEN,
   konteksBawaan,
   prosesSuara,
@@ -13,6 +14,7 @@ import {
   revisiNaskah,
   tahapAlur,
   tahapAset,
+  tahapMetadata,
   tahapNaskah,
   tahapStoryboard,
   tulisRingkasan,
@@ -22,10 +24,10 @@ import {
 import type { RasioId } from "@creative-hub/core";
 import type { Indeks } from "./indeks";
 
-export const JENIS_JOB = ["alur", "naskah", "revisi", "storyboard", "aset", "suara", "render"] as const;
+export const JENIS_JOB = ["alur", "naskah", "revisi", "storyboard", "aset", "suara", "render", "metadata", "thumbnail"] as const;
 export type JenisJob = (typeof JENIS_JOB)[number];
 
-type Masukan = { indeks?: number; instruksi?: string; scene?: string; ulang?: boolean; model?: string; paksa?: boolean; rekaman?: string; rasio?: RasioId; draf?: boolean };
+type Masukan = { indeks?: number; instruksi?: string; scene?: string; ulang?: boolean; model?: string; paksa?: boolean; rekaman?: string; rasio?: RasioId; draf?: boolean; posisi?: number };
 type Pelaksana = (folder: string, m: Masukan, lapor: Required<Pelapor>, konteks: () => Konteks) => Promise<unknown>;
 
 const PELAKSANA: Record<JenisJob, Pelaksana> = {
@@ -70,6 +72,15 @@ const PELAKSANA: Record<JenisJob, Pelaksana> = {
     });
     if (!tersimpan) throw Object.assign(new Error(`Kecocokan rekaman ${(laporan.skor * 100).toFixed(0)}%, di bawah ${laporan.batas * 100}%. Transkrip tidak disimpan.`), { hasil: { skor: laporan.skor } });
     return { skor: laporan.skor };
+  },
+  metadata: async (f, _m, l, k) => {
+    l.progres(0.1, "Menulis metadata");
+    const { metadata } = await tahapMetadata(f, k());
+    return { judul: metadata.judul };
+  },
+  thumbnail: async (f, m, l) => {
+    if (!m.scene) throw new Error("Pilih scene untuk thumbnail");
+    return buatThumbnail(f, { ...l, scene: m.scene, posisi: m.posisi, rasio: m.rasio });
   },
   render: async (f, m, l) => {
     try {

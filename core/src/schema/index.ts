@@ -240,6 +240,8 @@ export const VideoPropsSchema = z.object({
   rasio: z.enum(RASIO_IDS),
   /** Tampilkan area di luar safe zone (untuk meninjau layout di Studio). */
   debug_safezone: z.boolean().default(false),
+  /** Sembunyikan caption (untuk thumbnail). */
+  tanpa_caption: z.boolean().optional(),
   bible: BibleSchema,
   transkrip: TranskripSchema,
   scenes: z.array(SceneSchema).min(1),

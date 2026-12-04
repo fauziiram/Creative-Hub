@@ -3,6 +3,7 @@ import type { PlayerRef } from "@remotion/player";
 import { msKeFrame, RASIO } from "@creative-hub/core";
 import { formatDurasi, formatUkuran, GalatPermintaan, minta, type DataVideo, type HasilQc } from "../api";
 import { Pratinjau } from "../komponen/pratinjau";
+import { PanelMetadata, PilihThumbnail } from "../komponen/unggah";
 import { DaftarQc, Galat, StatusJob, Usang, sedangJalan } from "../komponen/umum";
 import { hrefTahap } from "../rute";
 
@@ -99,7 +100,7 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
           </div>
 
           <section className="blok">
-            <h2 style={{ fontSize: 16 }}>Bab</h2>
+            <h2 style={{ fontSize: 16 }}>Scene</h2>
             <table className="tabel">
               <tbody>
                 {d.waktuScene.map((w) => (
@@ -115,7 +116,7 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
                 ))}
               </tbody>
             </table>
-            <span className="bantuan">Judul, deskripsi, dan tagar untuk unggahan menyusul di M6.</span>
+            <span className="bantuan">Klik untuk melompat. Chapter untuk unggahan ada di metadata di bawah.</span>
           </section>
 
           {d.render.length > 0 && (
@@ -139,6 +140,9 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
               </div>
             </section>
           )}
+
+          <PilihThumbnail d={d} muat={muat} />
+          <PanelMetadata d={d} muat={muat} />
         </div>
 
         <aside className="samping panel">

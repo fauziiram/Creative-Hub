@@ -7,3 +7,4 @@ export * from "./jejak";
 export * from "./gerbang";
 export * from "./ringkasan";
 export * from "./pipeline";
+export * from "./metadata";

@@ -38,6 +38,20 @@ export const ATURAN = {
     /** Kaku: kecocokan rekaman dengan naskah minimal (PRD §8.7-6). */
     batas_cocok: 0.8,
   },
+  metadata: {
+    /** Judul di atas ini terpotong di daftar video YouTube. */
+    judul_maks: 70,
+    deskripsi_maks: 1500,
+    tag_min: 5,
+    tag_maks: 15,
+    /** Batas total karakter tag YouTube. */
+    tag_total_maks: 500,
+    tagar_maks: 5,
+    /** Syarat chapter YouTube: minimal 3, masing-masing minimal 10 detik, mulai 0:00. */
+    chapter_min: 3,
+    chapter_min_ms: 10000,
+    judul_chapter_maks: 40,
+  },
   /** Kategori seri yang wajib ditinjau manual sebelum render (PRD §8.3-8, F15). */
   kategori_sensitif: ["medis", "kesehatan", "hukum", "keuangan"],
 } as const;
