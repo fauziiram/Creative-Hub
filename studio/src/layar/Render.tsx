@@ -1,0 +1,208 @@
+import { useRef, useState } from "react";
+import type { PlayerRef } from "@remotion/player";
+import { msKeFrame, RASIO } from "@creative-hub/core";
+import { formatDurasi, formatUkuran, GalatPermintaan, minta, type DataVideo, type HasilQc } from "../api";
+import { Pratinjau } from "../komponen/pratinjau";
+import { DaftarQc, Galat, StatusJob, Usang, sedangJalan } from "../komponen/umum";
+import { hrefTahap } from "../rute";
+
+export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
+  const id = d.video.id;
+  const pemutar = useRef<PlayerRef>(null);
+  const [galat, setGalat] = useState<{ pesan: string; hasil?: HasilQc[] } | null>(null);
+  const [rasio, setRasio] = useState<string>(d.ide.format);
+  const jalan = sedangJalan(d.jobs, ["render"]);
+  const g = d.video.gerbang;
+  const qc = d.qc.render;
+  const kaku = qc?.hasil.filter((h) => h.jenis === "kaku") ?? [];
+  const saran = qc?.hasil.filter((h) => h.jenis === "saran") ?? [];
+  const usangRender = d.keadaan.usang.filter((u) => u.tahap === "render");
+  const berkasFinal = typeof g.render?.berkas === "string" ? g.render.berkas : null;
+  const disetujui = g.render?.status === "disetujui" && !usangRender.length;
+  const ditinjau = g.tinjauan?.status === "disetujui" && !d.keadaan.usang.some((u) => u.tahap === "tinjauan");
+  const fps = RASIO[d.ide.format].fps;
+
+  // Job render terakhir yang gagal karena QC membawa laporannya.
+  const jobGagal = d.jobs.find((j) => j.jenis === "render");
+  const qcJob = jobGagal?.status === "gagal" && jobGagal.hasil ? (JSON.parse(jobGagal.hasil) as { qc?: { hasil: HasilQc[] } }).qc : undefined;
+
+  const aksi = async (f: () => Promise<unknown>) => {
+    setGalat(null);
+    try {
+      await f();
+    } catch (e) {
+      setGalat({ pesan: e instanceof Error ? e.message : String(e), hasil: e instanceof GalatPermintaan ? e.data?.hasil : undefined });
+    }
+    muat();
+  };
+  const render = (draf: boolean) => aksi(() => minta(`/api/video/${id}/job`, { body: { jenis: "render", masukan: { rasio, draf } } }));
+  const setujui = (tahap: "render" | "tinjauan") => aksi(() => minta(`/api/video/${id}/setujui`, { body: { tahap } }));
+
+  if (!d.props) {
+    return (
+      <main className="isi">
+        <div className="kosong">
+          <h2>Belum bisa dipratinjau</h2>
+          <p>{d.propsGalat ?? "Render butuh naskah terkunci dan storyboard."}</p>
+          <a className="tombol utama" href={hrefTahap(id, d.storyboard ? "suara" : "storyboard")}>
+            {d.storyboard ? "Ke suara" : "Ke storyboard"}
+          </a>
+        </div>
+      </main>
+    );
+  }
+
+  const cek: [boolean, string, string][] = [
+    [d.keadaan.terkunci, "Naskah terkunci", d.naskah ? `v${d.naskah.versi}` : ""],
+    [g.storyboard?.status === "disetujui", "Storyboard disetujui", d.storyboard ? `${d.scenes?.length ?? 0} scene` : ""],
+    [!d.keadaan.perluCek.length && !d.keadaan.butuhAset.length, "Aset lengkap dan sudah dicek", d.keadaan.perluCek.length ? `${d.keadaan.perluCek.length} perlu cek` : ""],
+    [d.keadaan.ada.transkrip, "Rekaman tersinkron", g.suara?.kecocokan !== undefined ? `${Math.round(Number(g.suara.kecocokan) * 100)}%` : ""],
+    ...(d.keadaan.sensitif ? [[ditinjau, "Tinjauan manual konten sensitif", ""] as [boolean, string, string]] : []),
+    [!kaku.length, "Pemeriksa kualitas", qc ? `${qc.ringkasan.lolos} lolos · ${kaku.length} gagal` : ""],
+  ];
+
+  return (
+    <main className="isi">
+      <header className="kepala">
+        <div className="judul">
+          <span className="kecil">
+            LANGKAH 05 / 05 · {d.ide.format} · {formatDurasi(d.waktuScene.reduce((x, w) => Math.max(x, w.mulai_ms + (w.rekaman_ms ?? w.rencana_ms)), 0))}
+          </span>
+          <h1>Render</h1>
+          <p>Tonton pratinjau dulu. Render final hanya jalan kalau semua aturan kaku lolos; draf boleh kapan saja.</p>
+        </div>
+        <div className="aksi">
+          <button type="button" className="tombol" disabled={jalan} onClick={() => render(true)}>
+            Render draf
+          </button>
+          <button type="button" className={berkasFinal && !usangRender.length ? "tombol" : "tombol lanjut"} disabled={jalan || kaku.length > 0} onClick={() => render(false)}>
+            Render final {berkasFinal && !usangRender.length ? "lagi" : <span className="panah">→</span>}
+          </button>
+        </div>
+      </header>
+
+      <StatusJob jobs={d.jobs} jenis={["render"]} padaUlang={muat} />
+      {qcJob?.hasil && <DaftarQc judul="Render ditolak pemeriksa kualitas" hasil={qcJob.hasil.filter((h) => h.jenis === "kaku")} />}
+      {galat && (galat.hasil?.length ? <DaftarQc judul={galat.pesan} hasil={galat.hasil} /> : <Galat pesan={galat.pesan} />)}
+      <Usang d={d} tahap={["render", "suara"]} />
+      {!d.keadaan.ada.transkrip && (
+        <div className="pesan peringatan">
+          <strong>Belum ada rekaman</strong>
+          <span>Pratinjau memakai waktu perkiraan tanpa suara. Render final butuh rekaman yang sudah disinkron.</span>
+        </div>
+      )}
+
+      <div className="dua">
+        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          <div style={d.ide.format === "9:16" ? { maxWidth: 420, width: "100%", alignSelf: "center" } : undefined}>
+            <Pratinjau ref={pemutar} video={id} props={d.props} />
+          </div>
+
+          <section className="blok">
+            <h2 style={{ fontSize: 16 }}>Bab</h2>
+            <table className="tabel">
+              <tbody>
+                {d.waktuScene.map((w) => (
+                  <tr key={w.id} style={{ cursor: "pointer" }} onClick={() => pemutar.current?.seekTo(msKeFrame(w.mulai_ms, fps))}>
+                    <td className="mono" style={{ width: 64 }}>
+                      {formatDurasi(w.mulai_ms)}
+                    </td>
+                    <td>{w.heading}</td>
+                    <td className="mono redup" style={{ textAlign: "right" }}>
+                      {w.template}
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+            <span className="bantuan">Judul, deskripsi, dan tagar untuk unggahan menyusul di M6.</span>
+          </section>
+
+          {d.render.length > 0 && (
+            <section className="blok">
+              <h2 style={{ fontSize: 16 }}>Hasil render</h2>
+              <div className="hasil-render">
+                {[...d.render]
+                  .sort((a, b) => b.diubah.localeCompare(a.diubah))
+                  .map((r) => (
+                    <div key={r.nama} className="item">
+                      <div style={{ display: "flex", justifyContent: "space-between", gap: 8, fontSize: 14 }}>
+                        <span className="mono">{r.nama}</span>
+                        <span className="redup">
+                          {formatUkuran(r.ukuran)}
+                          {berkasFinal?.endsWith(r.nama) ? " · FINAL" : r.nama.includes("-draf") ? " · DRAF" : ""}
+                        </span>
+                      </div>
+                      <video src={`/media/${id}/05-render/${encodeURIComponent(r.nama)}?v=${encodeURIComponent(r.diubah)}`} controls preload="metadata" style={d.ide.format === "9:16" ? { maxHeight: 520 } : undefined} />
+                    </div>
+                  ))}
+              </div>
+            </section>
+          )}
+        </div>
+
+        <aside className="samping panel">
+          <h2 style={{ fontSize: 16 }}>Siap render?</h2>
+          <div className="gerbang-daftar">
+            {cek.map(([ok, nama, k]) => (
+              <div key={nama}>
+                <span className={`titik ${ok ? "hijau" : "oranye"}`} />
+                <span>{nama}</span>
+                <span className="k">{k}</span>
+              </div>
+            ))}
+          </div>
+          {kaku.length > 0 && <DaftarQc judul="Harus dibereskan dulu" hasil={kaku} />}
+          {saran.length > 0 && (
+            <div className="pesan peringatan">
+              <strong>Saran</strong>
+              <ul>
+                {saran.map((h, i) => (
+                  <li key={i}>
+                    <span className="mono">{h.artefak}</span> · {h.pesan}
+                  </li>
+                ))}
+              </ul>
+            </div>
+          )}
+          {d.keadaan.sensitif && !ditinjau && (
+            <div className="pesan peringatan">
+              <strong>Konten sensitif</strong>
+              <span>Baca ulang naskah terkunci dengan teliti (klaim, angka, saran). Setelah yakin, tandai sudah ditinjau.</span>
+              <span>
+                <button type="button" className="tombol kecil" onClick={() => confirm("Kamu sudah membaca seluruh naskah dan bertanggung jawab atas isinya?") && setujui("tinjauan")}>
+                  Sudah kutinjau
+                </button>
+              </span>
+            </div>
+          )}
+
+          <label className="medan">
+            <span>Rasio</span>
+            <select value={rasio} onChange={(e) => setRasio(e.target.value)}>
+              {Object.keys(RASIO).map((r) => (
+                <option key={r} value={r}>
+                  {r}
+                  {r === d.ide.format ? " · format video" : ""}
+                </option>
+              ))}
+            </select>
+          </label>
+
+          {berkasFinal && !usangRender.length && (
+            disetujui ? (
+              <div className="pesan sukses">
+                <strong>Selesai</strong>
+                <span className="mono">{berkasFinal}</span>
+              </div>
+            ) : (
+              <button type="button" className="tombol lanjut" onClick={() => setujui("render")}>
+                Sudah kutonton, setujui <span className="panah">→</span>
+              </button>
+            )
+          )}
+        </aside>
+      </div>
+    </main>
+  );
+};

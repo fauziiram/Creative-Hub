@@ -10,12 +10,11 @@ Creative Hub/
 ├─ PRD.md            spesifikasi produk
 ├─ core/             @creative-hub/core: skema data, aturan, tema, library, logika waktu dan caption
 ├─ remotion/         @creative-hub/remotion: renderer (template, karakter, ikon, latar)
+├─ studio/           @creative-hub/studio: aplikasi web (server Node + React + Remotion Player)
 ├─ konten/           satu folder per seri dan per video (sumber kebenaran)
 ├─ lembar-tema/      gambar tinjauan setiap tema
 └─ data/             cache LLM, log biaya, whisper, bundel render (dibuat otomatis, tidak masuk git)
 ```
-
-`studio/` (aplikasi web) menyusul di M5.
 
 ## Mulai
 
@@ -23,6 +22,7 @@ Butuh Node 20.19+ atau 22.13+.
 
 ```console
 npm i              # sekali, dari folder ini (bukan dari remotion/)
+npm run studio     # Studio web di http://127.0.0.1:4310
 npm run dev        # buka Remotion Studio
 npm run cek        # typecheck, uji core, lint renderer
 npm run render     # render contoh 9:16 ke remotion/out/
@@ -114,5 +114,23 @@ npm run hub -- setujui index render         # setelah MP4 ditonton
 - Nama hasil render: `<seri>-<video>-<rasio>-v<n>.mp4`. `hub render --draf` merender pratinjau walau gerbang
   belum lengkap (hanya data rusak yang menghalangi), tanpa menyentuh gerbang render.
 
-Indeks SQLite dari PRD §11 belum dibuat: folder sudah jadi sumber kebenaran dan `hub daftar` membaca
-langsung dari sana. Indeks dan antrean job menyusul bersama Studio web (M5).
+## Studio web
+
+```console
+npm run studio                              # dev, dengan Vite (hot reload)
+npm run build -w @creative-hub/studio && npm run start -w @creative-hub/studio   # build produksi
+```
+
+Alur lengkap dari browser: beranda (video yang menunggu, seri), editor seri dan bible, ide, alur dan
+naskah (revisi per bagian, kunci), storyboard (gambar tiap scene dari renderer yang sama, cek aset),
+suara (unggah rekaman, gelombang dengan pita scene, laporan kecocokan), dan render (Remotion Player,
+daftar siap render, draf dan final, setujui).
+
+- Server hanya mendengar di `127.0.0.1` (port `CH_PORT`, bawaan 4310). Tidak ada login: jangan dibuka ke jaringan.
+- Folder `konten/` tetap sumber kebenaran. `data/indeks.sqlite` hanya indeks (seri, video, job) yang
+  dibangun ulang dari folder setiap server mulai; aman dihapus.
+- Langkah panjang (skill AI, Whisper, render) masuk antrean job SQLite dan dikerjakan satu per satu.
+  Progres dan log tampil di halaman; job yang gagal bisa diulang. Job yang sedang jalan saat server mati
+  ditandai gagal.
+- CLI `hub` dan Studio memakai pipeline yang sama (`core/src/node/pipeline.ts`), jadi keduanya bisa dipakai
+  bergantian pada video yang sama.

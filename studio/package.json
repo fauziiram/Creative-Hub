@@ -1,0 +1,34 @@
+{
+  "name": "@creative-hub/studio",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Studio web Creative Hub: server lokal + UI React dengan Remotion Player",
+  "type": "module",
+  "engines": {
+    "node": "^22.13.0 || >=24"
+  },
+  "scripts": {
+    "dev": "tsx server/main.ts",
+    "build": "vite build",
+    "start": "tsx server/main.ts --produksi",
+    "cek": "tsc && vitest run"
+  },
+  "dependencies": {
+    "@creative-hub/core": "*",
+    "@fontsource/geist-mono": "^5.3.0",
+    "@fontsource/geist-sans": "^5.3.0",
+    "@remotion/player": "4.0.548",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.0",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "^5.1.0",
+    "tsx": "^4.23.15",
+    "typescript": "5.9.3",
+    "vite": "^7.3.8",
+    "vitest": "^3.2.4"
+  }
+}

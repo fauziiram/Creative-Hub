@@ -1,0 +1,338 @@
+import { useEffect, useRef, useState } from "react";
+import type { LaporanSuara } from "@creative-hub/core/node";
+import { formatDetik, formatUkuran, minta, unggahRekaman, type DataVideo } from "../api";
+import { Galat, StatusJob, Usang, sedangJalan } from "../komponen/umum";
+import { hrefTahap } from "../rute";
+
+const MODEL = [
+  ["base", "Base · cepat, kurang akurat"],
+  ["small", "Small · seimbang"],
+  ["medium", "Medium · bawaan"],
+  ["large-v3", "Large v3 · paling akurat, lambat"],
+];
+
+/** Gelombang narasi dari WebAudio, dengan pita scene dan kursor putar. */
+const Gelombang = ({ src, waktu }: { src: string; waktu: DataVideo["waktuScene"] }) => {
+  const kanvas = useRef<HTMLCanvasElement>(null);
+  const audio = useRef<HTMLAudioElement>(null);
+  const [puncak, setPuncak] = useState<number[] | null>(null);
+  const [durasi, setDurasi] = useState(0);
+  const [kini, setKini] = useState(0);
+  const [galat, setGalat] = useState<string | null>(null);
+
+  useEffect(() => {
+    let hidup = true;
+    (async () => {
+      try {
+        const buf = await (await fetch(src)).arrayBuffer();
+        const ctx = new AudioContext();
+        const a = await ctx.decodeAudioData(buf);
+        void ctx.close();
+        const data = a.getChannelData(0);
+        const n = 600;
+        const langkah = Math.floor(data.length / n) || 1;
+        const p: number[] = [];
+        for (let i = 0; i < n; i++) {
+          let m = 0;
+          for (let j = i * langkah; j < Math.min((i + 1) * langkah, data.length); j++) m = Math.max(m, Math.abs(data[j]));
+          p.push(m);
+        }
+        if (hidup) {
+          setPuncak(p);
+          setDurasi(a.duration * 1000);
+        }
+      } catch (e) {
+        if (hidup) setGalat(e instanceof Error ? e.message : String(e));
+      }
+    })();
+    return () => {
+      hidup = false;
+    };
+  }, [src]);
+
+  useEffect(() => {
+    const c = kanvas.current;
+    if (!c || !puncak) return;
+    const w = (c.width = c.clientWidth * devicePixelRatio);
+    const h = (c.height = c.clientHeight * devicePixelRatio);
+    const g = c.getContext("2d")!;
+    g.clearRect(0, 0, w, h);
+    const maks = Math.max(...puncak, 0.01);
+    const lebar = w / puncak.length;
+    puncak.forEach((v, i) => {
+      const t = (v / maks) * h * 0.9;
+      g.fillStyle = (i / puncak.length) * durasi <= kini ? "#111111" : "#B8B5AC";
+      g.fillRect(i * lebar, (h - t) / 2, Math.max(1, lebar - 1), Math.max(1, t));
+    });
+  }, [puncak, kini, durasi]);
+
+  const total = durasi || waktu.reduce((x, w) => Math.max(x, w.mulai_ms + (w.rekaman_ms ?? w.rencana_ms)), 0) || 1;
+  return (
+    <div className="gelombang">
+      <div className="pita">
+        {waktu.map((w) => (
+          <div key={w.id} style={{ left: `${(w.mulai_ms / total) * 100}%`, width: `${((w.rekaman_ms ?? w.rencana_ms) / total) * 100}%` }} title={w.heading}>
+            {w.id}
+          </div>
+        ))}
+      </div>
+      <div style={{ position: "relative" }}>
+        <canvas
+          ref={kanvas}
+          aria-label="Gelombang narasi; klik untuk lompat"
+          onClick={(e) => {
+            const r = e.currentTarget.getBoundingClientRect();
+            if (audio.current && durasi) {
+              audio.current.currentTime = (((e.clientX - r.left) / r.width) * durasi) / 1000;
+              void audio.current.play();
+            }
+          }}
+        />
+        {durasi > 0 && <span className="kursor" style={{ left: `${(kini / durasi) * 100}%` }} />}
+      </div>
+      {galat && <p className="bantuan" style={{ padding: "0 10px" }}>Gelombang tidak bisa digambar: {galat}</p>}
+      <audio ref={audio} src={src} controls preload="metadata" style={{ width: "100%", display: "block" }} onTimeUpdate={(e) => setKini(e.currentTarget.currentTime * 1000)} />
+    </div>
+  );
+};
+
+export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
+  const id = d.video.id;
+  const [galat, setGalat] = useState<string | null>(null);
+  const [unggah, setUnggah] = useState<number | null>(null);
+  const [seret, setSeret] = useState(false);
+  const [model, setModel] = useState("medium");
+  const jalan = sedangJalan(d.jobs, ["suara"]);
+  const laporan = d.suara.laporan as LaporanSuara | null;
+  const disetujuiSb = d.video.gerbang.storyboard?.status === "disetujui";
+
+  if (!d.keadaan.terkunci) {
+    return (
+      <main className="isi">
+        <div className="kosong">
+          <h2>Naskah belum dikunci</h2>
+          <p>Rekam setelah naskah dikunci, supaya kata yang kamu ucapkan sama dengan yang diselaraskan.</p>
+          <a className="tombol utama" href={hrefTahap(id, "naskah")}>
+            Ke naskah
+          </a>
+        </div>
+      </main>
+    );
+  }
+
+  const proses = async (berkas?: string, paksa = false) => {
+    setGalat(null);
+    try {
+      await minta(`/api/video/${id}/job`, { body: { jenis: "suara", masukan: { model, paksa, rekaman: berkas } } });
+    } catch (e) {
+      setGalat(e instanceof Error ? e.message : String(e));
+    }
+    muat();
+  };
+
+  const kirim = async (f: File | undefined) => {
+    if (!f) return;
+    setGalat(null);
+    setUnggah(0);
+    try {
+      await unggahRekaman(id, f, setUnggah);
+      setUnggah(null);
+      await proses();
+    } catch (e) {
+      setUnggah(null);
+      setGalat(e instanceof Error ? e.message : String(e));
+    }
+  };
+
+  const ditolak = laporan && !laporan.diterima;
+
+  return (
+    <main className="isi">
+      <header className="kepala">
+        <div className="judul">
+          <span className="kecil">LANGKAH 04 / 05 · REKAM SENDIRI</span>
+          <h1>Suara</h1>
+          <p>Rekam naskah terkunci dengan alat apa pun, lalu unggah. Whisper menyelaraskan kata dengan naskah dan mengisi waktu tiap scene.</p>
+        </div>
+        <div className="aksi">
+          {d.keadaan.ada.transkrip && !d.keadaan.usang.some((u) => u.tahap === "suara") && (
+            <a className="tombol lanjut" href={hrefTahap(id, "render")}>
+              Lanjut ke render <span className="panah">→</span>
+            </a>
+          )}
+        </div>
+      </header>
+
+      {!disetujuiSb && (
+        <div className="pesan peringatan">
+          <strong>Storyboard belum disetujui</strong>
+          <span>Kamu boleh merekam sekarang; render tetap menunggu storyboard disetujui.</span>
+        </div>
+      )}
+      <StatusJob jobs={d.jobs} jenis={["suara"]} padaUlang={muat} />
+      {galat && <Galat pesan={galat} />}
+      <Usang d={d} tahap={["suara"]} />
+
+      <div className="dua">
+        <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          <label
+            className={`unggah${seret ? " seret" : ""}`}
+            onDragOver={(e) => {
+              e.preventDefault();
+              setSeret(true);
+            }}
+            onDragLeave={() => setSeret(false)}
+            onDrop={(e) => {
+              e.preventDefault();
+              setSeret(false);
+              void kirim(e.dataTransfer.files[0]);
+            }}
+          >
+            <strong>{unggah !== null ? `Mengunggah ${Math.round(unggah * 100)}%` : "Tarik rekaman ke sini, atau klik untuk memilih"}</strong>
+            <span className="bantuan">WAV, MP3, M4A, FLAC, OGG, OPUS, atau WEBM. Hening di awal dan akhir dipotong otomatis.</span>
+            <input type="file" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg,.opus,.webm" hidden disabled={jalan || unggah !== null} onChange={(e) => void kirim(e.target.files?.[0])} />
+          </label>
+
+          {d.suara.narasi && (
+            <section className="blok">
+              <h2 style={{ fontSize: 16 }}>Narasi</h2>
+              <Gelombang src={`/media/${id}/04-suara/narasi.wav?v=${encodeURIComponent(laporan?.dibuat ?? "")}`} waktu={d.waktuScene} />
+            </section>
+          )}
+
+          {d.waktuScene.length > 0 && (
+            <section className="blok">
+              <h2 style={{ fontSize: 16 }}>Waktu scene</h2>
+              <table className="tabel">
+                <thead>
+                  <tr>
+                    <th>SCENE</th>
+                    <th>HEADING</th>
+                    <th style={{ textAlign: "right" }}>RENCANA</th>
+                    <th style={{ textAlign: "right" }}>REKAMAN</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {d.waktuScene.map((w) => {
+                    const selisih = w.rekaman_ms !== null ? w.rekaman_ms - w.rencana_ms : 0;
+                    return (
+                      <tr key={w.id}>
+                        <td className="mono">{w.id}</td>
+                        <td>{w.heading}</td>
+                        <td className="mono" style={{ textAlign: "right" }}>
+                          {formatDetik(w.rencana_ms)}
+                        </td>
+                        <td className="mono" style={{ textAlign: "right", color: Math.abs(selisih) > w.rencana_ms * 0.3 ? "var(--kuning)" : undefined }}>
+                          {w.rekaman_ms !== null ? formatDetik(w.rekaman_ms) : "–"}
+                        </td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </section>
+          )}
+
+          {laporan && (
+            <section className="blok">
+              <h2 style={{ fontSize: 16 }}>Yang perlu kamu dengar ulang</h2>
+              {!laporan.mirip.length && !laporan.interpolasi.length && !laporan.tambahan.length && <p className="redup">Semua kata naskah terdengar jelas.</p>}
+              {laporan.mirip.length > 0 && (
+                <div>
+                  <span className="kecil">TERDENGAR MIRIP · CEK EJAAN ATAU UCAPAN</span>
+                  <ul>
+                    {laporan.mirip.map((m) => (
+                      <li key={m.i}>
+                        <strong>{m.naskah}</strong> terdengar “{m.terdengar}” <span className="mono redup">({Math.round(m.cocok * 100)}%)</span>
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+              {laporan.interpolasi.length > 0 && (
+                <div>
+                  <span className="kecil">TIDAK TERDENGAR · WAKTU DIPERKIRAKAN</span>
+                  <p>{laporan.interpolasi.map((m) => m.naskah).join(", ")}</p>
+                </div>
+              )}
+              {laporan.tambahan.length > 0 && (
+                <div>
+                  <span className="kecil">ADA DI REKAMAN, TIDAK ADA DI NASKAH</span>
+                  <ul>
+                    {laporan.tambahan.map((m, i) => (
+                      <li key={i}>
+                        <span className="mono redup">{formatDetik(m.mulai_ms)}</span> {m.teks}
+                      </li>
+                    ))}
+                  </ul>
+                </div>
+              )}
+            </section>
+          )}
+        </div>
+
+        <aside className="samping panel">
+          {laporan ? (
+            <>
+              <dl className="angka-besar">
+                <div>
+                  <dt>KECOCOKAN</dt>
+                  <dd style={{ color: ditolak ? "var(--galat, #B42318)" : undefined }}>{Math.round(laporan.skor * 100)}%</dd>
+                </div>
+                <div>
+                  <dt>DURASI</dt>
+                  <dd>{formatDetik(laporan.durasi_ms)}</dd>
+                </div>
+              </dl>
+              <span className="bantuan">
+                {laporan.kpd.toFixed(2).replace(".", ",")} kata/dtk (seri {String(laporan.kpd_seri).replace(".", ",")}) · model {laporan.model} · batas {Math.round(laporan.batas * 100)}%
+              </span>
+              {ditolak && (
+                <div className="pesan galat">
+                  <strong>Transkrip tidak disimpan</strong>
+                  <span>Kecocokan di bawah batas. Rekam ulang, atau pakai saja kalau kamu yakin naskahnya terbaca utuh.</span>
+                  <span>
+                    <button type="button" className="tombol kecil" disabled={jalan} onClick={() => proses(laporan.rekaman, true)}>
+                      Pakai saja
+                    </button>
+                  </span>
+                </div>
+              )}
+            </>
+          ) : (
+            <p className="redup">Belum ada rekaman yang diproses.</p>
+          )}
+
+          <label className="medan">
+            <span>Model Whisper</span>
+            <select value={model} onChange={(e) => setModel(e.target.value)}>
+              {MODEL.map(([v, n]) => (
+                <option key={v} value={v}>
+                  {n}
+                </option>
+              ))}
+            </select>
+            <span className="bantuan">Unduhan pertama tiap model memakan waktu.</span>
+          </label>
+
+          <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+            <span className="kecil">REKAMAN</span>
+            {!d.suara.rekaman.length && <span className="redup">Belum ada.</span>}
+            {d.suara.rekaman.map((r) => (
+              <div key={r.nama} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, fontSize: 14 }}>
+                <span style={{ minWidth: 0, overflow: "hidden", textOverflow: "ellipsis" }}>
+                  <span className="mono">{r.nama}</span>
+                  <span className="redup"> · {formatUkuran(r.ukuran)}</span>
+                  {laporan?.rekaman.endsWith(r.nama) && <span className="kecil"> · DIPAKAI</span>}
+                </span>
+                <button type="button" className="tombol kecil" disabled={jalan} onClick={() => proses(r.nama)}>
+                  Proses
+                </button>
+              </div>
+            ))}
+          </div>
+        </aside>
+      </div>
+    </main>
+  );
+};
