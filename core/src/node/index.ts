@@ -3,3 +3,6 @@ export * from "./kode";
 export * from "./suara";
 export * from "./proyek";
 export * from "./produksi";
+export * from "./jejak";
+export * from "./gerbang";
+export * from "./ringkasan";

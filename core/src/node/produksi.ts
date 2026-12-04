@@ -22,6 +22,8 @@ import { BibleSchema, SceneSchema, VideoPropsSchema, type Scene } from "../schem
 import { TEMPLATE_IDS, type TemplateId } from "../library";
 import { KONTEN, ROOT } from "./proyek";
 import { periksaSintaks, tokenKode } from "./kode";
+import { hitungSidik, sidikIde, type Jejak } from "./jejak";
+import { TEMA_IDS } from "../tema";
 
 // ---------- Lingkungan ----------
 /** Membaca .env di root repo ke process.env (tanpa menimpa yang sudah ada). */
@@ -114,23 +116,51 @@ const hariIni = () => {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 };
 
-type VideoJson = {
+export type Gerbang = { status: string; pada?: string | null; versi?: number; [k: string]: unknown };
+
+export type VideoJson = {
   id: string;
   judul: string;
   seri?: string;
-  ide: Ide & Record<string, unknown>;
+  ide: Ide & { sensitif?: boolean } & Record<string, unknown>;
   tahap_aktif: string;
-  gerbang: Record<string, Record<string, unknown>>;
+  gerbang: Record<string, Gerbang>;
+  jejak?: Jejak;
 };
 
-const bacaVideo = (folder: string) => bacaJson<VideoJson>(path.join(folder, "video.json"));
-const tulisVideo = (folder: string, v: VideoJson) => tulisJson(path.join(folder, "video.json"), v);
+export const bacaVideo = (folder: string) => bacaJson<VideoJson>(path.join(folder, "video.json"));
+export const tulisVideo = (folder: string, v: VideoJson) => tulisJson(path.join(folder, "video.json"), v);
 
-const bacaSeri = (v: VideoJson) => {
-  const f = v.seri ? path.join(KONTEN, "seri", v.seri, "seri.json") : null;
-  if (!f || !existsSync(f)) return null;
-  const s = bacaJson<{ nama: string; glosarium?: string[]; bible: unknown; template_aktif?: TemplateId[] }>(f);
-  return { nama: s.nama, glosarium: s.glosarium ?? [], bible: BibleSchema.parse(s.bible), template_aktif: s.template_aktif ?? [...TEMPLATE_IDS] };
+export type Seri = {
+  id: string;
+  nama: string;
+  kategori?: string;
+  glosarium: string[];
+  bible: ReturnType<typeof BibleSchema.parse>;
+  template_aktif: TemplateId[];
+  /** Bahasa kode yang cukup dicek parser (PRD §8.5): kode yang lolos parser tidak perlu dicek pemilik. */
+  bahasa_aman: string[];
+};
+
+export const bacaSeriId = (id: string | undefined): Seri | null => {
+  const f = id ? path.join(KONTEN, "seri", id, "seri.json") : null;
+  if (!id || !f || !existsSync(f)) return null;
+  const s = bacaJson<{ id?: string; nama: string; kategori?: string; glosarium?: string[]; bible: unknown; template_aktif?: TemplateId[]; bahasa_aman?: string[] }>(f);
+  return {
+    id: s.id ?? id,
+    nama: s.nama,
+    kategori: s.kategori,
+    glosarium: s.glosarium ?? [],
+    bible: BibleSchema.parse(s.bible),
+    template_aktif: s.template_aktif ?? [...TEMPLATE_IDS],
+    bahasa_aman: (s.bahasa_aman ?? []).map((b) => b.toLowerCase()),
+  };
+};
+export const bacaSeri = (v: VideoJson) => bacaSeriId(v.seri);
+
+/** Mencatat sebagian jejak (lihat jejak.ts). */
+const catatJejak = (v: VideoJson, j: Partial<Jejak>) => {
+  v.jejak = { ...v.jejak, ...j };
 };
 
 /** Catatan pemilik di 01-ide.md bagian "## Catatan". */
@@ -151,9 +181,11 @@ const ideDari = (folder: string, v: VideoJson): Ide => ({
 
 // ---------- Tahap ----------
 /** Membuat folder video baru dari ide. */
-export const buatVideo = (o: { ide: string; seri?: string; format?: RasioId; durasi?: number; penonton?: string; judul?: string }) => {
+export const buatVideo = (o: { ide: string; seri?: string; format?: RasioId; durasi?: number; penonton?: string; judul?: string; sensitif?: boolean }) => {
   if (o.seri && !existsSync(path.join(KONTEN, "seri", o.seri, "seri.json"))) throw new Error(`Seri "${o.seri}" tidak ada di konten/seri/`);
-  const format = o.format ?? "9:16";
+  const seri = bacaSeriId(o.seri);
+  // Video mewarisi format bawaan seri (PRD §19-1).
+  const format = o.format ?? seri?.bible.rasio_bawaan[0] ?? "9:16";
   if (!(RASIO_IDS as readonly string[]).includes(format)) throw new Error(`Format "${format}" tidak dikenal`);
   const judul = o.judul ?? o.ide.split(/[.?!]/)[0].slice(0, 60);
   const id = `${hariIni()}-${slug(judul)}`;
@@ -164,7 +196,7 @@ export const buatVideo = (o: { ide: string; seri?: string; format?: RasioId; dur
     id,
     judul,
     seri: o.seri,
-    ide: { teks: o.ide, durasi_detik: o.durasi ?? 60, format, penonton: o.penonton ?? "umum" },
+    ide: { teks: o.ide, durasi_detik: o.durasi ?? 60, format, penonton: o.penonton ?? "umum", sensitif: o.sensitif ?? false },
     tahap_aktif: "ide",
     gerbang: { alur: { status: "belum" }, naskah: { status: "belum" }, storyboard: { status: "belum" }, render: { status: "belum" } },
   };
@@ -185,6 +217,7 @@ export const tahapAlur = async (folder: string, k: Konteks) => {
   tulisJson(berkas, { versi: versi + 1, ...hasil });
   v.judul = hasil.judul;
   v.tahap_aktif = "alur";
+  catatJejak(v, { alur: { ide: sidikIde(folder, v.ide) } });
   v.gerbang.alur = { status: "menunggu review", versi: versi + 1 };
   tulisVideo(folder, v);
   return { alur: hasil, catatan };
@@ -205,6 +238,7 @@ export const tahapNaskah = async (folder: string, k: Konteks) => {
   const fAlur = path.join(folder, "02-naskah", "alur.json");
   if (!existsSync(fAlur)) throw new Error("Belum ada alur. Jalankan hub alur dulu.");
   const alur: AlurVideo = AlurVideoSchema.parse(bacaJson(fAlur));
+  if (v.jejak?.alur && v.jejak.alur.ide !== sidikIde(folder, v.ide)) throw new Error("Ide berubah setelah alur dibuat. Jalankan hub alur lagi dulu.");
   const seri = bacaSeri(v);
   const kpd = seri?.bible.kecepatan_bicara_kpd ?? 2.5;
   const fNaskah = path.join(folder, "02-naskah", "naskah.md");
@@ -219,7 +253,9 @@ export const tahapNaskah = async (folder: string, k: Konteks) => {
     `# Catatan naskah v${versi + 1}\n\n${daftar("Klaim yang perlu dicek", hasil.klaim_perlu_dicek)}\n${daftar("Asumsi", hasil.asumsi)}\n${daftar("Sengaja dihindari", hasil.dihindari)}`,
   );
   v.tahap_aktif = "naskah";
-  v.gerbang.alur = { ...v.gerbang.alur, status: "disetujui" };
+  // Menulis naskah dari alur berarti alur diterima.
+  if (v.gerbang.alur?.status !== "disetujui") v.gerbang.alur = { ...v.gerbang.alur, status: "disetujui", pada: new Date().toISOString() };
+  catatJejak(v, { naskah: { alur: hitungSidik(folder, v.ide).alur } });
   v.gerbang.naskah = { status: "menunggu review", versi: versi + 1 };
   tulisVideo(folder, v);
   return { naskah: hasil, catatan, versi: versi + 1 };
@@ -249,9 +285,13 @@ export const aturKunci = (folder: string, kunci: boolean) => {
   const v = bacaVideo(folder);
   v.gerbang.naskah = { ...v.gerbang.naskah, status: kunci ? "disetujui" : "menunggu review", terkunci: kunci };
   if (!kunci) {
-    if (v.gerbang.storyboard?.status !== "belum") v.gerbang.storyboard = { ...v.gerbang.storyboard, status: "usang" };
-    v.gerbang.suara = { ...(v.gerbang.suara ?? {}), status: "usang" };
-  } else v.tahap_aktif = "storyboard";
+  } else {
+    v.tahap_aktif = "storyboard";
+    v.gerbang.naskah.pada = new Date().toISOString();
+    v.gerbang.naskah.versi = bacaNaskah(baru).versi;
+    // Naskah tulisan tangan tanpa hub naskah: catat jejaknya sekarang.
+    if (!v.jejak?.naskah) catatJejak(v, { naskah: { alur: hitungSidik(folder, v.ide).alur } });
+  }
   tulisVideo(folder, v);
   return bacaNaskah(baru);
 };
@@ -279,6 +319,8 @@ export const tahapStoryboard = async (folder: string, k: Konteks) => {
   tulisJson(berkas, { versi: versi + 1, scenes: hasil.scenes.map((s) => ({ ...s, ketukan: [] })) });
   v.tahap_aktif = "storyboard";
   v.gerbang.storyboard = { status: "butuh aset", versi: versi + 1 };
+  const sidik = hitungSidik(folder, v.ide);
+  catatJejak(v, { storyboard: { disetujui: false, scene: Object.fromEntries(Object.entries(sidik.scene).map(([id, x]) => [id, { kalimat: x.kalimat }])) } });
   tulisVideo(folder, v);
   return { scenes: hasil.scenes, catatan };
 };
@@ -286,7 +328,7 @@ export const tahapStoryboard = async (folder: string, k: Konteks) => {
 type SceneSb = Scene & { brief_aset?: string; aset?: string };
 
 /** Scene beraset yang datanya belum ada. */
-const butuhAset = (s: SceneSb) => {
+export const butuhAset = (s: SceneSb) => {
   if (!TEMPLATE_BERASET.includes(s.template) || s.aset) return false;
   const kunci = { list: "poin", code: "kode" } as Record<string, string>;
   return !(s as Record<string, unknown>)[kunci[s.template] ?? s.template];
@@ -348,8 +390,38 @@ export const tahapAset = async (folder: string, k: Konteks, o: { scene?: string;
     o.onScene?.(s.id, status);
   }
   tulisJson(fSb, sb);
+  // Aset yang dibuat ulang mengikuti kalimat naskah yang sekarang.
+  if (v.jejak?.storyboard && hasilSemua.length) {
+    const sidik = hitungSidik(folder, v.ide);
+    for (const { id } of hasilSemua) if (sidik.scene[id]) v.jejak.storyboard.scene[id] = { ...v.jejak.storyboard.scene[id], kalimat: sidik.scene[id].kalimat };
+  }
   const sisa = sb.scenes.filter(butuhAset).length;
-  v.gerbang.storyboard = { ...v.gerbang.storyboard, status: sisa ? "butuh aset" : "menunggu review" };
+  // Storyboard yang sudah disetujui tetap disetujui; scene yang asetnya dibuat ulang terdeteksi usang lewat jejak.
+  if (v.gerbang.storyboard?.status !== "disetujui") v.gerbang.storyboard = { ...v.gerbang.storyboard, status: sisa ? "butuh aset" : "menunggu review" };
   tulisVideo(folder, v);
   return { hasil: hasilSemua, sisa };
+};
+
+/** Membuat seri baru dengan bible (PRD F1). */
+export const buatSeri = (o: { id: string; nama?: string; tema?: string; format?: RasioId; kategori?: string; kpd?: number }) => {
+  if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(o.id)) throw new Error(`Id seri "${o.id}" harus huruf kecil, angka, dan tanda hubung`);
+  const folder = path.join(KONTEN, "seri", o.id);
+  if (existsSync(path.join(folder, "seri.json"))) throw new Error(`Seri ${o.id} sudah ada`);
+  const tema = o.tema ?? "cetak-biru";
+  if (!(TEMA_IDS as readonly string[]).includes(tema)) throw new Error(`Tema "${tema}" tidak dikenal. Pilihan: ${TEMA_IDS.join(", ")}`);
+  const format = o.format ?? "9:16";
+  if (!(RASIO_IDS as readonly string[]).includes(format)) throw new Error(`Format "${format}" tidak dikenal`);
+  const bible = BibleSchema.parse({ bahasa: "id", tema, kecepatan_bicara_kpd: o.kpd ?? 2.5, rasio_bawaan: [format], transisi: "fade" });
+  for (const sub of ["aset/ai", "aset/unduhan", "aset/manual"]) mkdirSync(path.join(folder, sub), { recursive: true });
+  tulisJson(path.join(folder, "seri.json"), {
+    id: o.id,
+    nama: o.nama ?? o.id.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" "),
+    kategori: o.kategori ?? "teknologi",
+    bible,
+    template_aktif: [...TEMPLATE_IDS],
+    bahasa_aman: [],
+    glosarium: [],
+  });
+  tulisJson(path.join(folder, "aset", "aset.json"), { aset: [] });
+  return folder;
 };

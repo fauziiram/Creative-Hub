@@ -34,4 +34,10 @@ export const ATURAN = {
     /** Ekor setelah kata terakhir supaya video tidak berhenti mendadak (ms). */
     ekor_ms: 700,
   },
+  suara: {
+    /** Kaku: kecocokan rekaman dengan naskah minimal (PRD §8.7-6). */
+    batas_cocok: 0.8,
+  },
+  /** Kategori seri yang wajib ditinjau manual sebelum render (PRD §8.3-8, F15). */
+  kategori_sensitif: ["medis", "kesehatan", "hukum", "keuangan"],
 } as const;

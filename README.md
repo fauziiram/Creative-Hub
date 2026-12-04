@@ -12,7 +12,7 @@ Creative Hub/
 ├─ remotion/         @creative-hub/remotion: renderer (template, karakter, ikon, latar)
 ├─ konten/           satu folder per seri dan per video (sumber kebenaran)
 ├─ lembar-tema/      gambar tinjauan setiap tema
-└─ data/             indeks dan antrean job (dibuat otomatis, tidak masuk git)
+└─ data/             cache LLM, log biaya, whisper, bundel render (dibuat otomatis, tidak masuk git)
 ```
 
 `studio/` (aplikasi web) menyusul di M5.
@@ -79,3 +79,40 @@ mencoba lagi (maksimal 3 kali). Kode diperiksa parser (JSON, JS/TS, Python) lalu
 selalu berstatus "perlu cek". Semua file bisa kamu edit tangan di antara tahap. Hasil AI disimpan di cache
 `data/llm-cache/` (pakai `--ulang` untuk meminta jawaban baru), dan setiap panggilan dicatat di
 `data/llm-log.jsonl` (`npm run hub -- biaya`).
+
+## Gerbang dan pemeriksa kualitas (MVP: ide sampai MP4)
+
+Empat gerbang: **alur, naskah (terkunci), storyboard, render**. Gerbang hanya bisa disetujui kalau
+artefak tahapnya siap dan tidak usang. `hub` menulis ulang `README.md` setiap video setelah perintah
+apa pun: status gerbang, yang perlu dikerjakan, dan perintah berikutnya.
+
+```console
+npm run hub -- seri-baru belajar-git --tema cabang --format 9:16   # seri + bible
+npm run hub -- daftar                       # semua video dan langkah berikutnya
+npm run hub -- status index                 # gerbang dan tindakan satu video
+npm run hub -- cek-aset index               # tampilkan kode/terminal yang perlu kamu cek
+npm run hub -- cek-aset index s03 s05       # tandai sudah dicek
+npm run hub -- setujui index storyboard     # gerbang storyboard (aset perlu cek menghalangi)
+npm run hub -- suara index                  # rekaman → waktu kalimat
+npm run hub -- render index                 # render final, ditolak kalau ada aturan kaku gagal
+npm run hub -- setujui index render         # setelah MP4 ditonton
+```
+
+- **Usang** dihitung dari sidik (hash) isi folder, jadi edit tangan juga terdeteksi. Mengubah aset satu
+  scene hanya membuat scene itu usang; mengubah kalimat naskah membuat scene pemakainya dan rekaman usang.
+  Scene yang kalimatnya berubah bisa dibuat ulang asetnya (`hub aset index --scene s04`) atau diterima apa
+  adanya (`hub setujui index storyboard --terima-usang`).
+- **Pemeriksa kualitas** (`hub cek`, juga otomatis sebelum render) menulis `05-render/laporan-qc.md`:
+  aturan scene dan aset, gerbang, kecocokan rekaman ≥ 80%, tinjauan manual untuk konten sensitif
+  (`hub baru ... --sensitif` atau kategori seri medis/hukum/keuangan, lalu `hub setujui index tinjauan`),
+  logo tanpa sumber brand kit, lisensi aset, dan batas durasi platform.
+- Kode yang lolos parser tetap perlu dicek, kecuali bahasanya kamu tandai aman di `seri.json`
+  (`"bahasa_aman": ["json"]`). Terminal selalu perlu dicek.
+- Berkas yang kamu taruh di `aset/manual/`, `aset/unduhan/`, atau `aset/ai/` didaftarkan otomatis ke
+  `aset/aset.json` dengan status "perlu dilengkapi"; isi lisensinya. Aset tanpa lisensi yang dipakai scene
+  menolak render final.
+- Nama hasil render: `<seri>-<video>-<rasio>-v<n>.mp4`. `hub render --draf` merender pratinjau walau gerbang
+  belum lengkap (hanya data rusak yang menghalangi), tanpa menyentuh gerbang render.
+
+Indeks SQLite dari PRD §11 belum dibuat: folder sudah jadi sumber kebenaran dan `hub daftar` membaca
+langsung dari sana. Indeks dan antrean job menyusul bersama Studio web (M5).

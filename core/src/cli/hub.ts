@@ -1,12 +1,7 @@
 // CLI Creative Hub. Jalankan dari root repo: npm run hub -- <perintah> ...
-//
-//   hub suara  <video> [rekaman]   praproses, transkripsi Whisper, selaraskan ke naskah
-//   hub cek    <video> [--rasio]   periksa storyboard dengan aturan PRD
-//   hub studio <video> [--rasio]   buka video ini di Remotion Studio
-//   hub still  <video> [--rasio]   satu gambar per scene untuk ditinjau
-//   hub render <video> [--rasio]   render MP4 ke 05-render/ (+ normalisasi -14 LUFS)
-//
-// <video> boleh id folder lengkap atau potongan unik ("redis").
+// Daftar perintah ada di BANTUAN di bawah. <video> boleh id folder lengkap
+// atau potongan unik ("redis"). Setiap perintah yang mengubah video menulis
+// ulang README.md video itu.
 import { spawn } from "node:child_process";
 import { copyFileSync, existsSync, mkdirSync, readdirSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
@@ -21,8 +16,28 @@ import { normalisasiKenyaringan, praprosesAudio, transkripsi, WHISPER_BAWAAN } f
 import { aturKunci, buatVideo, konteksBawaan, revisiNaskah, tahapAlur, tahapAset, tahapNaskah, tahapStoryboard, type Konteks } from "../node/produksi";
 import type { CatatanPanggilan } from "../llm/skill";
 import { readFileSync } from "node:fs";
+import { ATURAN } from "../config/aturan";
+import {
+  bacaVideo,
+  buatSeri,
+  catatRender,
+  catatSuara,
+  daftarVideo,
+  formatQc,
+  GerbangDitolak,
+  langkahBerikut,
+  namaRender,
+  periksaKualitas,
+  setujui,
+  TAHAP_GERBANG,
+  tandaiDicek,
+  tulisLaporanQc,
+  tulisRingkasan,
+  type TahapGerbang,
+  type Tujuan,
+} from "../node";
 
-const BATAS_COCOK = 0.8;
+const BATAS_COCOK = ATURAN.suara.batas_cocok;
 const EKSTENSI_AUDIO = /\.(wav|mp3|m4a|aac|flac|ogg|opus|webm)$/i;
 
 const { positionals, values } = parseArgs({
@@ -39,6 +54,13 @@ const { positionals, values } = parseArgs({
     judul: { type: "string" },
     scene: { type: "string" },
     ulang: { type: "boolean", default: false },
+    draf: { type: "boolean", default: false },
+    sensitif: { type: "boolean", default: false },
+    untuk: { type: "string" },
+    "terima-usang": { type: "boolean", default: false },
+    nama: { type: "string" },
+    tema: { type: "string" },
+    kategori: { type: "string" },
   },
 });
 const [perintah, kunci, berkasArg] = positionals;
@@ -142,15 +164,27 @@ const suara = async (p: Proyek) => {
     return gagal(`Transkrip tidak disimpan. Rekaman terlalu berbeda dari naskah. Lihat 04-suara/laporan.md, atau pakai --paksa.`);
   }
   writeFileSync(path.join(folderSuara, "transkrip.json"), JSON.stringify(transkrip, null, 1) + "\n");
+  catatSuara(p.folder, laporan.skor);
   log(`\n✓ 04-suara/transkrip.json dan laporan.md ditulis.`);
 };
 
-const cek = (p: Proyek) => {
+/** Aturan data saja (periksaVideo): syarat minimal supaya renderer tidak rusak. */
+const cekData = (p: Proyek) => {
   const props = buatProps(p, { rasio: rasioDari(p) });
   const hasil = periksaVideo(props, RASIO[props.rasio].fps);
   log(`${props.judul} · ${props.rasio} · ${props.scenes.length} scene · ${(props.transkrip.audio.durasi_ms / 1000).toFixed(1)} detik${props.transkrip.perkiraan ? " (waktu perkiraan, belum ada rekaman)" : ""}`);
-  log(hasil.length ? formatHasil(hasil) : "✓ Semua aturan lolos.");
-  return { props, kaku: hasil.some((h) => h.jenis === "kaku") };
+  return { props, hasil, kaku: hasil.some((h) => h.jenis === "kaku") };
+};
+
+/** Pemeriksa kualitas lengkap untuk gerbang berikutnya (atau --untuk storyboard|render|draf). */
+const cek = (p: Proyek) => {
+  const { props } = cekData(p);
+  const tujuan = (values.untuk ?? (bacaVideo(p.folder).gerbang.storyboard?.status === "disetujui" ? "render" : "storyboard")) as Tujuan;
+  if (!["storyboard", "render", "draf"].includes(tujuan)) gagal(`--untuk harus storyboard, render, atau draf`);
+  const l = periksaKualitas(p.folder, tujuan, { rasio: props.rasio });
+  tulisLaporanQc(p.folder, l);
+  log(formatQc(l));
+  log(l.ringkasan.gagal ? `\n✗ ${l.ringkasan.gagal} aturan kaku gagal. Laporan: 05-render/laporan-qc.md` : "\n✓ Semua aturan kaku lolos.");
 };
 
 /** Menjalankan Remotion CLI dari workspace remotion/ dengan props dan public dir video ini. */
@@ -167,7 +201,8 @@ const remotion = (args: string[]) =>
   });
 
 const tulisProps = (p: Proyek) => {
-  const { props, kaku } = cek(p);
+  const { props, hasil, kaku } = cekData(p);
+  if (hasil.length) log(formatHasil(hasil));
   const folderRender = path.join(p.folder, "05-render");
   mkdirSync(folderRender, { recursive: true });
   const berkasProps = path.join(folderRender, `props-${props.rasio.replace(":", "x")}.json`);
@@ -181,12 +216,22 @@ const studio = async (p: Proyek) => {
   await remotion(["studio", `--props=${berkasProps}`, `--public-dir=${p.folder}`]);
 };
 
+/**
+ * Render final hanya jika pemeriksa kualitas lolos (semua gerbang, suara,
+ * aset dicek, logo, lisensi). --draf merender pratinjau: hanya data rusak
+ * yang menghalangi, hasilnya tidak masuk gerbang render.
+ */
 const render = async (p: Proyek) => {
-  const { props, kaku, berkasProps, folderRender } = tulisProps(p);
-  if (kaku) return gagal("Ada aturan kaku yang dilanggar. Perbaiki storyboard dulu.");
-  const nama = `${p.video.id}-${props.rasio.replace(":", "x")}`;
-  const mentah = path.join(folderRender, `${nama}-mentah.mp4`);
-  const akhir = path.join(folderRender, `${nama}.mp4`);
+  const draf = values.draf;
+  const rasio = rasioDari(p);
+  const l = periksaKualitas(p.folder, draf ? "draf" : "render", { rasio });
+  tulisLaporanQc(p.folder, l);
+  log(formatQc(l));
+  if (l.ringkasan.gagal) return gagal(`Render ditolak: ${l.ringkasan.gagal} aturan kaku gagal (05-render/laporan-qc.md).${draf ? "" : " Untuk pratinjau, pakai --draf."}`);
+  const { props, berkasProps, folderRender } = tulisProps(p);
+  const { nama, versi } = namaRender(p.folder, props.rasio, draf);
+  const akhir = path.join(folderRender, nama);
+  const mentah = akhir.replace(/\.mp4$/, "-mentah.mp4");
   await remotion(["render", idKomposisi(props.rasio), mentah, `--props=${berkasProps}`, `--public-dir=${p.folder}`]);
   if (props.transkrip.audio.berkas) {
     log("Normalisasi kenyaringan ke -14 LUFS…");
@@ -197,7 +242,9 @@ const render = async (p: Proyek) => {
     copyFileSync(mentah, akhir);
     rmSync(mentah);
   }
+  if (!draf) catatRender(p.folder, { berkas: akhir, versi, rasio: props.rasio });
   log(`\n✓ ${path.relative(ROOT, akhir)}`);
+  if (!draf) log(`Tonton, lalu: npm run hub -- setujui ${p.video.id} render`);
 };
 
 /** Satu gambar per scene (di 60% durasinya) untuk ditinjau cepat tanpa render penuh. */
@@ -255,8 +302,57 @@ const revisi = async (p: Proyek) => {
 };
 
 const kunci_ = (buka: boolean) => (p: Proyek) => {
-  const n = aturKunci(p.folder, !buka);
-  log(buka ? "! Naskah dibuka. Storyboard dan suara ditandai usang." : `✓ Naskah v${n.versi} terkunci: ${n.kalimat.length} kalimat. Lanjut: npm run hub -- storyboard ${p.video.id}`);
+  if (buka) {
+    aturKunci(p.folder, false);
+    return log("! Naskah dibuka. Scene dan rekaman yang kalimatnya kamu ubah akan ditandai usang.");
+  }
+  setujui(p.folder, "naskah");
+  const n = aturKunci(p.folder, true);
+  log(`✓ Naskah v${n.versi} terkunci: ${n.kalimat.length} kalimat. Lanjut: npm run hub -- storyboard ${p.video.id}`);
+};
+
+// ---------- Gerbang dan status ----------
+const status = (p: Proyek) => {
+  const { keadaan: k, baru, berubah } = tulisRingkasan(p.folder);
+  for (const b of baru) log(`+ aset baru terdaftar: aset/${b} (lengkapi lisensinya di aset/aset.json)`);
+  for (const b of berubah) log(`! aset berubah: aset/${b}`);
+  log(readFileSync(path.join(p.folder, "README.md"), "utf8").replace(/^> .*\n\n/m, ""));
+  void k;
+};
+
+const setujui_ = (p: Proyek) => {
+  const tahap = berkasArg as TahapGerbang;
+  if (!TAHAP_GERBANG.includes(tahap)) return gagal(`Pemakaian: hub setujui <video> <${TAHAP_GERBANG.join("|")}>`);
+  try {
+    setujui(p.folder, tahap, { terimaUsang: values["terima-usang"] });
+  } catch (e) {
+    if (e instanceof GerbangDitolak) {
+      for (const h of e.hasil) log(`  ✗ [${h.aturan}] ${h.artefak}: ${h.pesan}`);
+      return gagal(e.message);
+    }
+    throw e;
+  }
+  log(`✓ Gerbang ${tahap} disetujui.`);
+};
+
+const cekAset = (p: Proyek) => {
+  const ids = positionals.slice(2);
+  const { keadaan: k } = tulisRingkasan(p.folder);
+  if (!ids.length) {
+    if (!k.perluCek.length) return log("✓ Tidak ada aset yang perlu dicek.");
+    for (const c of k.perluCek) {
+      const s = k.scenes?.find((x) => x.id === c.scene);
+      log(`\n── ${c.scene} · ${c.aset} · ${c.alasan}`);
+      if (s?.kode) s.kode.baris.forEach((b, i) => log(`${String(i + 1).padStart(3)} │ ${b}`));
+      if (s?.terminal) s.terminal.baris.forEach((b) => log(b.tipe === "perintah" ? `${s.terminal!.prompt} ${b.teks}` : `    ${b.teks}`));
+      if (s?.diagram) log(`node: ${s.diagram.node.map((n) => n.label).join(", ")}\nedge: ${s.diagram.edge.map((e) => `${e.dari}->${e.ke}${e.label ? ` (${e.label})` : ""}`).join(", ")}`);
+      if (s?.compare) s.compare.sisi.forEach((x) => log(`${x.judul}${x.batang !== undefined ? ` [batang ${x.batang}]` : ""}: ${x.poin.join(" · ")}`));
+    }
+    log(`\nKalau sudah benar: npm run hub -- cek-aset ${p.video.id} ${[...new Set(k.perluCek.map((c) => c.scene))].join(" ")}`);
+    return;
+  }
+  const ditandai = tandaiDicek(p.folder, ids);
+  log(`✓ Ditandai sudah dicek: ${ditandai.join(", ")}`);
 };
 
 const storyboard = async (p: Proyek) => {
@@ -296,7 +392,7 @@ const biaya = () => {
 
 const BANTUAN = `Pemakaian: npm run hub -- <perintah> <video> [opsi]
 
-  baru "<ide>" --seri <id> --format 9:16|16:9 --durasi <detik> [--penonton ..] [--judul ..]
+  baru "<ide>" --seri <id> [--format 9:16|16:9] --durasi <detik> [--penonton ..] [--judul ..] [--sensitif]
   alur       <video>        ide → 02-naskah/alur.json
   naskah     <video>        alur → 02-naskah/naskah.md (+ catatan-naskah.md)
   revisi     <video> <n> "instruksi"   tulis ulang satu bagian naskah
@@ -307,13 +403,22 @@ const BANTUAN = `Pemakaian: npm run hub -- <perintah> <video> [opsi]
   biaya                     ringkasan token dan biaya LLM
          --ulang            abaikan cache LLM
 
+  daftar                    semua video dan langkah berikutnya
+  status     <video>        gerbang, yang perlu dikerjakan, langkah berikutnya (tulis README.md)
+  setujui    <video> <alur|naskah|storyboard|tinjauan|render>   setujui gerbang
+         --terima-usang     terima scene usang apa adanya (storyboard)
+  cek-aset   <video> [scene ...]   tanpa scene: tampilkan aset yang perlu dicek; dengan scene: tandai sudah dicek
+  seri-baru  <id> [--nama ..] [--tema cetak-biru] [--format 9:16] [--kategori teknologi]
+
   suara  <video> [rekaman]  rekaman → 04-suara/transkrip.json (Whisper + penyelarasan)
          --model <nama>     model Whisper (bawaan ${WHISPER_BAWAAN.model}): small, medium, large-v3-turbo
          --paksa            simpan transkrip walau kecocokan di bawah 80%
-  cek    <video>            periksa storyboard dengan aturan PRD
+  cek    <video>            pemeriksa kualitas untuk gerbang berikutnya → 05-render/laporan-qc.md
+         --untuk storyboard|render|draf
   studio <video>            buka di Remotion Studio dengan audio dan data video ini
   still  <video>            satu gambar per scene ke 05-render/still/
-  render <video>            render MP4 ke 05-render/
+  render <video>            render final (semua aturan kaku harus lolos) ke 05-render/
+         --draf             render pratinjau walau gerbang belum lengkap
 
   Opsi umum: --rasio 9:16|16:9  --safezone`;
 
@@ -322,9 +427,22 @@ try {
     biaya();
     process.exit(0);
   }
+  if (perintah === "daftar") {
+    const xs = daftarVideo();
+    if (!xs.length) log('Belum ada video. Mulai: npm run hub -- baru "<ide>" --seri <id>');
+    for (const x of xs) log(`${x.id}\n  ${x.langkah.tahap} · ${x.langkah.keterangan}${x.usang ? ` · ${x.usang} usang` : ""}${x.langkah.perintah ? `\n  → ${x.langkah.perintah}` : ""}`);
+    process.exit(0);
+  }
+  if (perintah === "seri-baru") {
+    if (!kunci) gagal("Pemakaian: hub seri-baru <id> [--nama ..] [--tema ..] [--format 9:16] [--kategori teknologi]");
+    const folder = buatSeri({ id: kunci, nama: values.nama, tema: values.tema, format: values.format as RasioId | undefined, kategori: values.kategori });
+    log(`✓ ${path.relative(ROOT, folder)}/seri.json. Isi glosarium dan bahasa_aman di sana, lalu: npm run hub -- baru "<ide>" --seri ${kunci}`);
+    process.exit(0);
+  }
   if (perintah === "baru") {
     if (!kunci) gagal('Pemakaian: hub baru "<ide>" --seri <id> --format 9:16 --durasi 60');
-    const folder = buatVideo({ ide: kunci, seri: values.seri, format: values.format as RasioId | undefined, durasi: values.durasi ? Number(values.durasi) : undefined, penonton: values.penonton, judul: values.judul });
+    const folder = buatVideo({ ide: kunci, seri: values.seri, format: values.format as RasioId | undefined, durasi: values.durasi ? Number(values.durasi) : undefined, penonton: values.penonton, judul: values.judul, sensitif: values.sensitif });
+    tulisRingkasan(folder);
     log(`✓ ${path.relative(ROOT, folder)}\nTambahkan catatan di 01-ide.md kalau perlu, lalu: npm run hub -- alur ${path.basename(folder)}`);
     process.exit(0);
   }
@@ -333,17 +451,27 @@ try {
     process.exit(perintah ? 1 : 0);
   }
   const folderVideo = cariFolderVideo(kunci);
-  const tahapAi: Record<string, (p: Proyek) => unknown> = { alur, naskah, revisi, kunci: kunci_(false), "buka-kunci": kunci_(true), storyboard, aset };
+  const tahapAi: Record<string, (p: Proyek) => unknown> = { alur, naskah, revisi, kunci: kunci_(false), "buka-kunci": kunci_(true), storyboard, aset, status, setujui: setujui_, "cek-aset": cekAset };
   // Tahap awal belum punya naskah/storyboard lengkap, jadi tidak lewat bacaProyek penuh.
   const proyekRingan = (): Proyek => ({ folder: folderVideo, video: JSON.parse(readFileSync(path.join(folderVideo, "video.json"), "utf8")), seri: null, naskah: null as never, scenes: null, transkrip: null });
-  if (tahapAi[perintah]) {
-    await tahapAi[perintah](proyekRingan());
-    process.exit(0);
+  /** README.md dan langkah berikutnya selalu mengikuti isi folder, juga saat perintah gagal. */
+  const ringkas = (tampil: boolean) => {
+    try {
+      const { keadaan } = tulisRingkasan(folderVideo);
+      const l = langkahBerikut(keadaan);
+      if (tampil && perintah !== "status" && l.perintah) log(`\nBerikutnya: ${l.keterangan}\n  ${l.perintah}`);
+    } catch {
+      // Bahan belum lengkap: README ditulis lagi pada perintah berikutnya.
+    }
+  };
+  if (tahapAi[perintah]) await tahapAi[perintah](proyekRingan());
+  else {
+    const aksi: Record<string, (p: Proyek) => unknown> = { suara, cek, studio, still, render };
+    if (!aksi[perintah]) gagal(`Perintah "${perintah}" tidak dikenal.\n\n${BANTUAN}`);
+    await aksi[perintah](bacaProyek(folderVideo));
   }
-  const proyek = bacaProyek(folderVideo);
-  const aksi: Record<string, (p: Proyek) => unknown> = { suara, cek, studio, still, render };
-  if (!aksi[perintah]) gagal(`Perintah "${perintah}" tidak dikenal.\n\n${BANTUAN}`);
-  await aksi[perintah](proyek);
+  ringkas(perintah !== "studio");
+  process.exit(0);
 } catch (e) {
   gagal(e instanceof Error ? e.message : String(e));
 }
