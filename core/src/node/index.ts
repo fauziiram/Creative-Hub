@@ -2,3 +2,4 @@
 export * from "./kode";
 export * from "./suara";
 export * from "./proyek";
+export * from "./produksi";

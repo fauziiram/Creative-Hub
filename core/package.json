@@ -8,7 +8,8 @@
   "types": "./src/index.ts",
   "exports": {
     ".": "./src/index.ts",
-    "./node": "./src/node/index.ts"
+    "./node": "./src/node/index.ts",
+    "./llm": "./src/llm/index.ts"
   },
   "scripts": {
     "test": "vitest run",
@@ -18,11 +19,11 @@
     "@remotion/install-whisper-cpp": "^4.0.548",
     "@remotion/renderer": "^4.0.548",
     "shiki": "^4.6.0",
-    "zod": "^4.6.7"
+    "zod": "^4.6.7",
+    "typescript": "5.9.3"
   },
   "devDependencies": {
     "tsx": "^4.23.15",
-    "typescript": "5.9.3",
     "vitest": "^3.2.4"
   }
 }

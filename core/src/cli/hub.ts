@@ -18,6 +18,9 @@ import { formatHasil, periksaVideo } from "../schema/validasi";
 import { formatLaporanSelaras, selaraskan, type LaporanSelaras } from "../suara/selaras";
 import { ROOT, bacaProyek, buatProps, cariFolderVideo, type Proyek } from "../node/proyek";
 import { normalisasiKenyaringan, praprosesAudio, transkripsi, WHISPER_BAWAAN } from "../node/suara";
+import { aturKunci, buatVideo, konteksBawaan, revisiNaskah, tahapAlur, tahapAset, tahapNaskah, tahapStoryboard, type Konteks } from "../node/produksi";
+import type { CatatanPanggilan } from "../llm/skill";
+import { readFileSync } from "node:fs";
 
 const BATAS_COCOK = 0.8;
 const EKSTENSI_AUDIO = /\.(wav|mp3|m4a|aac|flac|ogg|opus|webm)$/i;
@@ -29,6 +32,13 @@ const { positionals, values } = parseArgs({
     model: { type: "string" },
     safezone: { type: "boolean", default: false },
     paksa: { type: "boolean", default: false },
+    seri: { type: "string" },
+    format: { type: "string" },
+    durasi: { type: "string" },
+    penonton: { type: "string" },
+    judul: { type: "string" },
+    scene: { type: "string" },
+    ulang: { type: "boolean", default: false },
   },
 });
 const [perintah, kunci, berkasArg] = positionals;
@@ -209,7 +219,93 @@ const still = async (p: Proyek) => {
   log(`\n✓ ${waktu.length} gambar di ${path.relative(ROOT, keluar)}`);
 };
 
+// ---------- Tahap AI ----------
+const konteks = (): Konteks => ({
+  ...konteksBawaan({ tanpaCache: values.ulang }),
+  catat: (c: CatatanPanggilan) =>
+    log(`   ${c.skill} · ${c.model} · ${c.dari_cache ? "dari cache" : `${c.percobaan} percobaan, ${c.token_masuk}+${c.token_keluar} token, ${(c.durasi_ms / 1000).toFixed(1)} s${c.biaya_usd !== undefined ? `, $${c.biaya_usd.toFixed(4)}` : ""}`}${c.berhasil ? "" : " · GAGAL"}`),
+});
+
+const alur = async (p: Proyek) => {
+  log("Menyusun alur…");
+  const { alur: a } = await tahapAlur(p.folder, konteks());
+  log(`\n${a.judul}\n\nHook: ${a.hook}`);
+  a.poin.forEach((x, i) => log(`${i + 1}. ${x.judul}: ${x.inti}`));
+  log(`Penutup: ${a.penutup}`);
+  if (a.perlu_dicek.length) log(`\nPerlu dicek:\n${a.perlu_dicek.map((x) => `- ${x}`).join("\n")}`);
+  log(`\n✓ 02-naskah/alur.json. Edit kalau perlu, lalu: npm run hub -- naskah ${p.video.id}`);
+};
+
+const naskah = async (p: Proyek) => {
+  log("Menulis naskah…");
+  const { naskah: n, versi } = await tahapNaskah(p.folder, konteks());
+  n.bagian.forEach((b, i) => log(`\n[${i}] ${b.judul}\n${b.teks}`));
+  if (n.klaim_perlu_dicek.length) log(`\nKlaim yang perlu dicek:\n${n.klaim_perlu_dicek.map((x) => `- ${x}`).join("\n")}`);
+  log(`\n✓ 02-naskah/naskah.md v${versi} (belum terkunci). Edit langsung, atau revisi satu bagian:`);
+  log(`  npm run hub -- revisi ${p.video.id} <nomor-bagian> "instruksi"`);
+  log(`Kalau sudah pas: npm run hub -- kunci ${p.video.id}`);
+};
+
+const revisi = async (p: Proyek) => {
+  const [, , nomor, ...instruksi] = positionals;
+  if (nomor === undefined || !instruksi.length) return gagal('Pemakaian: hub revisi <video> <nomor-bagian> "instruksi"');
+  log(`Merevisi bagian ${nomor}…`);
+  const { teks } = await revisiNaskah(p.folder, Number(nomor), instruksi.join(" "), konteks());
+  log(`\n${teks}\n\n✓ naskah.md diperbarui (versi lama di 02-naskah/riwayat/).`);
+};
+
+const kunci_ = (buka: boolean) => (p: Proyek) => {
+  const n = aturKunci(p.folder, !buka);
+  log(buka ? "! Naskah dibuka. Storyboard dan suara ditandai usang." : `✓ Naskah v${n.versi} terkunci: ${n.kalimat.length} kalimat. Lanjut: npm run hub -- storyboard ${p.video.id}`);
+};
+
+const storyboard = async (p: Proyek) => {
+  log("Menyusun storyboard…");
+  const { scenes } = await tahapStoryboard(p.folder, konteks());
+  for (const s of scenes) log(`${s.id} ${s.template.padEnd(9)} k${s.kalimat_mulai}–${s.kalimat_selesai}  ${s.heading}${s.brief_aset ? `  · ${s.brief_aset}` : ""}`);
+  log(`\n✓ 03-storyboard/storyboard.json. Lanjut: npm run hub -- aset ${p.video.id}`);
+};
+
+const aset = async (p: Proyek) => {
+  log("Membuat aset per scene…");
+  const { hasil, sisa } = await tahapAset(p.folder, konteks(), { scene: values.scene, onScene: (id, st) => st !== "mulai" && log(`${id}: ${st}`) });
+  if (!hasil.length) log("Tidak ada scene yang butuh aset.");
+  const perluCek = hasil.filter((h) => h.status === "perlu-cek");
+  if (perluCek.length) log(`\n! Perlu kamu cek: ${perluCek.map((h) => h.id).join(", ")} (lihat 03-storyboard/aset/)`);
+  log(sisa ? `\n${sisa} scene masih butuh aset.` : `\n✓ Storyboard lengkap. Tinjau: npm run hub -- still ${p.video.id}`);
+};
+
+/** Ringkasan biaya dan token dari data/llm-log.jsonl. */
+const biaya = () => {
+  const f = path.join(ROOT, "data", "llm-log.jsonl");
+  if (!existsSync(f)) return log("Belum ada panggilan LLM.");
+  const baris = readFileSync(f, "utf8").trim().split("\n").map((x) => JSON.parse(x) as CatatanPanggilan);
+  const per = new Map<string, { n: number; masuk: number; keluar: number; usd: number; gagal: number }>();
+  for (const c of baris) {
+    const k = `${c.skill} · ${c.model}`;
+    const x = per.get(k) ?? { n: 0, masuk: 0, keluar: 0, usd: 0, gagal: 0 };
+    x.n++;
+    x.masuk += c.token_masuk;
+    x.keluar += c.token_keluar;
+    x.usd += c.biaya_usd ?? 0;
+    if (!c.berhasil) x.gagal++;
+    per.set(k, x);
+  }
+  for (const [k, x] of per) log(`${k}: ${x.n} panggilan${x.gagal ? ` (${x.gagal} gagal)` : ""}, ${x.masuk}+${x.keluar} token${x.usd ? `, $${x.usd.toFixed(4)}` : ""}`);
+};
+
 const BANTUAN = `Pemakaian: npm run hub -- <perintah> <video> [opsi]
+
+  baru "<ide>" --seri <id> --format 9:16|16:9 --durasi <detik> [--penonton ..] [--judul ..]
+  alur       <video>        ide → 02-naskah/alur.json
+  naskah     <video>        alur → 02-naskah/naskah.md (+ catatan-naskah.md)
+  revisi     <video> <n> "instruksi"   tulis ulang satu bagian naskah
+  kunci      <video>        kunci naskah (syarat storyboard dan rekaman)
+  buka-kunci <video>        buka kunci; storyboard dan suara jadi usang
+  storyboard <video>        naskah terkunci → 03-storyboard/storyboard.json
+  aset       <video> [--scene s03]  data aset per scene (kode diperiksa parser)
+  biaya                     ringkasan token dan biaya LLM
+         --ulang            abaikan cache LLM
 
   suara  <video> [rekaman]  rekaman → 04-suara/transkrip.json (Whisper + penyelarasan)
          --model <nama>     model Whisper (bawaan ${WHISPER_BAWAAN.model}): small, medium, large-v3-turbo
@@ -222,11 +318,29 @@ const BANTUAN = `Pemakaian: npm run hub -- <perintah> <video> [opsi]
   Opsi umum: --rasio 9:16|16:9  --safezone`;
 
 try {
+  if (perintah === "biaya") {
+    biaya();
+    process.exit(0);
+  }
+  if (perintah === "baru") {
+    if (!kunci) gagal('Pemakaian: hub baru "<ide>" --seri <id> --format 9:16 --durasi 60');
+    const folder = buatVideo({ ide: kunci, seri: values.seri, format: values.format as RasioId | undefined, durasi: values.durasi ? Number(values.durasi) : undefined, penonton: values.penonton, judul: values.judul });
+    log(`✓ ${path.relative(ROOT, folder)}\nTambahkan catatan di 01-ide.md kalau perlu, lalu: npm run hub -- alur ${path.basename(folder)}`);
+    process.exit(0);
+  }
   if (!perintah || !kunci) {
     log(BANTUAN);
     process.exit(perintah ? 1 : 0);
   }
-  const proyek = bacaProyek(cariFolderVideo(kunci));
+  const folderVideo = cariFolderVideo(kunci);
+  const tahapAi: Record<string, (p: Proyek) => unknown> = { alur, naskah, revisi, kunci: kunci_(false), "buka-kunci": kunci_(true), storyboard, aset };
+  // Tahap awal belum punya naskah/storyboard lengkap, jadi tidak lewat bacaProyek penuh.
+  const proyekRingan = (): Proyek => ({ folder: folderVideo, video: JSON.parse(readFileSync(path.join(folderVideo, "video.json"), "utf8")), seri: null, naskah: null as never, scenes: null, transkrip: null });
+  if (tahapAi[perintah]) {
+    await tahapAi[perintah](proyekRingan());
+    process.exit(0);
+  }
+  const proyek = bacaProyek(folderVideo);
   const aksi: Record<string, (p: Proyek) => unknown> = { suara, cek, studio, still, render };
   if (!aksi[perintah]) gagal(`Perintah "${perintah}" tidak dikenal.\n\n${BANTUAN}`);
   await aksi[perintah](proyek);

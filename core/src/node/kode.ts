@@ -40,3 +40,43 @@ export const tokenKode = async (baris: string[], bahasa: string): Promise<[strin
     return hasil;
   });
 };
+
+/**
+ * Memeriksa sintaks kode buatan AI (PRD §8.5). JSON, JavaScript, dan
+ * TypeScript diperiksa parser; Python lewat `python -m ast` jika terpasang.
+ * Bahasa lain tidak bisa dipastikan, jadi "perlu-cek".
+ */
+export const periksaSintaks = async (
+  baris: string[],
+  bahasa: string,
+): Promise<{ status: "lolos-parser" | "perlu-cek"; galat?: string }> => {
+  const sumber = baris.join("\n");
+  const b = bahasa.toLowerCase();
+  if (b === "json") {
+    try {
+      JSON.parse(sumber);
+      return { status: "lolos-parser" };
+    } catch (e) {
+      return { status: "perlu-cek", galat: (e as Error).message };
+    }
+  }
+  if (["js", "javascript", "ts", "typescript", "jsx", "tsx", "mjs"].includes(b)) {
+    const ts = (await import("typescript")).default;
+    const jenis = b.includes("ts") ? (b.endsWith("x") ? ts.ScriptKind.TSX : ts.ScriptKind.TS) : b.endsWith("x") ? ts.ScriptKind.JSX : ts.ScriptKind.JS;
+    const sf = ts.createSourceFile(`kode.${b}`, sumber, ts.ScriptTarget.Latest, true, jenis);
+    const diag = (sf as unknown as { parseDiagnostics: { messageText: string | { messageText: string }; start?: number }[] }).parseDiagnostics;
+    if (!diag.length) return { status: "lolos-parser" };
+    const d = diag[0];
+    const baris1 = d.start !== undefined ? sf.getLineAndCharacterOfPosition(d.start).line + 1 : 0;
+    return { status: "perlu-cek", galat: `baris ${baris1}: ${typeof d.messageText === "string" ? d.messageText : d.messageText.messageText}` };
+  }
+  if (["py", "python"].includes(b)) {
+    const { spawnSync } = await import("node:child_process");
+    for (const py of ["python3", "python"]) {
+      const r = spawnSync(py, ["-c", "import ast,sys; ast.parse(sys.stdin.read())"], { input: sumber, encoding: "utf8" });
+      if (r.error) continue;
+      return r.status === 0 ? { status: "lolos-parser" } : { status: "perlu-cek", galat: r.stderr.trim().split("\n").pop() };
+    }
+  }
+  return { status: "perlu-cek" };
+};

@@ -58,3 +58,24 @@ Pilih model dengan `--model small|medium|large-v3-turbo`. Tanpa rekaman, `cek`, 
 
 ffmpeg tidak perlu dipasang: `hub` memakai ffmpeg bawaan Remotion. Variabel opsional: `CH_FFMPEG`,
 `CH_WHISPER_MODEL`, `CH_WHISPER_VERSI` (bawaan 1.7.6), `CH_KONTEN`.
+
+## Dari ide ke storyboard (skill AI)
+
+Salin `env.contoh` menjadi `.env`, isi kunci dan base URL OpenCode Go serta nama model. Lalu:
+
+```console
+npm run hub -- baru "Kenapa index database bikin query cepat" --seri system-design-santai --format 9:16 --durasi 60
+npm run hub -- alur index          # 02-naskah/alur.json, tinjau dan edit
+npm run hub -- naskah index        # 02-naskah/naskah.md + catatan-naskah.md (klaim yang perlu dicek)
+npm run hub -- revisi index 2 "lebih singkat, tambah analogi rak buku"
+npm run hub -- kunci index         # naskah dikunci, siap direkam
+npm run hub -- storyboard index    # 03-storyboard/storyboard.json
+npm run hub -- aset index          # data kode, terminal, diagram, compare, … per scene
+npm run hub -- still index         # tinjau, lalu rekam dan jalankan hub suara
+```
+
+Setiap jawaban AI divalidasi skema dan aturan PRD; kalau melanggar, kesalahannya dikirim balik dan AI
+mencoba lagi (maksimal 3 kali). Kode diperiksa parser (JSON, JS/TS, Python) lalu diberi warna. Terminal
+selalu berstatus "perlu cek". Semua file bisa kamu edit tangan di antara tahap. Hasil AI disimpan di cache
+`data/llm-cache/` (pakai `--ulang` untuk meminta jawaban baru), dan setiap panggilan dicatat di
+`data/llm-log.jsonl` (`npm run hub -- biaya`).
