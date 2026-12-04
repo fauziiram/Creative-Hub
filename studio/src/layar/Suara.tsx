@@ -102,8 +102,12 @@ export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
   const [unggah, setUnggah] = useState<number | null>(null);
   const [seret, setSeret] = useState(false);
   const [model, setModel] = useState("medium");
-  const jalan = sedangJalan(d.jobs, ["suara"]);
+  const jalan = sedangJalan(d.jobs, ["suara", "tts"]);
   const laporan = d.suara.laporan as LaporanSuara | null;
+  const [sumber, setSumber] = useState<"rekaman" | "tts">(laporan?.sumber === "tts" ? "tts" : "rekaman");
+  const [suaraTts, setSuaraTts] = useState(laporan?.tts?.suara ?? d.suara.tts.suara);
+  const [kecepatan, setKecepatan] = useState(laporan?.tts?.kecepatan ?? 1);
+  const tts = laporan?.sumber === "tts" ? laporan.tts : undefined;
   const disetujuiSb = d.video.gerbang.storyboard?.status === "disetujui";
 
   if (!d.keadaan.terkunci) {
@@ -146,13 +150,27 @@ export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
 
   const ditolak = laporan && !laporan.diterima;
 
+  const buatTts = async () => {
+    setGalat(null);
+    try {
+      await minta(`/api/video/${id}/job`, { body: { jenis: "tts", masukan: { suara: suaraTts, kecepatan } } });
+    } catch (e) {
+      setGalat(e instanceof Error ? e.message : String(e));
+    }
+    muat();
+  };
+
   return (
     <main className="isi">
       <header className="kepala">
         <div className="judul">
-          <span className="kecil">LANGKAH 04 / 05 · REKAM SENDIRI</span>
+          <span className="kecil">LANGKAH 04 / 05 · {sumber === "tts" ? "SUARA AI" : "REKAM SENDIRI"}</span>
           <h1>Suara</h1>
-          <p>Rekam naskah terkunci dengan alat apa pun, lalu unggah. Whisper menyelaraskan kata dengan naskah dan mengisi waktu tiap scene.</p>
+          <p>
+            {sumber === "tts"
+              ? "Naskah terkunci dibacakan suara AI, satu potong per kalimat, jadi waktu tiap scene langsung pasti. Hanya teks naskah yang dikirim ke penyedia."
+              : "Rekam naskah terkunci dengan alat apa pun, lalu unggah. Whisper menyelaraskan kata dengan naskah dan mengisi waktu tiap scene."}
+          </p>
         </div>
         <div className="aksi">
           {d.keadaan.ada.transkrip && !d.keadaan.usang.some((u) => u.tahap === "suara") && (
@@ -169,12 +187,61 @@ export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
           <span>Kamu boleh merekam sekarang; render tetap menunggu storyboard disetujui.</span>
         </div>
       )}
-      <StatusJob jobs={d.jobs} jenis={["suara"]} padaUlang={muat} />
+      <div className="chip-grup" role="tablist" aria-label="Sumber suara">
+        {(
+          [
+            ["rekaman", "Rekam sendiri"],
+            ["tts", "Suara AI"],
+          ] as const
+        ).map(([v, n]) => (
+          <button key={v} type="button" role="tab" className="chip" aria-selected={sumber === v} onClick={() => setSumber(v)} style={sumber === v ? { borderColor: "var(--tinta)", color: "var(--tinta)" } : undefined}>
+            {n}
+            {laporan?.diterima && (laporan.sumber ?? "rekaman") === v ? " · dipakai" : ""}
+          </button>
+        ))}
+      </div>
+      <StatusJob jobs={d.jobs} jenis={["suara", "tts"]} padaUlang={muat} />
       {galat && <Galat pesan={galat} />}
       <Usang d={d} tahap={["suara"]} />
 
       <div className="dua">
         <div style={{ display: "flex", flexDirection: "column", gap: 24 }}>
+          {sumber === "tts" ? (
+            <section className="panel" style={{ display: "flex", flexDirection: "column", gap: 16 }} aria-label="Suara AI">
+              {!d.suara.tts.siap && (
+                <div className="pesan peringatan">
+                  <strong>Penyedia suara AI belum diatur</strong>
+                  <span>
+                    Isi <span className="mono">TTS_BASE_URL</span> dan <span className="mono">TTS_API_KEY</span> di <span className="mono">.env</span> (lihat env.contoh), lalu mulai ulang Studio.
+                  </span>
+                </div>
+              )}
+              <div style={{ display: "flex", gap: 16, flexWrap: "wrap", alignItems: "flex-end" }}>
+                <label className="medan" style={{ minWidth: 180 }}>
+                  <span>Suara</span>
+                  <select value={suaraTts} onChange={(e) => setSuaraTts(e.target.value)}>
+                    {d.suara.tts.pilihan.map((v) => (
+                      <option key={v} value={v}>
+                        {v}
+                        {v === d.suara.tts.suara ? " · bawaan" : ""}
+                      </option>
+                    ))}
+                  </select>
+                </label>
+                <label className="medan" style={{ flex: 1, minWidth: 200 }}>
+                  <span>Kecepatan · {kecepatan.toFixed(2).replace(".", ",")}×</span>
+                  <input type="range" min={0.8} max={1.2} step={0.05} value={kecepatan} onChange={(e) => setKecepatan(Number(e.target.value))} />
+                </label>
+                <button type="button" className="tombol utama" disabled={jalan || !d.suara.tts.siap} onClick={() => void buatTts()}>
+                  {tts ? "Buat ulang suara AI" : "Buat suara AI"}
+                </button>
+              </div>
+              <span className="bantuan">
+                Model {d.suara.tts.model}. Kalimat yang tidak berubah diambil dari cache, jadi membuat ulang setelah revisi kecil hanya menyintesis kalimat yang berubah. Istilah yang salah ucap bisa diberi cara baca di{" "}
+                <span className="mono">seri.json</span>, misalnya <span className="mono">{'"lafal": { "SQL": "es-kyu-el" }'}</span>.
+              </span>
+            </section>
+          ) : (
           <label
             className={`unggah${seret ? " seret" : ""}`}
             onDragOver={(e) => {
@@ -192,6 +259,7 @@ export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
             <span className="bantuan">WAV, MP3, M4A, FLAC, OGG, OPUS, atau WEBM. Hening di awal dan akhir dipotong otomatis.</span>
             <input type="file" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg,.opus,.webm" hidden disabled={jalan || unggah !== null} onChange={(e) => void kirim(e.target.files?.[0])} />
           </label>
+          )}
 
           {d.suara.narasi && (
             <section className="blok">
@@ -209,7 +277,7 @@ export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
                     <th>SCENE</th>
                     <th>HEADING</th>
                     <th style={{ textAlign: "right" }}>RENCANA</th>
-                    <th style={{ textAlign: "right" }}>REKAMAN</th>
+                    <th style={{ textAlign: "right" }}>NARASI</th>
                   </tr>
                 </thead>
                 <tbody>
@@ -233,7 +301,7 @@ export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
             </section>
           )}
 
-          {laporan && (
+          {laporan && !tts && (
             <section className="blok">
               <h2 style={{ fontSize: 16 }}>Yang perlu kamu dengar ulang</h2>
               {!laporan.mirip.length && !laporan.interpolasi.length && !laporan.tambahan.length && <p className="redup">Semua kata naskah terdengar jelas.</p>}
@@ -272,7 +340,26 @@ export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
         </div>
 
         <aside className="samping panel">
-          {laporan ? (
+          {tts && laporan ? (
+            <>
+              <dl className="angka-besar">
+                <div>
+                  <dt>SUMBER</dt>
+                  <dd>AI</dd>
+                </div>
+                <div>
+                  <dt>DURASI</dt>
+                  <dd>{formatDetik(laporan.durasi_ms)}</dd>
+                </div>
+              </dl>
+              <span className="bantuan">
+                Suara {tts.suara} · {tts.kecepatan.toFixed(2).replace(".", ",")}× · {laporan.kpd.toFixed(2).replace(".", ",")} kata/dtk (seri {String(laporan.kpd_seri).replace(".", ",")}) · {tts.penyedia}/{tts.model}
+              </span>
+              <span className="bantuan">
+                {laporan.kalimat.length} kalimat: {tts.dari_cache} dari cache, {tts.karakter.toLocaleString("id-ID")} karakter disintesis. Dengarkan sekali sebelum render.
+              </span>
+            </>
+          ) : laporan ? (
             <>
               <dl className="angka-besar">
                 <div>
@@ -300,9 +387,11 @@ export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
               )}
             </>
           ) : (
-            <p className="redup">Belum ada rekaman yang diproses.</p>
+            <p className="redup">Belum ada narasi.</p>
           )}
 
+          {sumber === "rekaman" && (
+          <>
           <label className="medan">
             <span>Model Whisper</span>
             <select value={model} onChange={(e) => setModel(e.target.value)}>
@@ -331,6 +420,8 @@ export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
               </div>
             ))}
           </div>
+          </>
+          )}
         </aside>
       </div>
     </main>

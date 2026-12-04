@@ -143,12 +143,14 @@ export type Seri = {
   template_aktif: TemplateId[];
   /** Bahasa kode yang cukup dicek parser (PRD §8.5): kode yang lolos parser tidak perlu dicek pemilik. */
   bahasa_aman: string[];
+  /** Cara baca istilah untuk suara AI (PRD F30), mis. {"SQL": "es-kyu-el"}; naskah tidak berubah. */
+  lafal?: Record<string, string>;
 };
 
 export const bacaSeriId = (id: string | undefined): Seri | null => {
   const f = id ? path.join(KONTEN, "seri", id, "seri.json") : null;
   if (!id || !f || !existsSync(f)) return null;
-  const s = bacaJson<{ id?: string; nama: string; kategori?: string; glosarium?: string[]; bible: unknown; template_aktif?: TemplateId[]; bahasa_aman?: string[] }>(f);
+  const s = bacaJson<{ id?: string; nama: string; kategori?: string; glosarium?: string[]; bible: unknown; template_aktif?: TemplateId[]; bahasa_aman?: string[]; lafal?: Record<string, string> }>(f);
   return {
     id: s.id ?? id,
     nama: s.nama,
@@ -157,6 +159,7 @@ export const bacaSeriId = (id: string | undefined): Seri | null => {
     bible: BibleSchema.parse(s.bible),
     template_aktif: s.template_aktif ?? [...TEMPLATE_IDS],
     bahasa_aman: (s.bahasa_aman ?? []).map((b) => b.toLowerCase()),
+    lafal: s.lafal && typeof s.lafal === "object" ? s.lafal : undefined,
   };
 };
 export const bacaSeri = (v: VideoJson) => bacaSeriId(v.seri);

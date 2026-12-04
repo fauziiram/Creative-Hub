@@ -200,18 +200,9 @@ export const Ide = ({ d, muat }: { d?: DataVideo; muat?: () => void }) => {
           </div>
           <fieldset>
             <legend>Suara</legend>
-            <div className="pilihan">
-              <label>
-                <input type="radio" name="suara" defaultChecked />
-                <span>Rekam suaraku sendiri setelah naskah disetujui</span>
-              </label>
-              <label>
-                <input type="radio" name="suara" disabled />
-                <span>
-                  Suara AI (TTS) <span className="kecil">· NANTI</span>
-                </span>
-              </label>
-            </div>
+            <p className="bantuan" style={{ margin: 0 }}>
+              Dipilih di langkah Suara setelah naskah dikunci: rekam suaramu sendiri, atau suara AI yang membacakan naskah. Bisa diganti kapan saja sebelum render.
+            </p>
           </fieldset>
           <label className="opsi">
             <input type="checkbox" checked={f.sensitif || SENSITIF.includes(seri?.kategori ?? "")} disabled={SENSITIF.includes(seri?.kategori ?? "")} onChange={(e) => setF({ ...f, sensitif: e.target.checked })} />

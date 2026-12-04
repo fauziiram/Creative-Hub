@@ -5,7 +5,7 @@
  * menampilkan langkah yang sedang berjalan.
  */
 import { spawn } from "node:child_process";
-import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync } from "node:fs";
+import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameSync, rmSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { ATURAN } from "../config/aturan";
 import { RASIO, idKomposisi, type RasioId } from "../config/rasio";
@@ -37,7 +37,14 @@ export const cariRekaman = (folder: string) => {
 // ---------- Suara ----------
 export type InfoSuara = { rekaman: string; model: string; kpd: number; kpd_seri: number; durasi_ms: number; potong: { awal_ms: number; akhir_ms: number } };
 /** 04-suara/laporan.json: laporan penyelarasan beserta info rekaman (dibaca Studio). */
-export type LaporanSuara = LaporanSelaras & InfoSuara & { batas: number; diterima: boolean; dibuat: string };
+export type LaporanSuara = LaporanSelaras & InfoSuara & {
+  batas: number;
+  diterima: boolean;
+  dibuat: string;
+  /** "tts" kalau narasi dibuat suara AI (PRD F30); kosong = rekaman sendiri. */
+  sumber?: "rekaman" | "tts";
+  tts?: { penyedia: string; model: string; suara: string; kecepatan: number; karakter: number; dari_cache: number };
+};
 
 export const laporanSuaraMd = (l: LaporanSelaras, info: InfoSuara) =>
   [
@@ -82,7 +89,9 @@ export const prosesSuara = async (folder: string, o: Pelapor & { rekaman?: strin
 
   o.log?.(`Rekaman: ${path.basename(rekaman)}`);
   o.progres?.(0.02, "Praproses audio");
-  const pra = await praprosesAudio(rekaman, folderSuara);
+  // Audio baru menggantikan narasi.wav hanya setelah transkripnya diterima, supaya rekaman yang ditolak
+  // tidak memisahkan audio dari transkrip yang masih dipakai (rekaman lama atau suara AI).
+  const pra = await praprosesAudio(rekaman, folderSuara, { namaNarasi: "narasi-baru.wav" });
 
   const model = o.model ?? WHISPER_BAWAAN.model;
   o.progres?.(0.1, `Transkripsi Whisper (${model})`);
@@ -107,7 +116,9 @@ export const prosesSuara = async (folder: string, o: Pelapor & { rekaman?: strin
   writeFileSync(path.join(folderSuara, "laporan.md"), laporanSuaraMd(laporan, info));
   const lengkap: LaporanSuara = { ...laporan, ...info, batas, diterima, dibuat: new Date().toISOString() };
   writeFileSync(path.join(folderSuara, "laporan.json"), JSON.stringify(lengkap, null, 1) + "\n");
-  if (diterima) {
+  if (!diterima) rmSync(pra.narasi, { force: true });
+  else {
+    renameSync(pra.narasi, path.join(folderSuara, "narasi.wav"));
     writeFileSync(path.join(folderSuara, "transkrip.json"), JSON.stringify(transkrip, null, 1) + "\n");
     catatSuara(folder, laporan.skor);
     try {

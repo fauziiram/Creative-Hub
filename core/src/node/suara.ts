@@ -115,7 +115,7 @@ export type HasilPraproses = {
  * lalu buat dua salinan: 48 kHz stereo untuk render dan 16 kHz mono untuk Whisper.
  * Kedua salinan dipotong sama, jadi waktu kata dari Whisper langsung cocok dengan audio render.
  */
-export const praprosesAudio = async (masuk: string, folder: string): Promise<HasilPraproses> => {
+export const praprosesAudio = async (masuk: string, folder: string, o: { namaNarasi?: string } = {}): Promise<HasilPraproses> => {
   mkdirSync(folder, { recursive: true });
   const ff = pathFfmpeg();
   // Deteksi hening sendiri dari PCM 16 kHz (tidak bergantung pada filter ffmpeg tertentu).
@@ -126,7 +126,7 @@ export const praprosesAudio = async (masuk: string, folder: string): Promise<Has
   const sisa = 0.25;
   const awal = Math.max(0, awalSuara - sisa);
   const akhir = Math.min(durationInSeconds, akhirSuara + sisa);
-  const narasi = path.join(folder, "narasi.wav");
+  const narasi = path.join(folder, o.namaNarasi ?? "narasi.wav");
   const whisper = path.join(folder, "narasi-16k.wav");
   const potong = ["-ss", awal.toFixed(3), "-to", akhir.toFixed(3)];
   await jalankan(ff, ["-y", "-hide_banner", "-loglevel", "error", "-i", masuk, ...potong, "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", narasi]);

@@ -100,6 +100,7 @@ export const NAMA_JOB: Record<string, string> = {
   metadata: "Menulis metadata",
   thumbnail: "Membuat thumbnail",
   "aset-turunan": "Menyusun aset untuk rasio turunan",
+  tts: "Membuat suara AI",
 };
 
 export const formatDurasi = (ms: number) => {

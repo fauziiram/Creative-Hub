@@ -39,6 +39,8 @@ import {
   tulisRingkasan,
   type TahapGerbang,
   type Tujuan,
+  prosesTts,
+  SUARA_TTS,
 } from "../node";
 
 const BATAS_COCOK = ATURAN.suara.batas_cocok;
@@ -65,6 +67,8 @@ const { positionals, values } = parseArgs({
     tema: { type: "string" },
     kategori: { type: "string" },
     posisi: { type: "string" },
+    suara: { type: "string" },
+    kecepatan: { type: "string" },
   },
 });
 const [perintah, kunci, berkasArg] = positionals;
@@ -106,6 +110,11 @@ const suara = async (p: Proyek) => {
   log(`Kecepatan bicara ${laporan.kpd.toFixed(2)} kata/detik (seri: ${laporan.kpd_seri})`);
   if (!tersimpan) return gagal(`Transkrip tidak disimpan. Rekaman terlalu berbeda dari naskah. Lihat 04-suara/laporan.md, atau pakai --paksa.`);
   log(`\n✓ 04-suara/transkrip.json dan laporan.md ditulis.`);
+};
+
+const tts = async (p: Proyek) => {
+  await prosesTts(p.folder, { ...pelaporTerminal(), suara: values.suara, kecepatan: values.kecepatan ? Number(values.kecepatan) : undefined });
+  log(`\n✓ 04-suara/narasi.wav, transkrip.json, dan laporan.md ditulis (suara AI). Dengarkan sekali sebelum render.`);
 };
 
 /** Aturan data saja (periksaVideo): syarat minimal supaya renderer tidak rusak. */
@@ -362,6 +371,9 @@ const BANTUAN = `Pemakaian: npm run hub -- <perintah> <video> [opsi]
   suara  <video> [rekaman]  rekaman → 04-suara/transkrip.json (Whisper + penyelarasan)
          --model <nama>     model Whisper (bawaan ${WHISPER_BAWAAN.model}): small, medium, large-v3-turbo
          --paksa            simpan transkrip walau kecocokan di bawah 80%
+  tts    <video>            suara AI dari naskah terkunci → 04-suara/narasi.wav + transkrip (pengganti rekaman)
+         --suara <nama>     ${SUARA_TTS.join(", ")} (bawaan TTS_SUARA di .env)
+         --kecepatan 0.9    0.5–2, bawaan 1
   cek    <video>            pemeriksa kualitas untuk gerbang berikutnya → 05-render/laporan-qc.md
          --untuk storyboard|render|draf
   studio <video>            buka di Remotion Studio dengan audio dan data video ini
@@ -416,7 +428,7 @@ try {
   };
   if (tahapAi[perintah]) await tahapAi[perintah](proyekRingan());
   else {
-    const aksi: Record<string, (p: Proyek) => unknown> = { suara, cek, studio, still, thumbnail, render };
+    const aksi: Record<string, (p: Proyek) => unknown> = { suara, tts, cek, studio, still, thumbnail, render };
     if (!aksi[perintah]) gagal(`Perintah "${perintah}" tidak dikenal.\n\n${BANTUAN}`);
     await aksi[perintah](bacaProyek(folderVideo));
   }

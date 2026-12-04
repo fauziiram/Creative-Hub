@@ -47,6 +47,8 @@ import {
   tandaiDicek,
   tulisRingkasan,
   type TahapGerbang,
+  infoTtsEnv,
+  SUARA_TTS,
 } from "@creative-hub/core/node";
 import type { Antrean, JenisJob } from "./antrean";
 import type { Indeks } from "./indeks";
@@ -201,6 +203,7 @@ export const dataVideo = (id: string, indeks: Indeks) => {
       rekaman: daftarBerkas(path.join(folder, "04-suara"), EKSTENSI_AUDIO).filter((f) => !f.nama.startsWith("narasi")),
       narasi: existsSync(path.join(folder, "04-suara", "narasi.wav")),
       laporan: bacaJson(path.join(folder, "04-suara", "laporan.json")),
+      tts: (({ siap, model, suara }) => ({ siap, model, suara, pilihan: SUARA_TTS }))(infoTtsEnv()),
     },
     qc: { storyboard: qc("storyboard"), render: qc("render") },
     render: daftarBerkas(path.join(folder, "05-render"), /\.mp4$/i).filter((f) => !f.nama.includes("-mentah")),

@@ -5,6 +5,8 @@
  */
 import path from "node:path";
 import {
+  prosesTts,
+  SUARA_TTS,
   buatThumbnail,
   asetTurunan,
   KONTEN,
@@ -25,10 +27,10 @@ import {
 import type { RasioId } from "@creative-hub/core";
 import type { Indeks } from "./indeks";
 
-export const JENIS_JOB = ["alur", "naskah", "revisi", "storyboard", "aset", "suara", "render", "metadata", "thumbnail", "aset-turunan"] as const;
+export const JENIS_JOB = ["alur", "naskah", "revisi", "storyboard", "aset", "suara", "render", "metadata", "thumbnail", "aset-turunan", "tts"] as const;
 export type JenisJob = (typeof JENIS_JOB)[number];
 
-type Masukan = { indeks?: number; instruksi?: string; scene?: string; ulang?: boolean; model?: string; paksa?: boolean; rekaman?: string; rasio?: RasioId; draf?: boolean; posisi?: number };
+type Masukan = { indeks?: number; instruksi?: string; scene?: string; ulang?: boolean; model?: string; paksa?: boolean; rekaman?: string; rasio?: RasioId; draf?: boolean; posisi?: number; suara?: string; kecepatan?: number };
 type Pelaksana = (folder: string, m: Masukan, lapor: Required<Pelapor>, konteks: () => Konteks) => Promise<unknown>;
 
 const PELAKSANA: Record<JenisJob, Pelaksana> = {
@@ -73,6 +75,10 @@ const PELAKSANA: Record<JenisJob, Pelaksana> = {
     });
     if (!tersimpan) throw Object.assign(new Error(`Kecocokan rekaman ${(laporan.skor * 100).toFixed(0)}%, di bawah ${laporan.batas * 100}%. Transkrip tidak disimpan.`), { hasil: { skor: laporan.skor } });
     return { skor: laporan.skor };
+  },
+  tts: async (f, m, l) => {
+    const { laporan } = await prosesTts(f, { ...l, suara: typeof m.suara === "string" && SUARA_TTS.includes(m.suara as never) ? m.suara : undefined, kecepatan: typeof m.kecepatan === "number" ? m.kecepatan : undefined });
+    return { durasi_ms: laporan.durasi_ms, karakter: laporan.tts.karakter };
   },
   metadata: async (f, _m, l, k) => {
     l.progres(0.1, "Menulis metadata");

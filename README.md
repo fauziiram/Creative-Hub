@@ -56,6 +56,24 @@ npm run hub -- render redis        # MP4 ke 05-render/, kenyaringan -14 LUFS
 Pilih model dengan `--model small|medium|large-v3-turbo`. Tanpa rekaman, `cek`, `still`, `studio`, dan
 `render` memakai waktu perkiraan dari kecepatan bicara seri.
 
+### Suara AI (tanpa rekaman)
+
+```console
+npm run hub -- tts redis --suara nova --kecepatan 1.05   # naskah terkunci → narasi.wav + transkrip.json
+```
+
+`hub tts` (atau tab "Suara AI" di layar Suara Studio) membacakan naskah terkunci lewat API TTS gaya OpenAI
+(`POST <base>/audio/speech`). Isi `TTS_BASE_URL`, `TTS_API_KEY`, `TTS_MODEL`, dan `TTS_SUARA` di `.env`;
+kalau kosong, base URL dan kunci OpenCode dipakai. Hanya teks naskah yang dikirim, tidak pernah rekaman.
+
+- Satu potong audio per kalimat, jadi waktu kalimat dan scene pasti tanpa Whisper. Waktu kata di dalam
+  kalimat dibagi menurut panjang kata. Jeda 320 ms antar kalimat, 650 ms antar bagian naskah.
+- Audio tiap kalimat di-cache di `data/tts-cache/` menurut suara, kecepatan, dan teksnya. Setelah revisi
+  kecil, hanya kalimat yang berubah yang disintesis ulang. Pemakaian dicatat di `data/tts-log.jsonl`.
+- Istilah yang salah ucap diberi cara baca di `seri.json`: `"lafal": { "SQL": "es-kyu-el" }`. Hanya teks
+  yang dikirim ke TTS yang diganti; naskah, caption, dan transkrip tetap memakai tulisan aslinya.
+- Rekaman sendiri dan suara AI saling menggantikan: yang terakhir diproses yang dipakai render.
+
 ffmpeg tidak perlu dipasang: `hub` memakai ffmpeg bawaan Remotion. Variabel opsional: `CH_FFMPEG`,
 `CH_WHISPER_MODEL`, `CH_WHISPER_VERSI` (bawaan 1.7.6), `CH_KONTEN`.
 

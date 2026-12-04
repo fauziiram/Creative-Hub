@@ -9,3 +9,4 @@ export * from "./ringkasan";
 export * from "./pipeline";
 export * from "./metadata";
 export * from "./turunan";
+export * from "./tts";
