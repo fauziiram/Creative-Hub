@@ -1,7 +1,7 @@
 {
   "name": "creative-hub",
   "private": true,
-  "description": "Creative Hub — platform generator video animasi (Remotion)",
+  "description": "Creative Hub \u2014 platform generator video animasi (Remotion)",
   "workspaces": [
     "core",
     "remotion"
@@ -14,6 +14,7 @@
     "render": "npm run render -w @creative-hub/remotion",
     "contoh": "npm run contoh:buat -w @creative-hub/remotion",
     "test": "npm run test -w @creative-hub/core",
-    "cek": "npm run cek -w @creative-hub/core && npm run lint -w @creative-hub/remotion"
+    "cek": "npm run cek -w @creative-hub/core && npm run lint -w @creative-hub/remotion",
+    "hub": "tsx core/src/cli/hub.ts"
   }
 }

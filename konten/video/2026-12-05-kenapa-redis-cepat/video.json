@@ -11,7 +11,7 @@
     "sumber_suara": "rekam",
     "sensitif": false
   },
-  "tahap_aktif": "storyboard",
+  "tahap_aktif": "suara",
   "gerbang": {
     "alur": {
       "status": "disetujui",
@@ -21,13 +21,13 @@
     "naskah": {
       "status": "disetujui",
       "pada": "2026-12-05T10:40:00+07:00",
-      "versi": 3,
+      "versi": 4,
       "terkunci": true
     },
     "storyboard": {
-      "status": "menunggu review",
-      "pada": null,
-      "versi": 1
+      "status": "disetujui",
+      "pada": "2026-12-05T11:30:00+07:00",
+      "versi": 2
     },
     "render": {
       "status": "belum",

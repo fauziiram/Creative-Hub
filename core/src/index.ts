@@ -12,3 +12,6 @@ export * from "./schema";
 export * from "./schema/validasi";
 export * from "./lib/waktu";
 export * from "./lib/caption";
+export * from "./naskah";
+export * from "./suara/normalisasi";
+export * from "./suara/selaras";

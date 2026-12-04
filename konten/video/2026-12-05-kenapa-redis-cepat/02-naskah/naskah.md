@@ -1,22 +1,22 @@
 ---
-versi: 3
+versi: 4
 terkunci: true
 ---
 
 ## Hook
-Banyak aplikasi menaruh Redis di depan database-nya supaya respons terasa instan. Kenapa Redis bisa secepat itu? Ada tiga alasan.
+Kenapa Redis bisa secepat itu? Banyak aplikasi menaruh Redis di depan database supaya respons terasa instan.
 
 ## Data di memori
-Pertama, Redis menyimpan data di RAM, bukan di disk. Membaca dari memori jauh lebih cepat daripada membaca dari SSD, apalagi hard disk.
+Alasan pertama: Redis menyimpan data di RAM, bukan di disk. Membaca dari RAM jauh lebih cepat daripada dari SSD, apalagi hard disk. Coba di terminal: perintah SET menyimpan nilai, dan GET mengambilnya lagi.
 
 ## Satu thread, event loop
-Kedua, Redis menjalankan perintah di satu thread dengan event loop. Tanpa rebutan lock, setiap perintah langsung dieksekusi berurutan.
+Alasan kedua: Redis menjalankan perintah di satu thread dengan event loop. Semua permintaan masuk antrean, lalu dikerjakan satu per satu tanpa rebutan lock. Dari aplikasi, kodenya juga singkat. Buat klien, sambungkan, lalu simpan dan ambil nilai.
 
 ## Struktur data sederhana
-Ketiga, struktur datanya sederhana dan sudah dioptimalkan: string, hash, list, dan set. Sebagian besar operasinya selesai dalam waktu konstan.
+Alasan ketiga: struktur datanya sederhana. Ada string, hash, list, dan set.
 
 ## Kapan jangan pakai Redis
-Tapi jangan jadikan Redis satu-satunya tempat data penting. RAM terbatas dan lebih mahal, dan kalau persistensi tidak diatur, data bisa hilang saat server mati.
+Tapi jangan jadikan Redis satu-satunya tempat data penting. RAM terbatas, dan tanpa persistensi data bisa hilang saat server mati.
 
 ## Penutup
-Jadi: memori, satu thread, struktur sederhana. Simpan video ini, dan tulis di komentar topik system design berikutnya.
+Jadi ingat: memori, satu thread, struktur sederhana.

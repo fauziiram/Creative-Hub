@@ -1,44 +1,446 @@
 {
-  "versi": 1,
+  "versi": 2,
   "scenes": [
     {
-      "id": "s01",
+      "id": "s1",
       "peran": "hook",
       "template": "character",
       "heading": "Kenapa Redis cepat?",
       "kalimat_mulai": 0,
-      "kalimat_selesai": 1,
+      "kalimat_selesai": 0,
       "karakter": {
         "id": "kursor",
         "ekspresi": "kaget"
-      }
+      },
+      "ketukan": []
     },
     {
-      "id": "s02",
+      "id": "s2",
       "peran": "isi",
-      "template": "alur",
-      "heading": "Redis di depan database",
-      "kalimat_mulai": 2,
-      "kalimat_selesai": 2,
-      "aset": "a02-alur"
+      "template": "title",
+      "heading": "Cache di depan database",
+      "subjudul": "supaya respons terasa instan",
+      "kalimat_mulai": 1,
+      "kalimat_selesai": 1
     },
     {
-      "id": "s03",
+      "id": "s3",
       "peran": "isi",
       "template": "compare",
-      "heading": "RAM vs disk",
-      "kalimat_mulai": 3,
-      "kalimat_selesai": 4,
-      "aset": "a03-compare"
+      "heading": "Data di RAM",
+      "kalimat_mulai": 2,
+      "kalimat_selesai": 3,
+      "compare": {
+        "sisi": [
+          {
+            "id": "ram",
+            "judul": "RAM",
+            "gambar": {
+              "ikon": "memori"
+            },
+            "nada": "baik",
+            "batang": 1,
+            "poin": [
+              "Paling cepat",
+              "Akses langsung"
+            ]
+          },
+          {
+            "id": "ssd",
+            "judul": "SSD",
+            "gambar": {
+              "ikon": "disk"
+            },
+            "nada": "netral",
+            "batang": 0.35,
+            "poin": [
+              "Cukup cepat"
+            ]
+          },
+          {
+            "id": "hdd",
+            "judul": "Hard disk",
+            "gambar": {
+              "ikon": "disk"
+            },
+            "nada": "buruk",
+            "batang": 0.08,
+            "poin": [
+              "Paling lambat"
+            ]
+          }
+        ],
+        "status_cek": "dicek"
+      },
+      "ketukan": [
+        {
+          "pada_kata": 19,
+          "aksi": "munculkan",
+          "target": "ram"
+        },
+        {
+          "pada_kata": 34,
+          "aksi": "munculkan",
+          "target": "ssd"
+        },
+        {
+          "pada_kata": 36,
+          "aksi": "munculkan",
+          "target": "hdd"
+        }
+      ]
     },
     {
-      "id": "s04",
+      "id": "s4",
       "peran": "isi",
       "template": "terminal",
       "heading": "Coba sendiri",
       "kalimat_mulai": 4,
       "kalimat_selesai": 4,
       "aset": "a04-terminal"
+    },
+    {
+      "id": "s5",
+      "peran": "isi",
+      "template": "diagram",
+      "heading": "Satu thread, event loop",
+      "kalimat_mulai": 5,
+      "kalimat_selesai": 6,
+      "diagram": {
+        "tata": "otomatis",
+        "node": [
+          {
+            "id": "klien",
+            "label": "Klien",
+            "gambar": {
+              "ikon": "pengguna"
+            }
+          },
+          {
+            "id": "antrean",
+            "label": "Antrean",
+            "gambar": {
+              "ikon": "antrean"
+            }
+          },
+          {
+            "id": "loop",
+            "label": "Event loop",
+            "gambar": {
+              "ikon": "gir"
+            }
+          },
+          {
+            "id": "ram",
+            "label": "Memori",
+            "gambar": {
+              "ikon": "memori"
+            }
+          }
+        ],
+        "edge": [
+          {
+            "dari": "klien",
+            "ke": "antrean",
+            "label": "permintaan"
+          },
+          {
+            "dari": "antrean",
+            "ke": "loop",
+            "label": "satu per satu"
+          },
+          {
+            "dari": "loop",
+            "ke": "ram"
+          }
+        ],
+        "status_cek": "dicek"
+      },
+      "ketukan": [
+        {
+          "pada_kata": 51,
+          "aksi": "munculkan",
+          "target": "loop"
+        },
+        {
+          "pada_kata": 56,
+          "aksi": "sorot",
+          "target": "loop"
+        },
+        {
+          "pada_kata": 60,
+          "aksi": "munculkan",
+          "target": "klien"
+        },
+        {
+          "pada_kata": 63,
+          "aksi": "munculkan",
+          "target": "antrean"
+        },
+        {
+          "pada_kata": 63,
+          "aksi": "munculkan",
+          "target": "klien->antrean"
+        },
+        {
+          "pada_kata": 65,
+          "aksi": "munculkan",
+          "target": "antrean->loop"
+        },
+        {
+          "pada_kata": 65,
+          "aksi": "sorot",
+          "target": "antrean->loop"
+        },
+        {
+          "pada_kata": 69,
+          "aksi": "munculkan",
+          "target": "ram"
+        },
+        {
+          "pada_kata": 69,
+          "aksi": "munculkan",
+          "target": "loop->ram"
+        }
+      ]
+    },
+    {
+      "id": "s6",
+      "peran": "isi",
+      "template": "code",
+      "heading": "Dari aplikasi",
+      "kalimat_mulai": 7,
+      "kalimat_selesai": 8,
+      "kode": {
+        "bahasa": "js",
+        "baris": [
+          "import { createClient } from \"redis\";",
+          "",
+          "const klien = createClient();",
+          "await klien.connect();",
+          "",
+          "await klien.set(\"user:1\", \"Rani\");",
+          "const nama = await klien.get(\"user:1\");"
+        ],
+        "token": [
+          [
+            [
+              "import",
+              "kunci"
+            ],
+            [
+              " { createClient } ",
+              "teks"
+            ],
+            [
+              "from",
+              "kunci"
+            ],
+            [
+              " ",
+              "teks"
+            ],
+            [
+              "\"redis\"",
+              "string"
+            ],
+            [
+              ";",
+              "teks"
+            ]
+          ],
+          [],
+          [
+            [
+              "const",
+              "kunci"
+            ],
+            [
+              " klien ",
+              "teks"
+            ],
+            [
+              "=",
+              "kunci"
+            ],
+            [
+              " ",
+              "teks"
+            ],
+            [
+              "createClient",
+              "fungsi"
+            ],
+            [
+              "();",
+              "teks"
+            ]
+          ],
+          [
+            [
+              "await",
+              "kunci"
+            ],
+            [
+              " klien.connect",
+              "fungsi"
+            ],
+            [
+              "();",
+              "teks"
+            ]
+          ],
+          [],
+          [
+            [
+              "await",
+              "kunci"
+            ],
+            [
+              " klien.set",
+              "fungsi"
+            ],
+            [
+              "(",
+              "teks"
+            ],
+            [
+              "\"user:1\"",
+              "string"
+            ],
+            [
+              ", ",
+              "teks"
+            ],
+            [
+              "\"Rani\"",
+              "string"
+            ],
+            [
+              ");",
+              "teks"
+            ]
+          ],
+          [
+            [
+              "const",
+              "kunci"
+            ],
+            [
+              " nama ",
+              "teks"
+            ],
+            [
+              "=",
+              "kunci"
+            ],
+            [
+              " ",
+              "teks"
+            ],
+            [
+              "await",
+              "kunci"
+            ],
+            [
+              " klien.get",
+              "fungsi"
+            ],
+            [
+              "(",
+              "teks"
+            ],
+            [
+              "\"user:1\"",
+              "string"
+            ],
+            [
+              ");",
+              "teks"
+            ]
+          ]
+        ],
+        "status_cek": "dicek"
+      },
+      "ketukan": [
+        {
+          "pada_kata": 77,
+          "aksi": "sorot",
+          "target": "3"
+        },
+        {
+          "pada_kata": 79,
+          "aksi": "sorot",
+          "target": "4"
+        },
+        {
+          "pada_kata": 81,
+          "aksi": "sorot",
+          "target": "6"
+        },
+        {
+          "pada_kata": 83,
+          "aksi": "sorot",
+          "target": "7"
+        }
+      ]
+    },
+    {
+      "id": "s7",
+      "peran": "isi",
+      "template": "list",
+      "heading": "Struktur data sederhana",
+      "kalimat_mulai": 9,
+      "kalimat_selesai": 10,
+      "poin": [
+        {
+          "teks": "String",
+          "pada_kata": 91
+        },
+        {
+          "teks": "Hash",
+          "pada_kata": 92
+        },
+        {
+          "teks": "List",
+          "pada_kata": 93
+        },
+        {
+          "teks": "Set",
+          "pada_kata": 95
+        }
+      ]
+    },
+    {
+      "id": "s8",
+      "peran": "isi",
+      "template": "character",
+      "heading": "Tapi hati-hati",
+      "kalimat_mulai": 11,
+      "kalimat_selesai": 12,
+      "karakter": {
+        "id": "kursor",
+        "ekspresi": "sedih"
+      },
+      "ketukan": [
+        {
+          "pada_kata": 111,
+          "aksi": "ekspresi",
+          "nilai": "kaget"
+        }
+      ]
+    },
+    {
+      "id": "s9",
+      "peran": "penutup",
+      "template": "character",
+      "heading": "Memori \u00b7 thread \u00b7 struktur",
+      "kalimat_mulai": 13,
+      "kalimat_selesai": 13,
+      "karakter": {
+        "id": "kursor",
+        "ekspresi": "senang"
+      }
     }
   ]
 }

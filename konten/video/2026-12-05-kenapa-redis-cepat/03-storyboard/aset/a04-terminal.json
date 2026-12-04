@@ -1,10 +1,12 @@
 {
   "id": "a04-terminal",
   "jenis": "terminal",
+  "prompt": "$",
   "baris": [
     {
       "tipe": "perintah",
-      "teks": "redis-cli SET user:42 \"Fauzi\""
+      "teks": "redis-cli SET user:1 \"Rani\"",
+      "pada_kata": 42
     },
     {
       "tipe": "output",
@@ -12,12 +14,13 @@
     },
     {
       "tipe": "perintah",
-      "teks": "redis-cli GET user:42"
+      "teks": "redis-cli GET user:1",
+      "pada_kata": 46
     },
     {
       "tipe": "output",
-      "teks": "\"Fauzi\""
+      "teks": "\"Rani\""
     }
   ],
-  "status_cek": "perlu-cek"
+  "status_cek": "dicek"
 }

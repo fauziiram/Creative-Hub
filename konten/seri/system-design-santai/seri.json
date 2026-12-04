@@ -15,6 +15,10 @@
     "title",
     "character",
     "list",
+    "code",
+    "terminal",
+    "diagram",
+    "compare",
     "alur",
     "chat"
   ],
@@ -28,6 +32,10 @@
     "sharding",
     "replica",
     "latency",
-    "throughput"
+    "throughput",
+    "thread",
+    "lock",
+    "SET",
+    "GET"
   ]
 }

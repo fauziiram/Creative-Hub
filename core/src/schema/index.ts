@@ -44,6 +44,8 @@ export const KataSchema = z.object({
   selesai_ms: z.number().nonnegative(),
   /** Waktu kata ini diinterpolasi (tidak cocok dengan rekaman). */
   interpolasi: z.boolean().default(false),
+  /** Kemiripan kata naskah dengan yang terdengar di rekaman (0..1). Tidak ada pada transkrip perkiraan. */
+  cocok: z.number().min(0).max(1).optional(),
 });
 export type Kata = z.infer<typeof KataSchema>;
 
