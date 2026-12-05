@@ -215,3 +215,12 @@ table.tabel { width: 100%; border-collapse: collapse; font-size: 14px; }
 .hasil-render { display: flex; flex-direction: column; gap: 10px; }
 .hasil-render .item { display: flex; flex-direction: column; gap: 8px; padding: 12px; border: 1px solid var(--garis); border-radius: 6px; background: var(--kartu); }
 .hasil-render video { width: 100%; border-radius: 4px; background: #000; }
+
+/* ---------- Lipat (opsional / override) ---------- */
+details.lipat { border: 1px solid var(--garis); border-radius: 6px; background: var(--kartu); padding: 12px 14px; }
+details.lipat summary { cursor: pointer; display: flex; justify-content: space-between; align-items: center; gap: 12px; font-size: 13px; font-weight: 600; list-style: none; user-select: none; }
+details.lipat summary::-webkit-details-marker { display: none; }
+details.lipat summary .kecil { font-weight: 400; }
+details.lipat[open] summary { margin-bottom: 12px; padding-bottom: 10px; border-bottom: 1px solid var(--garis); }
+.gaya-batas { border-top: 1px solid var(--garis); padding-top: 12px; display: flex; flex-direction: column; gap: 10px; }
+.gaya-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; }

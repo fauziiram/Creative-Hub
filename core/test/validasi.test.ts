@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { periksaVideo, VideoPropsSchema } from "../src";
+import { gabungBible, karakterUtama, modeSketsa, periksaVideo, TEMA, TEMA_IDS, VideoPropsSchema } from "../src";
 import { buatContoh } from "./contoh";
 
 const kaku = (h: ReturnType<typeof periksaVideo>) => h.filter((x) => x.jenis === "kaku").map((x) => x.aturan);
@@ -77,5 +77,43 @@ describe("periksaVideo", () => {
     const data = buatContoh();
     data.scenes[1] = { ...data.scenes[1], template: "code", kode: { bahasa: "js", baris: ["a ?? b"], status_cek: "lolos-parser" }, ketukan: [{ aksi: "sorot", target: "5", pada_kata: 5 }] };
     expect(kaku(periksaVideo(data))).toContain("ketukan");
+  });
+
+  it("semua tema baru, latar baru, dan karakter stickman valid", () => {
+    for (const id of ["papan-tulis", "papan-biru", "doodle-sketsa", "ui-animasi", "stickman"] as const) {
+      expect(TEMA_IDS).toContain(id);
+      const data = buatContoh();
+      data.bible.tema = id;
+      const k = karakterUtama(data.bible);
+      expect(k).not.toBeNull();
+      data.scenes[0].karakter = { id: k!, ekspresi: "senang" };
+      data.scenes[0].latar = TEMA[id].latar;
+      const parsed = VideoPropsSchema.parse(data);
+      expect(kaku(periksaVideo(parsed))).toEqual([]);
+    }
+  });
+
+  it("mendukung mode tanpa_maskot dan ketukan coret/lingkari pada papan tulis", () => {
+    const data = buatContoh();
+    const bible = gabungBible(data.bible, "9:16", { tema: "papan-tulis", tanpa_maskot: true });
+    expect(karakterUtama(bible)).toBeNull();
+    expect(modeSketsa(TEMA[bible.tema])).toBe(true);
+    data.bible = bible;
+    data.scenes[0] = { ...data.scenes[0], template: "title", ketukan: [] };
+    delete data.scenes[0].karakter;
+    data.scenes[1] = {
+      ...data.scenes[1],
+      template: "list",
+      poin: [
+        { teks: "Poin pertama", pada_kata: 5 },
+        { teks: "Poin kedua", pada_kata: 7 },
+      ],
+      ketukan: [
+        { aksi: "lingkari", target: "1", pada_kata: 5 },
+        { aksi: "coret", target: "2", pada_kata: 7 },
+      ],
+    };
+    const parsed = VideoPropsSchema.parse(data);
+    expect(kaku(periksaVideo(parsed))).toEqual([]);
   });
 });

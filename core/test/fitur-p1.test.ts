@@ -36,7 +36,17 @@ describe("F21: ekspor caption SRT", async () => {
     expect(core.formatWaktuSrt(3661005)).toBe("01:01:01,005");
   });
 
+  it("tanpa suara tidak ada caption, jadi eksporSrt ditolak", () => {
+    expect(() => node.eksporSrt(folder)).toThrow(/belum punya suara/);
+    const props = node.buatProps(node.bacaProyek(folder));
+    expect(core.adaCaption(props)).toBe(false);
+    expect(core.adaCaption({ ...props, transkrip: { ...props.transkrip, audio: { ...props.transkrip.audio, berkas: "04-suara/narasi.wav" } } })).toBe(true);
+  });
+
   it("eksporSrt menulis berkas .srt sesuai caption video", () => {
+    const n = core.bacaNaskah(readFileSync(path.join(folder, "02-naskah", "naskah.md"), "utf8"));
+    const tr = core.perkiraanTranskrip(core.teksKalimat(n), 2.5);
+    writeFileSync(path.join(folder, "04-suara", "transkrip.json"), JSON.stringify({ ...tr, perkiraan: false, audio: { berkas: "04-suara/narasi.wav", durasi_ms: tr.audio.durasi_ms } }));
     const res = node.eksporSrt(folder);
     expect(res.nama).toBe("caption-9x16.srt");
     expect(res.jumlah).toBeGreaterThan(0);

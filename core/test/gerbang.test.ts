@@ -54,8 +54,10 @@ describe("gerbang, usang, dan pemeriksa kualitas (ide sampai render)", async () 
     expect(node.bacaKeadaan(folder).usang).toEqual([]);
   });
 
-  it("render final butuh rekaman; lolos setelah suara diselaraskan", () => {
-    expect(kaku(node.periksaKualitas(folder, "render")).map((h) => h.aturan)).toEqual(["8.7"]);
+  it("render final tetap bisa tanpa rekaman (saran 8.7); jika ada rekaman wajib >= 80%", () => {
+    const qcTanpaSuara = node.periksaKualitas(folder, "render");
+    expect(kaku(qcTanpaSuara)).toEqual([]);
+    expect(qcTanpaSuara.hasil.some((h) => h.jenis === "saran" && h.aturan === "8.7")).toBe(true);
     expect(kaku(node.periksaKualitas(folder, "draf"))).toEqual([]);
     rekamTiruan(folder, 0.5);
     expect(kaku(node.periksaKualitas(folder, "render")).map((h) => h.aturan)).toEqual(["8.7-6"]);
@@ -64,6 +66,18 @@ describe("gerbang, usang, dan pemeriksa kualitas (ide sampai render)", async () 
     expect(kaku(l)).toEqual([]);
     node.tulisLaporanQc(folder, l);
     expect(baca(path.join(folder, "05-render", "laporan-qc.md"))).toContain("Semua aturan kaku lolos");
+  });
+
+  it("aturGaya mengubah tema/maskot/latar setelah naskah & storyboard tanpa membuatnya usang", () => {
+    node.aturGaya(folder, { tema: "papan-biru", latar: "papan-tulis" });
+    const k = node.bacaKeadaan(folder);
+    expect(k.usang.filter((u) => u.tahap !== "render")).toEqual([]);
+    const props = node.buatProps(node.bacaProyek(folder));
+    expect(props.bible.tema).toBe("papan-biru");
+    expect(props.scenes[0].karakter?.id).toBe("stickman");
+    expect(props.scenes[0].latar).toBe("papan-tulis");
+    node.aturGaya(folder, { reset: true });
+    expect(node.buatProps(node.bacaProyek(folder)).bible.tema).toBe("terminal-malam");
   });
 
   it("render diberi nama seri-video-rasio-versi dan gerbangnya disetujui setelah ditonton", () => {

@@ -7,8 +7,8 @@
  * kata. Sebelum ada rekaman, waktu kata adalah perkiraan.
  */
 import { z } from "zod";
-import { RASIO_IDS } from "../config/rasio";
-import { TEMA, TEMA_IDS } from "../tema";
+import { RASIO_IDS, type RasioId } from "../config/rasio";
+import { SHOT_IDS, TEMA, TEMA_IDS, TRANSISI_IDS } from "../tema";
 import {
   EKSPRESI_IDS,
   IKON_IDS,
@@ -27,14 +27,21 @@ export const BibleSchema = z.object({
   tema: z.enum(TEMA_IDS),
   /** Kosong = maskot bawaan tema. */
   karakter_utama: z.enum(KARAKTER_IDS).optional(),
+  /** true = tanpa maskot sama sekali (tidak memakai bawaan tema). */
+  tanpa_maskot: z.boolean().optional(),
   kecepatan_bicara_kpd: z.number().positive(),
   rasio_bawaan: z.array(z.enum(RASIO_IDS)).min(1),
-  transisi: z.enum(["fade"]).default("fade"),
+  /**
+   * "gaya" = transisi bawaan tema (lihat tema/gerak.ts). Nilai lama "fade"
+   * berasal dari masa ketika fade satu-satunya pilihan, jadi dibaca sebagai "gaya".
+   */
+  transisi: z.preprocess((v) => (v === "fade" ? "gaya" : v), z.enum(["gaya", ...TRANSISI_IDS]).default("gaya")),
 });
 export type Bible = z.infer<typeof BibleSchema>;
 
-export const karakterUtama = (bible: Bible): KarakterId =>
-  bible.karakter_utama ?? TEMA[bible.tema].maskot.id;
+/** Mengembalikan id maskot aktif atau null jika mode tanpa maskot. */
+export const karakterUtama = (bible: Bible): KarakterId | null =>
+  bible.tanpa_maskot ? null : (bible.karakter_utama ?? TEMA[bible.tema].maskot.id);
 
 // ---------- Transkrip ----------
 export const KataSchema = z.object({
@@ -78,6 +85,10 @@ export const KetukanSchema = z.discriminatedUnion("aksi", [
   z.object({ aksi: z.literal("munculkan"), pada_kata: z.number().int().nonnegative(), target: z.string().min(1) }),
   /** Menyorot bagian aset (baris kode bernomor "3", node diagram "redis"). */
   z.object({ aksi: z.literal("sorot"), pada_kata: z.number().int().nonnegative(), target: z.string().min(1) }),
+  /** Melingkari target di papan/sketsa dengan spidol atau kapur. */
+  z.object({ aksi: z.literal("lingkari"), pada_kata: z.number().int().nonnegative(), target: z.string().min(1) }),
+  /** Mencoret target di papan/sketsa (solusi gagal, bottleneck, kesalahan). */
+  z.object({ aksi: z.literal("coret"), pada_kata: z.number().int().nonnegative(), target: z.string().min(1) }),
 ]);
 export type Ketukan = z.infer<typeof KetukanSchema>;
 
@@ -135,7 +146,7 @@ export const DiagramSchema = z.object({
   /** otomatis = mendatar di 16:9, menurun di 9:16. */
   tata: z.enum(["otomatis", "bertingkat"]).default("otomatis"),
   node: z
-    .array(z.object({ id: z.string().min(1), label: z.string().min(1), gambar: GambarSchema.optional() }))
+    .array(z.object({ id: z.string().min(1), label: z.string().min(1), gambar: GambarSchema.optional(), catatan: z.string().optional() }))
     .min(2),
   edge: z.array(z.object({ dari: z.string().min(1), ke: z.string().min(1), label: z.string().optional() })),
   status_cek: StatusCekSchema.default("lolos-otomatis"),
@@ -215,6 +226,8 @@ export const SceneSchema = z.object({
   kalimat_mulai: z.number().int().nonnegative(),
   kalimat_selesai: z.number().int().nonnegative(),
   karakter: z.object({ id: z.enum(KARAKTER_IDS), ekspresi: z.enum(EKSPRESI_IDS) }).optional(),
+  /** Ukuran shot dari storyboard; menentukan gerak kamera. Kosong = sedang. */
+  shot: z.enum(SHOT_IDS).optional(),
   /** Kosong = latar bawaan tema. */
   latar: z.enum(LATAR_IDS).optional(),
   poin: z.array(PoinSchema).optional(),
@@ -244,13 +257,34 @@ export const MusikLatarSchema = z.object({
 });
 export type MusikLatar = z.infer<typeof MusikLatarSchema>;
 
+/** Timpa gaya visual per video di atas bible seri (tema, maskot, tanpa_maskot, latar). */
+export const GayaVideoSchema = z.object({
+  tema: z.enum(TEMA_IDS).optional(),
+  karakter_utama: z.enum(KARAKTER_IDS).optional(),
+  tanpa_maskot: z.boolean().optional(),
+  latar: z.enum(LATAR_IDS).optional(),
+});
+export type GayaVideo = z.infer<typeof GayaVideoSchema>;
+
+/** Menggabungkan bible bawaan seri dengan override gaya per video. */
+export const gabungBible = (dasar: Bible | undefined, format: RasioId, gaya?: GayaVideo): Bible => {
+  const b = dasar ?? BibleSchema.parse({ bahasa: "id", tema: "cetak-biru", kecepatan_bicara_kpd: 2.5, rasio_bawaan: [format] });
+  if (!gaya) return b;
+  return {
+    ...b,
+    ...(gaya.tema ? { tema: gaya.tema } : {}),
+    ...(gaya.karakter_utama ? { karakter_utama: gaya.karakter_utama, tanpa_maskot: false } : {}),
+    ...(gaya.tanpa_maskot !== undefined ? { tanpa_maskot: gaya.tanpa_maskot } : {}),
+  };
+};
+
 // ---------- Props komposisi video ----------
 export const VideoPropsSchema = z.object({
   judul: z.string(),
   rasio: z.enum(RASIO_IDS),
   /** Tampilkan area di luar safe zone (untuk meninjau layout di Studio). */
   debug_safezone: z.boolean().default(false),
-  /** Sembunyikan caption (untuk thumbnail). */
+  /** Sembunyikan caption (untuk thumbnail). Tanpa berkas suara caption selalu tersembunyi (lihat adaCaption). */
   tanpa_caption: z.boolean().optional(),
   bible: BibleSchema,
   transkrip: TranskripSchema,
@@ -259,3 +293,10 @@ export const VideoPropsSchema = z.object({
 });
 export type VideoProps = z.infer<typeof VideoPropsSchema>;
 export type VideoPropsMasukan = z.input<typeof VideoPropsSchema>;
+
+/**
+ * Caption mengikuti suara: hanya tampil jika video punya berkas narasi
+ * (rekaman atau suara AI). Video yang melewati tahap suara tidak bercaption,
+ * jadi ceritanya harus tersampaikan lewat ilustrasi scene.
+ */
+export const adaCaption = (p: Pick<VideoProps, "tanpa_caption" | "transkrip">) => !p.tanpa_caption && Boolean(p.transkrip.audio.berkas);

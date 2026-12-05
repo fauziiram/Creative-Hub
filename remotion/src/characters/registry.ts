@@ -1,6 +1,7 @@
 import type { KarakterId } from "@creative-hub/core";
 import { ginjal } from "./ginjal";
 import { kursor } from "./kursor";
+import { stickman } from "./stickman";
 import type { DefinisiKarakter } from "./types";
 
 /**
@@ -13,4 +14,5 @@ import type { DefinisiKarakter } from "./types";
 export const REGISTRI_KARAKTER: Record<KarakterId, DefinisiKarakter> = {
   kursor,
   ginjal,
+  stickman,
 };

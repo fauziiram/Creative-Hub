@@ -8,7 +8,7 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { RASIO, type RasioId } from "../config/rasio";
-import { skillAset } from "../llm/skills";
+import { skillAset, type MasukanAset } from "../llm/skills";
 import { SceneSchema, type Scene } from "../schema";
 import { periksaVideo } from "../schema/validasi";
 import { hash, hitungSidik } from "./jejak";
@@ -159,13 +159,14 @@ export const ubahTimpaTurunan = (folder: string, rasio: RasioId, id: string, tim
 export const asetTurunan = async (folder: string, rasio: RasioId, id: string, k: Konteks) => {
   pastikanTurunan(folder, rasio);
   const p = bacaProyek(folder);
-  const sb = JSON.parse(readFileSync(path.join(folder, "03-storyboard", "storyboard.json"), "utf8")) as { scenes: { id: string; brief_aset?: string }[] };
+  const sb = JSON.parse(readFileSync(path.join(folder, "03-storyboard", "storyboard.json"), "utf8")) as { scenes: { id: string; brief_aset?: string; ide_visual?: string; shot?: string }[] };
   const props = buatProps(p, { rasio });
   const s = props.scenes.find((x) => x.id === id);
   if (!s) throw new Error(`Scene "${id}" tidak ada di storyboard`);
   const ganti = SceneSchema.parse({ ...s, template: "title" });
   const uji = { ...props, scenes: props.scenes.map((x) => (x.id === id ? ganti : x)) };
-  const scene = { ...ganti, template: s.template, brief_aset: sb.scenes.find((x) => x.id === id)?.brief_aset } as Scene & { brief_aset?: string };
+  const sbScene = sb.scenes.find((x) => x.id === id);
+  const scene = { ...ganti, template: s.template, brief_aset: sbScene?.brief_aset, ide_visual: sbScene?.ide_visual, shot: sbScene?.shot } as MasukanAset["scene"];
   const { hasil, catatan } = await jalankanLlm(skillAset, { scene, props: uji }, k);
   const { ketukan, ...isi } = hasil;
   const jenis = s.template === "code" ? "kode" : s.template === "list" ? "poin" : s.template;

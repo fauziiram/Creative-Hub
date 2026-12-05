@@ -8,11 +8,18 @@ import path from "node:path";
 import { pipeline } from "node:stream/promises";
 import {
   AlurVideoSchema,
+  JENIS_HOOK,
+  JENIS_HOOK_IDS,
+  type JenisHookId,
 } from "@creative-hub/core/llm";
 import {
   BibleSchema,
   bacaNaskah,
   hitungWaktuScene,
+  KARAKTER,
+  KARAKTER_IDS,
+  LATAR,
+  LATAR_IDS,
   perkiraanTranskrip,
   RASIO,
   RASIO_IDS,
@@ -20,9 +27,14 @@ import {
   TEMA_IDS,
   TEMPLATE_IDS,
   teksKalimat,
+  type GayaVideo,
+  type KarakterId,
+  type LatarId,
   type RasioId,
+  type TemaId,
 } from "@creative-hub/core";
 import {
+  aturGaya,
   aturKunci,
   aturMusik,
   bacaKeadaan,
@@ -191,6 +203,7 @@ export const dataVideo = (id: string, indeks: Indeks) => {
   return {
     video: k.video,
     seri: k.seri ? { ...k.seri, tema: infoTema(k.seri.bible.tema) } : null,
+    gaya: (k.video as { gaya?: GayaVideo }).gaya ?? null,
     keadaan: { usang: k.usang, perluCek: k.perluCek, butuhAset: k.butuhAset, ada: k.ada, terkunci: k.terkunci, sensitif: k.sensitif, galat: k.galat, aset: k.aset },
     langkah: langkahBerikut(k),
     ide: { ...k.video.ide, catatan: catatanIde(folder) },
@@ -282,7 +295,14 @@ export const RUTE: [string, RegExp, Penangan][] = [
   [
     "GET",
     /^\/api\/pustaka$/,
-    () => ({ tema: TEMA_IDS.map(infoTema), rasio: RASIO_IDS.filter((r) => r === "9:16" || r === "16:9"), template: TEMPLATE_IDS }),
+    () => ({
+      tema: TEMA_IDS.map(infoTema),
+      rasio: RASIO_IDS.filter((r) => r === "9:16" || r === "16:9"),
+      template: TEMPLATE_IDS,
+      karakter: KARAKTER_IDS.map((id) => ({ id, nama: KARAKTER[id].nama })),
+      latar: LATAR_IDS.map((id) => ({ id, nama: LATAR[id].nama })),
+      hook: JENIS_HOOK,
+    }),
   ],
   ["GET", /^\/api\/antrean$/, (_m, _r, k) => ({ aktif: k.indeks.job.aktif(), terakhir: k.indeks.job.daftar(undefined, 20) })],
 
@@ -292,7 +312,7 @@ export const RUTE: [string, RegExp, Penangan][] = [
     "POST",
     /^\/api\/seri$/,
     async (_m, req, k) => {
-      const b = await bacaBody<{ id: string; nama?: string; tema?: string; format?: RasioId; kategori?: string }>(req);
+      const b = await bacaBody<{ id: string; nama?: string; tema?: string; format?: RasioId; kategori?: string; karakter_utama?: KarakterId; tanpa_maskot?: boolean }>(req);
       buatSeri({ ...b, id: amanId(b.id ?? "") });
       k.indeks.segarkanSeri();
       return { id: b.id };
@@ -324,7 +344,20 @@ export const RUTE: [string, RegExp, Penangan][] = [
     "POST",
     /^\/api\/video$/,
     async (_m, req, k) => {
-      const b = await bacaBody<{ ide: string; seri?: string; format?: RasioId; durasi?: number; penonton?: string; judul?: string; sensitif?: boolean; catatan?: string }>(req);
+      const b = await bacaBody<{
+        ide: string;
+        seri?: string;
+        format?: RasioId;
+        durasi?: number;
+        penonton?: string;
+        judul?: string;
+        sensitif?: boolean;
+        catatan?: string;
+        jenis_hook?: JenisHookId;
+        tujuan_konten?: string;
+        gaya_komunikasi?: string;
+        gaya?: GayaVideo;
+      }>(req);
       if (!b.ide?.trim()) throw new GalatApi(400, "Ide wajib diisi");
       const folder = buatVideo({ ...b, ide: b.ide.trim(), seri: b.seri || undefined });
       if (b.catatan?.trim()) writeFileSync(path.join(folder, "01-ide.md"), readFileSync(path.join(folder, "01-ide.md"), "utf8") + b.catatan.trim() + "\n");
@@ -339,16 +372,47 @@ export const RUTE: [string, RegExp, Penangan][] = [
     /^\/api\/video\/([^/]+)\/ide$/,
     async (m, req, k) => {
       const folder = folderVideo(m[1]);
-      const b = await bacaBody<{ teks: string; durasi_detik: number; format: RasioId; penonton: string; sensitif: boolean; catatan: string }>(req);
+      const b = await bacaBody<{ teks: string; durasi_detik: number; format: RasioId; penonton: string; sensitif: boolean; catatan: string; jenis_hook?: JenisHookId; tujuan_konten?: string; gaya_komunikasi?: string }>(req);
       if (!b.teks?.trim()) throw new GalatApi(400, "Ide wajib diisi");
       if (!(RASIO_IDS as readonly string[]).includes(b.format)) throw new GalatApi(400, "Format tidak dikenal");
+      const jenisHook = b.jenis_hook && (JENIS_HOOK_IDS as readonly string[]).includes(b.jenis_hook) ? b.jenis_hook : "auto";
       const v = bacaJson<Record<string, unknown> & { ide: Record<string, unknown> }>(path.join(folder, "video.json"))!;
-      v.ide = { ...v.ide, teks: b.teks.trim(), durasi_detik: Number(b.durasi_detik) || 60, format: b.format, penonton: b.penonton || "umum", sensitif: Boolean(b.sensitif) };
+      v.ide = {
+        ...v.ide,
+        teks: b.teks.trim(),
+        durasi_detik: Number(b.durasi_detik) || 60,
+        format: b.format,
+        penonton: b.penonton || "umum",
+        jenis_hook: jenisHook,
+        ...(b.tujuan_konten?.trim() ? { tujuan_konten: b.tujuan_konten.trim() } : { tujuan_konten: undefined }),
+        ...(b.gaya_komunikasi?.trim() ? { gaya_komunikasi: b.gaya_komunikasi.trim() } : { gaya_komunikasi: undefined }),
+        sensitif: Boolean(b.sensitif),
+      };
       tulisJson(path.join(folder, "video.json"), v);
+      const ekstra = [
+        jenisHook !== "auto" ? `- Jenis hook: ${jenisHook}` : "",
+        b.tujuan_konten?.trim() ? `- Tujuan: ${b.tujuan_konten.trim()}` : "",
+        b.gaya_komunikasi?.trim() ? `- Gaya: ${b.gaya_komunikasi.trim()}` : "",
+      ].filter(Boolean);
       writeFileSync(
         path.join(folder, "01-ide.md"),
-        `# Ide\n\n${b.teks.trim()}\n\n- Format: ${b.format}\n- Durasi: ${v.ide.durasi_detik} detik\n- Penonton: ${v.ide.penonton}\n\n## Catatan\n\n${(b.catatan ?? "").trim()}${b.catatan?.trim() ? "\n" : ""}`,
+        `# Ide\n\n${b.teks.trim()}\n\n- Format: ${b.format}\n- Durasi: ${v.ide.durasi_detik} detik\n- Penonton: ${v.ide.penonton}${ekstra.length ? `\n${ekstra.join("\n")}` : ""}\n\n## Catatan\n\n${(b.catatan ?? "").trim()}${b.catatan?.trim() ? "\n" : ""}`,
       );
+      segarkan(k, m[1]);
+      return dataVideo(m[1], k.indeks);
+    },
+  ],
+  [
+    "PUT",
+    /^\/api\/video\/([^/]+)\/gaya$/,
+    async (m, req, k) => {
+      const folder = folderVideo(m[1]);
+      const b = await bacaBody<{ seri?: string | null; tema?: TemaId | null; karakter_utama?: KarakterId | "tanpa" | null; tanpa_maskot?: boolean | null; latar?: LatarId | null; reset?: boolean }>(req);
+      try {
+        aturGaya(folder, b);
+      } catch (e) {
+        throw new GalatApi(400, e instanceof Error ? e.message : String(e));
+      }
       segarkan(k, m[1]);
       return dataVideo(m[1], k.indeks);
     },

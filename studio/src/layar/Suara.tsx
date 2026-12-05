@@ -211,9 +211,13 @@ export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
           </p>
         </div>
         <div className="aksi">
-          {d.keadaan.ada.transkrip && !d.keadaan.usang.some((u) => u.tahap === "suara") && (
+          {d.keadaan.ada.transkrip && !d.keadaan.usang.some((u) => u.tahap === "suara") ? (
             <a className="tombol lanjut" href={hrefTahap(id, "render")}>
               Lanjut ke render <span className="panah">→</span>
+            </a>
+          ) : (
+            <a className="tombol" href={hrefTahap(id, "render")}>
+              Lewati suara, langsung ke render <span className="panah">→</span>
             </a>
           )}
         </div>

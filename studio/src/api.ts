@@ -10,7 +10,14 @@ export type DataVideo = ReturnType<typeof dataVideo>;
 export type Job = BarisJob;
 export type Tema = NonNullable<NonNullable<DataVideo["seri"]>["tema"]>;
 export type Beranda = { video: BarisVideo[]; seri: BarisSeri[]; antrean: BarisJob[] };
-export type Pustaka = { tema: Tema[]; rasio: string[]; template: string[] };
+export type Pustaka = {
+  tema: Tema[];
+  rasio: string[];
+  template: string[];
+  karakter: { id: string; nama: string }[];
+  latar: { id: string; nama: string }[];
+  hook: { id: string; nama: string; keterangan: string }[];
+};
 export type HasilQc = { aturan: string; jenis: "kaku" | "saran"; artefak: string; pesan: string };
 
 export class GalatPermintaan extends Error {

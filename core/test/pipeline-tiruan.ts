@@ -24,7 +24,22 @@ const nomorKata = (isi: string) => {
 /** Jawaban LLM tiruan untuk ide → alur → naskah → storyboard (4 scene) → aset list dan code. */
 export const penyediaPipeline = () =>
   penyediaTiruan([
-    JSON.stringify({ judul: "Kenapa aplikasi lambat", hook: "Kenapa aplikasimu lambat?", poin: [{ judul: "Cache", inti: "simpan hasil" }, { judul: "Kode", inti: "pola cache-aside" }], penutup: "Ajak coba", perlu_dicek: [] }),
+    JSON.stringify({
+      judul: "Kenapa aplikasi lambat",
+      hook: "Kenapa aplikasimu lambat padahal servernya kuat?",
+      jenis_hook_terpilih: "Question Hook (Formula E)",
+      alternatif_hook: [
+        { jenis: "Curiosity Hook", teks: "Ada trik sederhana yang bikin aplikasi lambat jadi instan.", alasan: "Memancing penasaran" },
+        { jenis: "Problem Hook", teks: "Server kuat tapi respon masih lemot? Ini penyebabnya.", alasan: "Menyentuh masalah nyata" },
+        { jenis: "Contrarian Hook", teks: "Mengatasi aplikasi lambat bukan soal menambah CPU.", alasan: "Mematahkan asumsi umum" },
+      ],
+      poin: [
+        { judul: "Cache", inti: "simpan hasil" },
+        { judul: "Kode", inti: "pola cache-aside" },
+      ],
+      penutup: "Ajak coba",
+      perlu_dicek: [],
+    }),
     JSON.stringify({
       bagian: [
         { judul: "Hook", teks: "Kenapa aplikasimu lambat padahal servernya kuat?" },
@@ -41,10 +56,10 @@ export const penyediaPipeline = () =>
       expect(p.pesan[0].isi).toContain("[9]");
       return JSON.stringify({
         scenes: [
-          { id: "s01", peran: "hook", template: "character", heading: "Aplikasi lambat?", kalimat_mulai: 0, kalimat_selesai: 0, karakter: { id: "kursor", ekspresi: "kaget" } },
-          { id: "s02", peran: "isi", template: "list", heading: "Fungsi cache", kalimat_mulai: 1, kalimat_selesai: 3, brief_aset: "dua poin manfaat cache" },
-          { id: "s03", peran: "isi", template: "code", heading: "Pola cache-aside", kalimat_mulai: 4, kalimat_selesai: 6, brief_aset: "fungsi JS cek cache lalu database" },
-          { id: "s04", peran: "penutup", template: "character", heading: "Coba sekarang", kalimat_mulai: 7, kalimat_selesai: 9, karakter: { id: "kursor", ekspresi: "senang" } },
+          { id: "s01", peran: "hook", ide_visual: "Maskot menatap server yang lambat seperti jam pasir tak kunjung habis, wajah kaget", shot: "dekat", template: "character", heading: "Aplikasi lambat?", kalimat_mulai: 0, kalimat_selesai: 0, karakter: { id: "kursor", ekspresi: "kaget" } },
+          { id: "s02", peran: "isi", ide_visual: "Dua manfaat cache ditulis satu per satu, yang kedua disorot", shot: "sedang", template: "list", heading: "Fungsi cache", kalimat_mulai: 1, kalimat_selesai: 3, brief_aset: "dua poin manfaat cache" },
+          { id: "s03", peran: "isi", ide_visual: "Fungsi ambil ditampilkan, baris cek cache lalu database disorot bergantian", shot: "dekat", template: "code", heading: "Pola cache-aside", kalimat_mulai: 4, kalimat_selesai: 6, brief_aset: "fungsi JS cek cache lalu database" },
+          { id: "s04", peran: "penutup", ide_visual: "Maskot menunjuk endpoint paling sibuk sambil tersenyum lega", shot: "lebar", template: "character", heading: "Coba sekarang", kalimat_mulai: 7, kalimat_selesai: 9, karakter: { id: "kursor", ekspresi: "senang" } },
         ],
       });
     },

@@ -129,12 +129,14 @@ export const langkahBerikut = (k: Keadaan): Langkah => {
   if (k.perluCek.length) return { tahap: "03 Storyboard", keterangan: `${k.perluCek.length} aset perlu kamu cek`, perintah: hub(k, "cek-aset") };
   if (g.storyboard?.status !== "disetujui" || usang("storyboard").length)
     return { tahap: "03 Storyboard", keterangan: "Tinjau gambar per scene (hub still), lalu setujui storyboard", perintah: hub(k, "setujui", "storyboard") };
-  if (!k.ada.transkrip || usang("suara").length)
-    return { tahap: "04 Suara", keterangan: `${usang("suara").length ? "Naskah berubah. " : ""}Rekam naskah, taruh berkasnya di 04-suara/, lalu selaraskan`, perintah: hub(k, "suara") };
+  if (usang("suara").length)
+    return { tahap: "04 Suara", keterangan: "Naskah berubah. Rekam ulang atau selaraskan suara lagi", perintah: hub(k, "suara") };
   if (k.sensitif && (g.tinjauan?.status !== "disetujui" || usang("tinjauan").length))
     return { tahap: "05 Render", keterangan: "Konten sensitif: baca ulang naskah, lalu setujui tinjauan manual", perintah: hub(k, "setujui", "tinjauan") };
   if (!g.render?.berkas || usang("render").length)
-    return { tahap: "05 Render", keterangan: `${usang("render").length ? "Bahan berubah sejak render terakhir. " : ""}Render MP4`, perintah: hub(k, "render") };
+    return !k.ada.transkrip
+      ? { tahap: "04 Suara", keterangan: "Rekam suara (opsional), atau langsung render tanpa suara", perintah: hub(k, "render") }
+      : { tahap: "05 Render", keterangan: `${usang("render").length ? "Bahan berubah sejak render terakhir. " : ""}Render MP4`, perintah: hub(k, "render") };
   if (g.render.status !== "disetujui") return { tahap: "05 Render", keterangan: `Tonton ${g.render.berkas}, lalu setujui`, perintah: hub(k, "setujui", "render") };
   return { tahap: "Selesai", keterangan: `${g.render.berkas} siap diunggah` };
 };

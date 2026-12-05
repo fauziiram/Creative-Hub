@@ -1,6 +1,7 @@
 import React from "react";
-import { keluargaFont } from "../fonts";
+import { keluargaFont, koreksiFont } from "../fonts";
 import type { Tema } from "@creative-hub/core";
+import { GarisBawahSketsa } from "./Sketsa";
 
 type Props = {
   teks: string;
@@ -21,13 +22,15 @@ type Props = {
 export const Heading: React.FC<Props> = ({ teks, tema, ukuran, s, varian, lebarMaks, style }) => {
   const { warna } = tema;
   const stiker = tema.gayaHeading === "stiker";
+  const sketsa = tema.gayaHeading === "sketsa";
+  const ukuranEfektif = ukuran * koreksiFont(tema.font.judul);
   const dasar: React.CSSProperties = {
     fontFamily: keluargaFont(tema.font.judul),
     fontWeight: 700,
-    fontSize: ukuran,
-    lineHeight: 1.08,
+    fontSize: ukuranEfektif,
+    lineHeight: 1.06,
     textTransform: stiker ? "uppercase" : "none",
-    letterSpacing: stiker ? 1 * s : -0.02 * ukuran,
+    letterSpacing: stiker ? 1 * s : sketsa ? 0 : -0.02 * ukuranEfektif,
     textAlign: "center",
     color: warna.teks,
     textWrap: "balance",
@@ -36,6 +39,14 @@ export const Heading: React.FC<Props> = ({ teks, tema, ukuran, s, varian, lebarM
   };
 
   if (varian === "besar") {
+    if (sketsa) {
+      return (
+        <div style={{ ...dasar, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 * s, ...style }}>
+          <span>{teks}</span>
+          <GarisBawahSketsa lebar={Math.min(lebarMaks * 0.72, 480 * s)} tinggi={24 * s} warna={warna.aksen} tebal={7 * s} seed={`hb-${teks}`} />
+        </div>
+      );
+    }
     return (
       <div
         style={{
@@ -47,6 +58,26 @@ export const Heading: React.FC<Props> = ({ teks, tema, ukuran, s, varian, lebarM
         }}
       >
         {teks}
+      </div>
+    );
+  }
+
+  if (sketsa) {
+    return (
+      <div
+        style={{
+          ...dasar,
+          display: "inline-flex",
+          flexDirection: "column",
+          alignItems: "center",
+          gap: 6 * s,
+          padding: `${6 * s}px ${18 * s}px`,
+          transform: "rotate(-1deg)",
+          ...style,
+        }}
+      >
+        <span>{teks}</span>
+        <GarisBawahSketsa lebar={Math.min(lebarMaks * 0.85, Math.max(180 * s, teks.length * ukuranEfektif * 0.44))} tinggi={18 * s} warna={warna.aksen} tebal={5.5 * s} seed={`hk-${teks}`} />
       </div>
     );
   }

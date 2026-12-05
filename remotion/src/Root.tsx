@@ -5,6 +5,9 @@ import contohGinjal from "./data/contoh-ginjal.json";
 import contohRedis from "./data/contoh-redis.json";
 import contohPesan from "./data/contoh-pesan.json";
 import contohNullish from "./data/contoh-nullish.json";
+import contohPapanTulis from "./data/contoh-papan-tulis.json";
+import contohKanvas from "./data/contoh-kanvas.json";
+import contohKanvasPapan from "./data/contoh-kanvas-papan.json";
 import { GaleriKarakter } from "./GaleriKarakter";
 import { LembarTema } from "./LembarTema";
 import { VideoPropsSchema } from "@creative-hub/core";
@@ -16,6 +19,9 @@ const ginjal = VideoPropsSchema.parse(contohGinjal);
 const redis = VideoPropsSchema.parse(contohRedis);
 const pesan = VideoPropsSchema.parse(contohPesan);
 const nullish = VideoPropsSchema.parse(contohNullish);
+const papanTulis = VideoPropsSchema.parse(contohPapanTulis);
+const kanvas = VideoPropsSchema.parse(contohKanvas);
+const kanvasPapan = VideoPropsSchema.parse(contohKanvasPapan);
 
 export const RemotionRoot: React.FC = () => {
   return (
@@ -56,6 +62,36 @@ export const RemotionRoot: React.FC = () => {
           id="Video-9x16-Nullish"
           component={Video}
           defaultProps={nullish}
+          calculateMetadata={hitungMetadata}
+          width={1080}
+          height={1920}
+          fps={30}
+          durationInFrames={300}
+        />
+        <Composition
+          id="Video-9x16-PapanTulis"
+          component={Video}
+          defaultProps={papanTulis}
+          calculateMetadata={hitungMetadata}
+          width={1080}
+          height={1920}
+          fps={30}
+          durationInFrames={300}
+        />
+        <Composition
+          id="Video-16x9-Kanvas"
+          component={Video}
+          defaultProps={kanvas}
+          calculateMetadata={hitungMetadata}
+          width={1920}
+          height={1080}
+          fps={30}
+          durationInFrames={300}
+        />
+        <Composition
+          id="Video-9x16-KanvasPapan"
+          component={Video}
+          defaultProps={kanvasPapan}
           calculateMetadata={hitungMetadata}
           width={1080}
           height={1920}

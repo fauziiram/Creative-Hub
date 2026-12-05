@@ -1,5 +1,5 @@
 import React from "react";
-import type { IkonId } from "@creative-hub/core";
+import type { GayaIkon, IkonId } from "@creative-hub/core";
 
 /**
  * Set ikon garis orisinal untuk konten teknologi. Grid 24×24, garis 1,75,
@@ -180,18 +180,48 @@ type Props = {
   tebal?: number;
 };
 
-export const Ikon: React.FC<Props> = ({ id, ukuran, warna, tebal = 1.75 }) => (
-  <svg
-    width={ukuran}
-    height={ukuran}
-    viewBox="0 0 24 24"
-    fill="none"
-    stroke={warna}
-    strokeWidth={tebal}
-    strokeLinecap="round"
-    strokeLinejoin="round"
-    aria-hidden="true"
-  >
-    {BENTUK[id]}
-  </svg>
-);
+/** Gaya ikon tema aktif; disediakan sekali di akar video. */
+export const GayaIkonContext = React.createContext<GayaIkon>("garis");
+
+/** Angka seed kecil dari id ikon supaya goyangan "tangan" berbeda per ikon tapi tetap deterministik. */
+const seedDari = (teks: string) => [...teks].reduce((a, c) => (a * 31 + c.charCodeAt(0)) % 997, 7);
+
+/**
+ * Satu set bentuk, empat cara gambar sesuai tema:
+ * garis (tipis), tebal (tegas berujung siku), duotone (isian lembut + garis),
+ * tangan (garis bergoyang lewat filter turbulensi, seperti spidol).
+ */
+export const Ikon: React.FC<Props> = ({ id, ukuran, warna, tebal = 1.75 }) => {
+  const gaya = React.useContext(GayaIkonContext);
+  const idFilter = `ikon-tangan-${React.useId().replace(/[^a-zA-Z0-9]/g, "")}`;
+  const garis = gaya === "tebal" ? tebal * 1.45 : gaya === "tangan" ? tebal * 1.15 : tebal;
+  return (
+    <svg
+      width={ukuran}
+      height={ukuran}
+      viewBox="0 0 24 24"
+      fill="none"
+      stroke={warna}
+      strokeWidth={garis}
+      strokeLinecap={gaya === "tebal" ? "square" : "round"}
+      strokeLinejoin={gaya === "tebal" ? "miter" : "round"}
+      overflow="visible"
+      aria-hidden="true"
+    >
+      {gaya === "tangan" && (
+        <defs>
+          <filter id={idFilter} x="-15%" y="-15%" width="130%" height="130%">
+            <feTurbulence type="fractalNoise" baseFrequency="0.35" numOctaves={2} seed={seedDari(id)} />
+            <feDisplacementMap in="SourceGraphic" scale={1.4} />
+          </filter>
+        </defs>
+      )}
+      {gaya === "duotone" && (
+        <g fill={warna} fillOpacity={0.22} stroke="none">
+          {BENTUK[id]}
+        </g>
+      )}
+      <g filter={gaya === "tangan" ? `url(#${idFilter})` : undefined}>{BENTUK[id]}</g>
+    </svg>
+  );
+};

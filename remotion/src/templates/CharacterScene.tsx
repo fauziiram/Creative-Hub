@@ -17,10 +17,12 @@ export const CharacterScene: React.FC<TemplateProps> = ({ scene, waktu, bible, t
   const { frame, fps, fKata } = useAdegan(waktu, kata);
   const { s, konten } = tata;
   const lanskap = konten.lebar > konten.tinggi;
-  const karakter = scene.karakter ?? { id: karakterUtama(bible), ekspresi: "netral" as EkspresiId };
+  const idBawaan = karakterUtama(bible);
+  const tanpaMaskot = bible.tanpa_maskot || idBawaan === null;
+  const karakter = scene.karakter ?? (idBawaan ? { id: idBawaan, ekspresi: "netral" as EkspresiId } : null);
 
   // Ekspresi aktif: ekspresi scene, diganti oleh ketukan ekspresi yang sudah lewat.
-  let ekspresi: EkspresiId = karakter.ekspresi;
+  let ekspresi: EkspresiId = karakter?.ekspresi ?? "netral";
   let frameGanti = 0;
   for (const k of scene.ketukan) {
     if (k.aksi !== "ekspresi") continue;
@@ -34,7 +36,7 @@ export const CharacterScene: React.FC<TemplateProps> = ({ scene, waktu, bible, t
   const masuk = spring({ frame, fps, config: { damping: 12 }, durationInFrames: Math.round(fps * 0.5) });
   const judul = spring({ frame: frame - 3, fps, config: { damping: 13 } });
 
-  const vb = REGISTRI_KARAKTER[karakter.id].viewbox;
+  const vb = karakter ? REGISTRI_KARAKTER[karakter.id].viewbox : { lebar: 1, tinggi: 1 };
   const ruangHeading = 230 * s;
   const lebarKarakter = lanskap
     ? Math.min(konten.lebar * 0.42, (konten.tinggi * 0.92 * vb.lebar) / vb.tinggi)
@@ -55,7 +57,7 @@ export const CharacterScene: React.FC<TemplateProps> = ({ scene, waktu, bible, t
     </div>
   );
 
-  const tokoh = (
+  const tokoh = karakter ? (
     <div
       style={{
         flex: lanskap ? "none" : 1,
@@ -68,7 +70,27 @@ export const CharacterScene: React.FC<TemplateProps> = ({ scene, waktu, bible, t
     >
       <Karakter id={karakter.id} ekspresi={ekspresi} tema={tema} mulaiFrame={waktu.mulai_frame} lebar={lebarKarakter} />
     </div>
-  );
+  ) : null;
+
+  if (tanpaMaskot || !tokoh) {
+    return (
+      <div
+        style={{
+          position: "absolute",
+          left: konten.x,
+          top: konten.y,
+          width: konten.lebar,
+          height: konten.tinggi,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "center",
+          opacity: judul,
+        }}
+      >
+        <Heading teks={scene.heading} tema={tema} ukuran={(lanskap ? 96 : 84) * s} s={s} varian="besar" lebarMaks={konten.lebar * 0.92} />
+      </div>
+    );
+  }
 
   return (
     <div

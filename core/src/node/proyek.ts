@@ -5,7 +5,8 @@ import { z } from "zod";
 import { RASIO_IDS, type RasioId } from "../config/rasio";
 import { perkiraanTranskrip } from "../lib/waktu";
 import { bacaNaskah, teksKalimat, type Naskah } from "../naskah";
-import { BibleSchema, MusikLatarSchema, SceneSchema, TranskripSchema, VideoPropsSchema, type Transkrip, type VideoProps } from "../schema";
+import { BibleSchema, GayaVideoSchema, MusikLatarSchema, SceneSchema, TranskripSchema, VideoPropsSchema, gabungBible, type Transkrip, type VideoProps } from "../schema";
+import { TEMA } from "../tema";
 
 /** Root repo Creative Hub (folder yang berisi core/, remotion/, konten/). */
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -23,6 +24,7 @@ const VideoJsonSchema = z.object({
   judul: z.string(),
   seri: z.string().optional(),
   ide: z.object({ format: z.enum(RASIO_IDS) }).loose(),
+  gaya: GayaVideoSchema.optional(),
   musik: MusikLatarSchema.optional(),
 });
 
@@ -98,14 +100,33 @@ export const timpaTurunan = (folder: string, rasio: RasioId): Record<string, Rec
  */
 export const buatProps = (p: Proyek, o: { rasio?: RasioId; debug_safezone?: boolean } = {}): VideoProps => {
   if (!p.scenes) throw new Error("Belum ada 03-storyboard/storyboard.json");
-  const bible = p.seri?.bible ?? BibleSchema.parse({ bahasa: "id", tema: "cetak-biru", kecepatan_bicara_kpd: 2.5, rasio_bawaan: [p.video.ide.format], transisi: "fade" });
+  const gaya = p.video.gaya;
+  const bible = gabungBible(p.seri?.bible, p.video.ide.format, gaya);
   const transkrip = p.transkrip ?? perkiraanTranskrip(teksKalimat(p.naskah), bible.kecepatan_bicara_kpd);
   if (transkrip.kalimat.length !== p.naskah.kalimat.length) {
     throw new Error(`Transkrip punya ${transkrip.kalimat.length} kalimat, naskah ${p.naskah.kalimat.length}. Naskah berubah setelah rekaman? Jalankan ulang "hub suara".`);
   }
   const rasio = o.rasio ?? p.video.ide.format;
   const timpa = rasio !== p.video.ide.format ? timpaTurunan(p.folder, rasio) : {};
-  const scenes = p.scenes.map((s) => (timpa[s.id] ? SceneSchema.parse({ ...s, ...timpa[s.id] }) : s));
+  const targetKarakter = bible.tanpa_maskot ? undefined : (gaya?.karakter_utama ?? (gaya?.tema ? TEMA[gaya.tema].maskot.id : undefined));
+  const targetLatar = gaya?.latar;
+  const scenes = p.scenes.map((s) => {
+    const dasar = timpa[s.id] ? { ...s, ...timpa[s.id] } : s;
+    const tanpaMaskot = bible.tanpa_maskot
+      ? {
+          ...(dasar.template === "character" ? { template: "title" as const } : {}),
+          karakter: undefined,
+          ketukan: dasar.ketukan.filter((k) => k.aksi !== "ekspresi"),
+        }
+      : {};
+    const hasil = {
+      ...dasar,
+      ...(targetKarakter && dasar.karakter ? { karakter: { ...dasar.karakter, id: targetKarakter } } : {}),
+      ...(targetLatar && !dasar.latar ? { latar: targetLatar } : {}),
+      ...tanpaMaskot,
+    };
+    return SceneSchema.parse(hasil);
+  });
   return VideoPropsSchema.parse({
     judul: p.video.judul,
     rasio,

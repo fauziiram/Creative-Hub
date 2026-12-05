@@ -4,7 +4,7 @@ import { PratinjauTema } from "../komponen/pratinjau";
 import { Bilah, Galat } from "../komponen/umum";
 import { pergi } from "../rute";
 
-type Bible = { bahasa: string; tema: string; karakter_utama?: string; kecepatan_bicara_kpd: number; rasio_bawaan: string[]; transisi: string };
+type Bible = { bahasa: string; tema: string; karakter_utama?: string; tanpa_maskot?: boolean; kecepatan_bicara_kpd: number; rasio_bawaan: string[]; transisi: string };
 type SeriJson = { id: string; nama: string; kategori?: string; bible: Bible; template_aktif?: string[]; glosarium?: string[]; bahasa_aman?: string[] };
 type DataSeri = {
   seri: SeriJson;
@@ -169,6 +169,28 @@ export const Seri = ({ id }: { id: string }) => {
                   <PilihTema pustaka={pustaka} nilai={f.bible.tema} ubah={(tema) => ubahBible({ tema })} />
                 </fieldset>
 
+                <label className="medan" style={{ maxWidth: 340 }}>
+                  <span>Maskot seri</span>
+                  <select
+                    value={f.bible.tanpa_maskot ? "tanpa" : (f.bible.karakter_utama ?? "")}
+                    onChange={(e) => {
+                      const v = e.target.value;
+                      if (v === "") ubahBible({ karakter_utama: undefined, tanpa_maskot: undefined });
+                      else if (v === "tanpa") ubahBible({ karakter_utama: undefined, tanpa_maskot: true });
+                      else ubahBible({ karakter_utama: v, tanpa_maskot: undefined });
+                    }}
+                  >
+                    <option value="">Sesuai bawaan tema ({pustaka?.tema.find((t) => t.id === f.bible.tema)?.maskot.id ?? "kursor"})</option>
+                    <option value="tanpa">Tanpa maskot</option>
+                    {(pustaka?.karakter ?? []).map((k) => (
+                      <option key={k.id} value={k.id}>
+                        {k.nama}
+                      </option>
+                    ))}
+                  </select>
+                  <span className="bantuan">Pilih "Tanpa maskot" jika video di seri ini fokus ke papan tulis, diagram, atau tipografi saja.</span>
+                </label>
+
                 <fieldset>
                   <legend>Format bawaan</legend>
                   <div className="pilihan">
@@ -296,7 +318,7 @@ export const Seri = ({ id }: { id: string }) => {
 
 export const SeriBaru = () => {
   const { data: pustaka } = useData<Pustaka>("/api/pustaka");
-  const [f, setF] = useState({ nama: "", id: "", tema: "cetak-biru", format: "9:16", kategori: "teknologi" });
+  const [f, setF] = useState({ nama: "", id: "", tema: "cetak-biru", karakter: "", format: "9:16", kategori: "teknologi" });
   const [idDiubah, setIdDiubah] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
   const [kirim, setKirim] = useState(false);
@@ -320,7 +342,15 @@ export const SeriBaru = () => {
             setKirim(true);
             setGalat(null);
             try {
-              const { id } = await minta<{ id: string }>("/api/seri", { body: f });
+              const body = {
+                nama: f.nama,
+                id: f.id,
+                tema: f.tema,
+                format: f.format,
+                kategori: f.kategori,
+                ...(f.karakter === "tanpa" ? { tanpa_maskot: true } : f.karakter ? { karakter_utama: f.karakter } : {}),
+              };
+              const { id } = await minta<{ id: string }>("/api/seri", { body });
               pergi(`/seri/${id}`);
             } catch (x) {
               setGalat(x instanceof Error ? x.message : String(x));
@@ -358,6 +388,18 @@ export const SeriBaru = () => {
             <legend>Tema</legend>
             <PilihTema pustaka={pustaka} nilai={f.tema} ubah={(tema) => setF({ ...f, tema })} />
           </fieldset>
+          <label className="medan" style={{ maxWidth: 340 }}>
+            <span>Maskot seri</span>
+            <select value={f.karakter} onChange={(e) => setF({ ...f, karakter: e.target.value })}>
+              <option value="">Bawaan tema ({pustaka?.tema.find((t) => t.id === f.tema)?.maskot.id ?? "kursor"})</option>
+              <option value="tanpa">Tanpa maskot</option>
+              {(pustaka?.karakter ?? []).map((k) => (
+                <option key={k.id} value={k.id}>
+                  {k.nama}
+                </option>
+              ))}
+            </select>
+          </label>
           <fieldset>
             <legend>Format bawaan</legend>
             <div className="chip-grup">

@@ -1,10 +1,13 @@
 import React from "react";
 import { interpolate, spring } from "remotion";
+import { GERAK, modeSketsa } from "@creative-hub/core";
+import { kameraKetukan } from "../lib/fokus";
 import { Gambar } from "../components/Gambar";
 import { Heading } from "../components/Heading";
-import { keluargaFont } from "../fonts";
+import { CoretanSketsa, GarisBawahSketsa, KotakSketsa } from "../components/Sketsa";
+import { keluargaFont, koreksiFont } from "../fonts";
 import { Ikon } from "../ikon";
-import { frameMunculkan, useAdegan } from "../lib/adegan";
+import { coretanTarget, frameMunculkan, progresTulis, useAdegan } from "../lib/adegan";
 import type { TemplateProps } from "./types";
 
 /**
@@ -15,6 +18,7 @@ import type { TemplateProps } from "./types";
 export const CompareScene: React.FC<TemplateProps> = ({
   scene,
   waktu,
+  bible,
   tema,
   kata,
   tata,
@@ -24,11 +28,36 @@ export const CompareScene: React.FC<TemplateProps> = ({
   if (!c) return null;
   const { s, konten } = tata;
   const w = tema.warna;
+  const sketsa = modeSketsa(tema);
   const lanskap = konten.lebar > konten.tinggi;
   const berjajar = lanskap;
 
   const ruangHeading = 200 * s;
+  const gapKartu = 28 * s;
+  const lebarKartu = berjajar
+    ? Math.min(560 * s, (konten.lebar - (c.sisi.length - 1) * gapKartu) / c.sisi.length)
+    : konten.lebar;
+  const maksTinggi = Math.floor((konten.tinggi - ruangHeading - 40 * s - (berjajar ? 0 : (c.sisi.length - 1) * gapKartu)) / (berjajar ? 1 : c.sisi.length));
   const judul = spring({ frame, fps, config: { damping: 13 } });
+
+  // Fokus kamera ke sisi yang disorot/dilingkari/dicoret. Koordinat relatif
+  // terhadap pusat deretan kartu (transform-origin bawaan di tengah).
+  const tinggiSisi = c.sisi.map((x) => Math.min(maksTinggi, Math.max(210 * s, (150 + x.poin.length * 64) * s + (x.batang !== undefined ? 40 * s : 0))));
+  const tinggiArea = konten.tinggi - ruangHeading - 30 * s;
+  const areaPusat = { x: -konten.lebar / 2, y: -tinggiArea / 2, lebar: konten.lebar, tinggi: tinggiArea };
+  const rectSisi = (id: string) => {
+    const i = c.sisi.findIndex((x) => x.id === id);
+    if (i < 0) return null;
+    const n = c.sisi.length;
+    if (berjajar) {
+      const tinggi = Math.max(...tinggiSisi);
+      return { x: (i - (n - 1) / 2) * (lebarKartu + gapKartu) - lebarKartu / 2, y: -tinggi / 2, lebar: lebarKartu, tinggi };
+    }
+    const total = tinggiSisi.reduce((a, b) => a + b, 0) + (n - 1) * gapKartu;
+    const atas = -total / 2 + tinggiSisi.slice(0, i).reduce((a, b) => a + b, 0) + i * gapKartu;
+    return { x: -lebarKartu / 2, y: atas, lebar: lebarKartu, tinggi: tinggiSisi[i] };
+  };
+  const kamera = kameraKetukan(frame, fps, { ketukan: scene.ketukan, fKata, area: areaPusat, rect: rectSisi, fokus: GERAK[bible.tema].fokus });
   const warnaNada = {
     baik: w.sukses,
     buruk: w.bahaya,
@@ -82,6 +111,7 @@ export const CompareScene: React.FC<TemplateProps> = ({
             width: "100%",
             display: "flex",
             flexDirection: berjajar ? "row" : "column",
+            transform: `translate(${kamera.x}px, ${kamera.y}px) scale(${kamera.skala})`,
             alignItems: "stretch",
             justifyContent: "center",
             gap: 28 * s,
@@ -94,6 +124,11 @@ export const CompareScene: React.FC<TemplateProps> = ({
               fps,
               config: { damping: 14 },
             });
+            const pTulis = progresTulis(frame, mulai, 15);
+            const coretan = coretanTarget(scene, x.id, frame, fKata);
+            const pCoretOtomatis = sketsa && !coretan && (x.nada === "buruk" || x.nada === "baik")
+              ? progresTulis(frame, mulai + 12 + x.poin.length * 6, 14)
+              : 0;
             const warna = warnaNada[x.nada];
             const ikon = ikonNada[x.nada];
             const isiBatang =
@@ -103,27 +138,50 @@ export const CompareScene: React.FC<TemplateProps> = ({
                     extrapolateRight: "clamp",
                   })
                 : 0;
+            const butuhBatang = x.batang !== undefined ? 40 * s : 0;
+            const tinggiKartu = Math.min(maksTinggi, Math.max(210 * s, (150 + x.poin.length * 64) * s + butuhBatang));
             return (
               <div
                 key={x.id}
                 style={{
-                  flex: berjajar ? "1 1 0" : "none",
+                  position: "relative",
+                  flex: sketsa ? "none" : berjajar ? "1 1 0" : "none",
+                  width: sketsa ? lebarKartu : undefined,
+                  height: sketsa ? tinggiKartu : undefined,
                   maxWidth: berjajar ? 560 * s : "100%",
                   display: "flex",
                   flexDirection: "column",
-                  gap: 22 * s,
-                  padding: `${28 * s}px ${30 * s}px`,
+                  justifyContent: sketsa ? "center" : "flex-start",
+                  gap: 20 * s,
+                  padding: `${26 * s}px ${30 * s}px`,
                   boxSizing: "border-box",
-                  background: w.panel,
-                  border: `${2 * s}px solid ${w.garis}`,
-                  borderTop: `${8 * s}px solid ${warna}`,
-                  borderRadius: tema.sudut * 1.6 * s,
-                  opacity: sp,
-                  transform: `translateY(${interpolate(sp, [0, 1], [50 * s, 0])}px)`,
+                  background: sketsa ? "transparent" : w.panel,
+                  border: sketsa ? "none" : `${2 * s}px solid ${w.garis}`,
+                  borderTop: sketsa ? "none" : `${8 * s}px solid ${warna}`,
+                  borderRadius: sketsa ? 0 : tema.sudut * 1.6 * s,
+                  opacity: sketsa ? interpolate(pTulis, [0, 0.2], [0, 1], { extrapolateRight: "clamp" }) : sp,
+                  transform: sketsa ? "none" : `translateY(${interpolate(sp, [0, 1], [50 * s, 0])}px)`,
                 }}
               >
+                {sketsa && (
+                  <>
+                    <KotakSketsa
+                      lebar={lebarKartu}
+                      tinggi={tinggiKartu}
+                      warnaGaris={w.teks}
+                      warnaIsi={tema.gelap ? `${w.panel}A8` : `${w.panel}E0`}
+                      tebal={3.2 * s}
+                      sudut={tema.sudut * 1.5 * s}
+                      seed={`${scene.id}-${x.id}`}
+                      progres={pTulis}
+                    />
+                    <div style={{ position: "relative", zIndex: 1 }}>
+                      <GarisBawahSketsa lebar={lebarKartu - 60 * s} tinggi={12 * s} warna={warna} tebal={5.5 * s} seed={`${scene.id}-t-${x.id}`} progres={pTulis} />
+                    </div>
+                  </>
+                )}
                 <div
-                  style={{ display: "flex", alignItems: "center", gap: 18 * s }}
+                  style={{ position: "relative", zIndex: 1, display: "flex", alignItems: "center", gap: 18 * s }}
                 >
                   {x.gambar && (
                     <Gambar
@@ -137,9 +195,9 @@ export const CompareScene: React.FC<TemplateProps> = ({
                     style={{
                       fontFamily: keluargaFont(tema.font.judul),
                       fontWeight: 700,
-                      fontSize: (berjajar && c.sisi.length === 3 ? 42 : 48) * s,
+                      fontSize: ((berjajar && c.sisi.length === 3 ? 42 : 48) * koreksiFont(tema.font.judul)) * s,
                       color: w.teks,
-                      letterSpacing: "-0.02em",
+                      letterSpacing: sketsa ? 0 : "-0.02em",
                     }}
                   >
                     {x.judul}
@@ -148,6 +206,8 @@ export const CompareScene: React.FC<TemplateProps> = ({
                 {x.batang !== undefined && (
                   <div
                     style={{
+                      position: "relative",
+                      zIndex: 1,
                       height: 18 * s,
                       borderRadius: 9 * s,
                       background: w.garis,
@@ -175,6 +235,8 @@ export const CompareScene: React.FC<TemplateProps> = ({
                     <div
                       key={j}
                       style={{
+                        position: "relative",
+                        zIndex: 1,
                         display: "flex",
                         alignItems: "flex-start",
                         gap: 14 * s,
@@ -204,10 +266,10 @@ export const CompareScene: React.FC<TemplateProps> = ({
                       </span>
                       <span
                         style={{
-                          fontFamily: keluargaFont(tema.font.teks),
+                          fontFamily: keluargaFont(sketsa ? tema.font.judul : tema.font.teks),
                           fontWeight: 700,
-                          fontSize: 34 * s,
-                          lineHeight: 1.3,
+                          fontSize: (sketsa ? 42 : 34) * s,
+                          lineHeight: sketsa ? 1.15 : 1.3,
                           color: w.teks,
                         }}
                       >
@@ -216,6 +278,17 @@ export const CompareScene: React.FC<TemplateProps> = ({
                     </div>
                   );
                 })}
+                {sketsa && (coretan || pCoretOtomatis > 0) && (
+                  <CoretanSketsa
+                    jenis={coretan ? coretan.aksi : x.nada === "buruk" ? "coret" : "lingkari"}
+                    lebar={lebarKartu}
+                    tinggi={tinggiKartu}
+                    warna={coretan ? (coretan.aksi === "coret" ? w.bahaya : w.aksen) : warna}
+                    tebal={4.5 * s}
+                    seed={`${scene.id}-cc-${x.id}`}
+                    progres={coretan ? coretan.progres : pCoretOtomatis}
+                  />
+                )}
               </div>
             );
           })}

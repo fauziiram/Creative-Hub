@@ -218,10 +218,10 @@ export const periksaKualitas = (folder: string, tujuan: Tujuan, o: { rasio?: Ras
         }
       });
 
-    // Suara (PRD §8.7-6).
+    // Suara (opsional saat belum ada rekaman; kalau sudah ada, kecocokan minimal 80%).
     grup((t) => {
       const tr = bacaJson<{ kata: { interpolasi: boolean }[] }>(path.join(folder, "04-suara", "transkrip.json"));
-      if (!tr) return t(tegas, "8.7", "04-suara", "Belum ada rekaman yang diselaraskan. Waktu masih perkiraan. Jalankan hub suara");
+      if (!tr) return t("saran", "8.7", "04-suara", "Belum ada suara; render memakai waktu perkiraan tanpa narasi (jalankan hub suara kalau ingin menambahkan rekaman)");
       const skor = kecocokan(k, tr.kata);
       if (skor < ATURAN.suara.batas_cocok)
         t(tegas, "8.7-6", "04-suara/transkrip.json", `Kecocokan rekaman ${(skor * 100).toFixed(0)}%, minimal ${ATURAN.suara.batas_cocok * 100}%`);

@@ -10,10 +10,10 @@ import {
   useVideoConfig,
 } from "remotion";
 import { useAudioData } from "@remotion/media-utils";
-import { ATURAN } from "@creative-hub/core";
 import { RASIO } from "@creative-hub/core";
 import { Caption } from "./components/Caption";
 import { Latar } from "./components/Latar";
+import { GayaIkonContext } from "./ikon";
 import { SafeZoneOverlay } from "./components/SafeZoneOverlay";
 import { LipsyncContext } from "./lib/lipsync";
 import { useTataLetak } from "./lib/tata-letak";
@@ -21,7 +21,10 @@ import { hitungWaktuScene, jendelaNarasi, msKeFrame, totalMs, volumeMusikPadaMs,
 import { VideoPropsSchema, type VideoProps } from "@creative-hub/core";
 import { formatHasil, periksaVideo } from "@creative-hub/core";
 import { TEMPLATE } from "./templates";
-import { TEMA } from "@creative-hub/core";
+import { adaCaption, GERAK, gayaTransisi, kameraPada, rangkaiKanvas, TEMA, transisiAktif, type BlokScene, type ShotId } from "@creative-hub/core";
+import { KanvasScene } from "./templates/KanvasScene";
+
+type TransisiAktif = ReturnType<typeof transisiAktif>;
 
 /**
  * Data dari Studio, CLI, atau pipeline divalidasi dulu. Aturan kaku yang gagal
@@ -57,36 +60,103 @@ export const hitungMetadata: CalculateMetadataFunction<VideoProps> = ({ props })
 };
 
 /**
- * Isi scene. Sequence-nya diperpanjang sepanjang transisi sehingga scene lama
- * memudar keluar bersamaan dengan scene baru memudar masuk (crossfade), tanpa
- * layar kosong di antaranya.
+ * Lapisan isi sebuah blok (satu scene, atau satu kanvas bersambung). Sequence-nya
+ * diperpanjang sepanjang transisi sehingga blok lama dan blok baru tumpang
+ * tindih; jenis transisi dan gerak kamera mengikuti bahasa gerak tema
+ * (core/src/tema/gerak.ts). Kanvas mengatur zoom sendiri, jadi di sana kamera
+ * gaya hanya menyumbang drift, goyang, dan getar.
  */
-const IsiScene: React.FC<{ waktu: WaktuScene; props: VideoProps; pertama: boolean; terakhir: boolean }> = ({ waktu, props, pertama, terakhir }) => {
+const LapisanIsi: React.FC<{
+  durasi: number;
+  seed: string;
+  shot?: ShotId;
+  hook: boolean;
+  kameraPenuh: boolean;
+  props: VideoProps;
+  pertama: boolean;
+  terakhir: boolean;
+  transisi: TransisiAktif;
+  children: React.ReactNode;
+}> = ({ durasi, seed, shot, hook, kameraPenuh, props, pertama, terakhir, transisi, children }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
+  const { fps, width, height } = useVideoConfig();
   const tata = useTataLetak(props.rasio);
-  const Template = TEMPLATE[waktu.scene.template];
-  const fade = msKeFrame(ATURAN.scene.transisi_ms, fps);
-  const masuk = pertama ? 1 : interpolate(frame, [0, fade], [0, 1], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const keluar = terakhir ? 1 : interpolate(frame, [waktu.durasi_frame, waktu.durasi_frame + fade], [1, 0], { extrapolateLeft: "clamp", extrapolateRight: "clamp" });
-  const opacity = Math.min(masuk, keluar);
+  const fade = msKeFrame(transisi.ms, fps);
+  const ukuran = { width, height, s: tata.s, frame };
+
+  // Blok baru berada di atas blok lama, jadi efek masuk dipakai untuk blok ini
+  // dan efek keluar dipakai saat blok berikutnya sedang masuk.
+  const gaya =
+    !pertama && fade > 0 && frame < fade
+      ? gayaTransisi(transisi.jenis, "masuk", frame / fade, ukuran)
+      : !terakhir && fade > 0 && frame >= durasi
+        ? gayaTransisi(transisi.jenis, "keluar", (frame - durasi) / fade, ukuran)
+        : {};
+
+  const kamera = kameraPada({ gerak: GERAK[props.bible.tema], shot, hook, frame, durasi: durasi + fade, fps, s: tata.s, seed });
+  const skala = kameraPenuh ? kamera.skala : 1;
+  const pusatX = tata.konten.x + tata.konten.lebar / 2;
+  const pusatY = tata.konten.y + tata.konten.tinggi / 2;
+
   return (
-    <AbsoluteFill style={{ opacity }}>
-      <Template scene={waktu.scene} waktu={waktu} bible={props.bible} tema={TEMA[props.bible.tema]} kata={props.transkrip.kata} tata={tata} />
+    <AbsoluteFill style={gaya}>
+      <AbsoluteFill
+        style={{
+          transformOrigin: `${pusatX}px ${pusatY}px`,
+          transform: `translate(${kamera.x}px, ${kamera.y}px) scale(${skala}) rotate(${kamera.rotasi}deg)`,
+        }}
+      >
+        {children}
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
 
-/** Latar scene, ditumpuk dengan crossfade ke latar scene berikutnya. */
-const LatarScene: React.FC<{ waktu: WaktuScene; props: VideoProps; pertama: boolean }> = ({ waktu, props, pertama }) => {
+/** Isi satu scene dengan template-nya. */
+const IsiScene: React.FC<{ waktu: WaktuScene; props: VideoProps }> = ({ waktu, props }) => {
+  const tata = useTataLetak(props.rasio);
+  const Template = TEMPLATE[waktu.scene.template];
+  return <Template scene={waktu.scene} waktu={waktu} bible={props.bible} tema={TEMA[props.bible.tema]} kata={props.transkrip.kata} tata={tata} />;
+};
+
+/** Kanvas bersambung: tata letak perlu ukuran layar, jadi dibungkus di sini. */
+const IsiKanvas: React.FC<{ blok: Extract<BlokScene, { jenis: "kanvas" }>; waktu: WaktuScene[]; props: VideoProps }> = ({ blok, waktu, props }) => {
+  const tata = useTataLetak(props.rasio);
+  return <KanvasScene blok={blok} waktu={waktu} props={props} tata={tata} />;
+};
+
+/**
+ * Latar scene, ditumpuk dengan crossfade ke latar scene berikutnya. Latar ikut
+ * kamera dengan porsi kecil (paralaks) supaya ada kedalaman.
+ */
+const LatarScene: React.FC<{ waktu: WaktuScene; props: VideoProps; pertama: boolean; transisi: TransisiAktif }> = ({ waktu, props, pertama, transisi }) => {
   const frame = useCurrentFrame();
-  const { fps } = useVideoConfig();
-  const fade = msKeFrame(ATURAN.scene.transisi_ms, fps);
+  const { fps, width, height } = useVideoConfig();
+  const s = Math.min(width, height) / 1080;
+  // Latar selalu disilang (minimal beberapa frame) supaya perpindahan warna/jenis latar tidak meloncat.
+  const fade = Math.max(msKeFrame(transisi.ms, fps), 3);
   const tema = TEMA[props.bible.tema];
   const opacity = pertama ? 1 : interpolate(frame, [0, fade], [0, 1], { extrapolateRight: "clamp" });
+  const kamera = kameraPada({
+    gerak: GERAK[props.bible.tema],
+    shot: waktu.scene.shot,
+    hook: false,
+    frame,
+    durasi: waktu.durasi_frame + fade,
+    fps,
+    s,
+    seed: waktu.scene.id,
+  });
+  const PARALAKS = 0.35;
   return (
     <AbsoluteFill style={{ opacity }}>
-      <Latar latar={waktu.scene.latar ?? tema.latar} tema={tema} mulaiFrame={waktu.mulai_frame} />
+      <AbsoluteFill
+        style={{
+          transform: `translate(${kamera.x * PARALAKS}px, ${kamera.y * PARALAKS}px) scale(${1.04 + (kamera.skala - 1) * PARALAKS})`,
+        }}
+      >
+        <Latar latar={waktu.scene.latar ?? tema.latar} tema={tema} mulaiFrame={waktu.mulai_frame} />
+      </AbsoluteFill>
     </AbsoluteFill>
   );
 };
@@ -99,63 +169,94 @@ const IntiVideo: React.FC<VideoProps & { audioData: ReturnType<typeof useAudioDa
   const waktu = useMemo(() => hitungWaktuScene(scenes, transkrip, fps), [scenes, transkrip, fps]);
   const awalScene = useMemo(() => new Set(waktu.map((w) => w.kata_mulai)), [waktu]);
   const durasiTotalMs = totalMs(transkrip);
-  const jendelaMusik = useMemo(() => (musik ? jendelaNarasi(transkrip.kata) : []), [musik, transkrip.kata]);
-  const fade = msKeFrame(ATURAN.scene.transisi_ms, fps);
+  // Ducking hanya aktif jika ada audio narasi; tanpa narasi musik diputar rata.
+  const jendelaMusik = useMemo(() => (musik && transkrip.audio.berkas ? jendelaNarasi(transkrip.kata) : []), [musik, transkrip.audio.berkas, transkrip.kata]);
+  const transisi = transisiAktif(props.bible.transisi, props.bible.tema);
+  const fade = msKeFrame(transisi.ms, fps);
+  // Latar selalu punya silang minimal (lihat LatarScene).
+  const fadeLatar = Math.max(fade, 3);
+  // Gaya kanvas: diagram berturut-turut yang berbagi komponen jadi satu blok.
+  const blok = useMemo(() => rangkaiKanvas(scenes, GERAK[props.bible.tema].kanvas), [scenes, props.bible.tema]);
 
   return (
     <LipsyncContext.Provider value={{ kata: transkrip.kata, audioData }}>
-      <AbsoluteFill style={{ backgroundColor: TEMA[props.bible.tema].warna.latar[0] }}>
-        {waktu.map((w, i) => (
-          <Sequence
-            key={`latar-${w.scene.id}`}
-            from={w.mulai_frame}
-            durationInFrames={w.durasi_frame + (i < waktu.length - 1 ? fade : 0)}
-            name={`Latar ${w.scene.id}`}
-          >
-            <LatarScene waktu={w} props={props} pertama={i === 0} />
-          </Sequence>
-        ))}
+      <GayaIkonContext.Provider value={TEMA[props.bible.tema].ikon}>
+        {/* fontSynthesis none: font dengan sedikit ketebalan (Bangers, Patrick Hand) tidak ditebalkan palsu. */}
+        <AbsoluteFill style={{ backgroundColor: TEMA[props.bible.tema].warna.latar[0], fontSynthesis: "none" }}>
+          {waktu.map((w, i) => (
+            <Sequence
+              key={`latar-${w.scene.id}`}
+              from={w.mulai_frame}
+              durationInFrames={w.durasi_frame + (i < waktu.length - 1 ? fadeLatar : 0)}
+              name={`Latar ${w.scene.id}`}
+            >
+              <LatarScene waktu={w} props={props} pertama={i === 0} transisi={transisi} />
+            </Sequence>
+          ))}
 
-        {waktu.map((w, i) => (
-          <Sequence
-            key={w.scene.id}
-            from={w.mulai_frame}
-            durationInFrames={w.durasi_frame + (i < waktu.length - 1 ? fade : 0)}
-            premountFor={fps}
-            name={`${w.scene.id} · ${w.scene.template}`}
-          >
-            <IsiScene waktu={w} props={props} pertama={i === 0} terakhir={i === waktu.length - 1} />
-          </Sequence>
-        ))}
+          {blok.map((bl, i) => {
+            const terakhir = i === blok.length - 1;
+            const w0 = waktu[bl.jenis === "tunggal" ? bl.indeks : bl.mulai];
+            const w1 = waktu[bl.jenis === "tunggal" ? bl.indeks : bl.selesai];
+            const durasi = w1.mulai_frame + w1.durasi_frame - w0.mulai_frame;
+            return (
+              <Sequence
+                key={w0.scene.id}
+                from={w0.mulai_frame}
+                durationInFrames={durasi + (terakhir ? 0 : fade)}
+                premountFor={fps}
+                name={bl.jenis === "tunggal" ? `${w0.scene.id} · ${w0.scene.template}` : `${w0.scene.id}–${w1.scene.id} · kanvas`}
+              >
+                <LapisanIsi
+                  durasi={durasi}
+                  seed={w0.scene.id}
+                  shot={bl.jenis === "tunggal" ? w0.scene.shot : undefined}
+                  hook={w0.scene.peran === "hook"}
+                  kameraPenuh={bl.jenis === "tunggal"}
+                  props={props}
+                  pertama={i === 0}
+                  terakhir={terakhir}
+                  transisi={transisi}
+                >
+                  {bl.jenis === "tunggal" ? (
+                    <IsiScene waktu={w0} props={props} />
+                  ) : (
+                    <IsiKanvas blok={bl} waktu={waktu.slice(bl.mulai, bl.selesai + 1)} props={props} />
+                  )}
+                </LapisanIsi>
+              </Sequence>
+            );
+          })}
 
-        {!props.tanpa_caption && (
-          <Caption
-            kata={transkrip.kata}
-            awalScene={awalScene}
-            akhirMs={totalMs(transkrip)}
-            tema={TEMA[props.bible.tema]}
-            tata={tata}
-          />
-        )}
+          {adaCaption(props) && (
+            <Caption
+              kata={transkrip.kata}
+              awalScene={awalScene}
+              akhirMs={totalMs(transkrip)}
+              tema={TEMA[props.bible.tema]}
+              tata={tata}
+            />
+          )}
 
-        {transkrip.audio.berkas && <Html5Audio src={staticFile(transkrip.audio.berkas)} />}
-        {musik && (
-          <Html5Audio
-            src={staticFile(musik.berkas)}
-            loop
-            loopVolumeCurveBehavior="extend"
-            volume={(f) =>
-              volumeMusikPadaMs((f / fps) * 1000, {
-                jendela: jendelaMusik,
-                durasi_ms: durasiTotalMs,
-                volume_db: musik.volume_db,
-                ducking_db: musik.ducking_db,
-              })
-            }
-          />
-        )}
-        {props.debug_safezone && <SafeZoneOverlay tata={tata} />}
-      </AbsoluteFill>
+          {transkrip.audio.berkas && <Html5Audio src={staticFile(transkrip.audio.berkas)} />}
+          {musik && (
+            <Html5Audio
+              src={staticFile(musik.berkas)}
+              loop
+              loopVolumeCurveBehavior="extend"
+              volume={(f) =>
+                volumeMusikPadaMs((f / fps) * 1000, {
+                  jendela: jendelaMusik,
+                  durasi_ms: durasiTotalMs,
+                  volume_db: musik.volume_db,
+                  ducking_db: musik.ducking_db,
+                })
+              }
+            />
+          )}
+          {props.debug_safezone && <SafeZoneOverlay tata={tata} />}
+        </AbsoluteFill>
+      </GayaIkonContext.Provider>
     </LipsyncContext.Provider>
   );
 };

@@ -1,6 +1,8 @@
 import React from "react";
 import { interpolate, spring } from "remotion";
+import { GERAK } from "@creative-hub/core";
 import { Heading } from "../components/Heading";
+import { kameraKetukan } from "../lib/fokus";
 import { Panel } from "../components/Panel";
 import { keluargaFont } from "../fonts";
 import { sorotAktif, useAdegan } from "../lib/adegan";
@@ -10,7 +12,7 @@ import type { TemplateProps } from "./types";
  * Code: potongan kode dengan token berwarna dari tema. Baris disorot mengikuti
  * ketukan "sorot" (target = nomor baris); saat ada sorotan, baris lain meredup.
  */
-export const CodeScene: React.FC<TemplateProps> = ({ scene, waktu, tema, kata, tata }) => {
+export const CodeScene: React.FC<TemplateProps> = ({ scene, waktu, bible, tema, kata, tata }) => {
   const { frame, fps, fKata } = useAdegan(waktu, kata);
   const kode = scene.kode;
   if (!kode) return null;
@@ -31,12 +33,33 @@ export const CodeScene: React.FC<TemplateProps> = ({ scene, waktu, tema, kata, t
   const masuk = spring({ frame, fps, config: { damping: 15 } });
   const judul = spring({ frame, fps, config: { damping: 13 } });
 
+  // Fokus kamera ke baris yang disorot (koordinat relatif terhadap pusat panel).
+  const tinggiBaris = ukuran * 1.65;
+  const kepalaPanel = 66 * s;
+  const tinggiPanel = kepalaPanel + padding * 1.5 + kode.baris.length * tinggiBaris;
+  const tinggiArea = konten.tinggi - ruangHeading;
+  const rectBaris = (t: string) => {
+    const i = Number(t) - 1;
+    if (!Number.isInteger(i) || i < 0 || i >= kode.baris.length) return null;
+    const lebar = Math.min(lebarPanel, lebarNomor + padding + (kode.baris[i].length + 2) * 0.6 * ukuran);
+    const y = -tinggiPanel / 2 + kepalaPanel + padding * 0.75 + i * tinggiBaris;
+    // Ambil satu baris konteks di atas dan bawah supaya tetap terbaca.
+    return { x: -lebarPanel / 2, y: y - tinggiBaris, lebar, tinggi: tinggiBaris * 3 };
+  };
+  const kamera = kameraKetukan(frame, fps, {
+    ketukan: scene.ketukan,
+    fKata,
+    area: { x: -lebarPanel / 2, y: -tinggiArea / 2, lebar: lebarPanel, tinggi: tinggiArea },
+    rect: rectBaris,
+    fokus: GERAK[bible.tema].fokus,
+  });
+
   return (
     <div style={{ position: "absolute", left: konten.x, top: konten.y, width: konten.lebar, height: konten.tinggi, display: "flex", flexDirection: "column", alignItems: "center" }}>
       <div style={{ height: ruangHeading, display: "flex", alignItems: "center", opacity: judul }}>
         <Heading teks={scene.heading} tema={tema} ukuran={(lanskap ? 64 : 72) * s} s={s} varian="kecil" lebarMaks={konten.lebar * 0.94} />
       </div>
-      <div style={{ flex: 1, display: "flex", alignItems: "center" }}>
+      <div style={{ flex: 1, display: "flex", alignItems: "center", transform: `translate(${kamera.x}px, ${kamera.y}px) scale(${kamera.skala})` }}>
         <Panel tema={tema} s={s} label={kode.bahasa} lebar={lebarPanel} style={{ opacity: masuk, transform: `translateY(${interpolate(masuk, [0, 1], [60 * s, 0])}px)` }}>
           <div style={{ padding: `${padding * 0.75}px 0`, fontFamily: keluargaFont(tema.font.kode), fontSize: ukuran, lineHeight: 1.65, whiteSpace: "pre" }}>
             {kode.baris.map((baris, i) => {

@@ -64,13 +64,14 @@ const tulis = (nama: string, masukan: VideoPropsMasukan) => {
   if (hasil.some((h) => h.jenis === "kaku")) gagal = true;
 };
 
-const bible = (tema: Bible["tema"], rasio: Bible["rasio_bawaan"][number], karakter_utama?: Bible["karakter_utama"]): Bible => ({
+const bible = (tema: Bible["tema"], rasio: Bible["rasio_bawaan"][number], karakter_utama?: Bible["karakter_utama"], tanpa_maskot?: boolean): Bible => ({
   bahasa: "id",
   tema,
   karakter_utama,
+  ...(tanpa_maskot ? { tanpa_maskot } : {}),
   kecepatan_bicara_kpd: 2.5,
   rasio_bawaan: [rasio],
-  transisi: "fade",
+  transisi: "gaya",
 });
 
 // ---------- Kenapa Redis cepat? (Cetak Biru, 16:9) ----------
@@ -331,6 +332,228 @@ tulis(
       { id: "s3", peran: "penutup", template: "title", heading: "Enkripsi end-to-end", subjudul: "hanya pengirim dan penerima yang bisa membaca", ...rentang(5) },
     ],
   }),
+);
+
+// ---------- Web War Ticket (Papan Tulis, Tanpa Maskot, 9:16) ----------
+// Memperagakan mode sketsa papan tulis: kotak digambar bertahap, coretan silang/lingkari
+// sesuai cerita (Diagram, Compare, List), dan tanpa maskot sama sekali.
+tulis(
+  "contoh-papan-tulis",
+  await buatVideo({
+    judul: "Kenapa Web War Ticket Bisa Bertahan?",
+    rasio: "9:16",
+    bible: bible("papan-tulis", "9:16", undefined, true),
+    kalimat: [
+      "Pernah lihat jutaan orang rebutan tiket konser dalam satu detik?",
+      "Kalau semua request langsung masuk ke database, server pasti langsung jebol.",
+      "Menambah server saja ternyata tidak cukup karena database tetap menjadi bottleneck.",
+      "Solusinya pakai antrean virtual dan cache supaya beban tersaring lebih dulu.",
+      "Jadi kuncinya bukan server besar, tapi antrean dan cache.",
+      "Menurutmu sistem antrean apa yang paling adil saat war tiket?",
+    ],
+    buatScene: ({ rentang, cari }) => [
+      {
+        id: "s1",
+        peran: "hook",
+        template: "title",
+        heading: "1 Juta User Barengan?",
+        subjudul: "Kok web war ticket gak down?",
+        ...rentang(0),
+      },
+      {
+        id: "s2",
+        peran: "isi",
+        template: "diagram",
+        heading: "Saat Semua Langsung Masuk",
+        ...rentang(1),
+        diagram: {
+          tata: "otomatis",
+          node: [
+            { id: "user", label: "Jutaan User", gambar: { ikon: "pengguna" } },
+            { id: "srv", label: "Server Web", gambar: { ikon: "server" }, catatan: "macet!" },
+            { id: "db", label: "Database", gambar: { ikon: "database" }, catatan: "jebol!" },
+          ],
+          edge: [
+            { dari: "user", ke: "srv", label: "banjir request" },
+            { dari: "srv", ke: "db", label: "antre penuh" },
+          ],
+          status_cek: "lolos-otomatis",
+        },
+        ketukan: [
+          { aksi: "munculkan", target: "user", pada_kata: cari(1, "semua") },
+          { aksi: "munculkan", target: "srv", pada_kata: cari(1, "langsung") },
+          { aksi: "munculkan", target: "db", pada_kata: cari(1, "database") },
+          { aksi: "coret", target: "db", pada_kata: cari(1, "jebol") },
+        ],
+      },
+      {
+        id: "s3",
+        peran: "isi",
+        template: "compare",
+        heading: "Cara Salah vs Benar",
+        ...rentang(2, 3),
+        compare: {
+          sisi: [
+            {
+              id: "besar",
+              judul: "Tambah Server Saja",
+              nada: "buruk",
+              gambar: { ikon: "server" },
+              poin: ["Database tetap penuh", "Biaya server membengkak"],
+            },
+            {
+              id: "antre",
+              judul: "Antrean + Cache",
+              nada: "baik",
+              gambar: { ikon: "antrean" },
+              poin: ["Request masuk antrean rapi", "Data stok dibaca cepat"],
+            },
+          ],
+          status_cek: "lolos-otomatis",
+        },
+        ketukan: [
+          { aksi: "munculkan", target: "besar", pada_kata: cari(2, "Menambah") },
+          { aksi: "coret", target: "besar", pada_kata: cari(2, "bottleneck") },
+          { aksi: "munculkan", target: "antre", pada_kata: cari(3, "Solusinya") },
+          { aksi: "lingkari", target: "antre", pada_kata: cari(3, "dulu") },
+        ],
+      },
+      {
+        id: "s4",
+        peran: "isi",
+        template: "list",
+        heading: "Kunci Anti Down",
+        ...rentang(4),
+        poin: [
+          { teks: "Saring trafik lewat antrean", pada_kata: cari(4, "antrean") },
+          { teks: "Simpan stok di cache", pada_kata: cari(4, "cache") },
+        ],
+        ketukan: [{ aksi: "lingkari", target: "2", pada_kata: cari(4, "cache") }],
+      },
+      {
+        id: "s5",
+        peran: "penutup",
+        template: "title",
+        heading: "Diskusi Di Komentar",
+        subjudul: "Mana sistem antrean terbaik menurutmu?",
+        ...rentang(5),
+      },
+    ],
+  }),
+);
+
+// Kanvas bersambung (Tahap 4): scene diagram berturut-turut membangun SATU
+// gambar. Dirender di dua gaya kanvas untuk membandingkan bahasa visualnya.
+const kanvasWarTiket = (alat: Alat): Scene[] => {
+  const { rentang, cari } = alat;
+  const n = {
+    user: { id: "user", label: "Pembeli", gambar: { ikon: "pengguna" as const } },
+    server: { id: "server", label: "Server", gambar: { ikon: "server" as const } },
+    db: { id: "db", label: "Database", gambar: { ikon: "database" as const } },
+    antrean: { id: "antrean", label: "Antrean Virtual", gambar: { ikon: "antrean" as const } },
+    cache: { id: "cache", label: "Cache Stok", gambar: { ikon: "cache" as const } },
+  };
+  const diagram = (node: (typeof n)[keyof typeof n][], edge: { dari: string; ke: string; label?: string }[]) => ({ tata: "otomatis" as const, node, edge, status_cek: "lolos-otomatis" as const });
+  return [
+    {
+      id: "s1",
+      peran: "hook",
+      template: "diagram",
+      shot: "dekat",
+      heading: "1 detik, 1 juta klik",
+      ...rentang(0),
+      diagram: diagram([n.user, n.server], [{ dari: "user", ke: "server", label: "beli!" }]),
+      ketukan: [
+        { aksi: "munculkan", target: "user", pada_kata: cari(0, "Jutaan") },
+        { aksi: "munculkan", target: "server", pada_kata: cari(0, "tombol") },
+      ],
+    },
+    {
+      id: "s2",
+      peran: "isi",
+      template: "diagram",
+      shot: "sedang",
+      heading: "server → database",
+      ...rentang(1),
+      diagram: diagram([n.server, n.db], [{ dari: "server", ke: "db" }]),
+      ketukan: [{ aksi: "munculkan", target: "db", pada_kata: cari(1, "database") }],
+    },
+    {
+      id: "s3",
+      peran: "isi",
+      template: "diagram",
+      shot: "dekat",
+      heading: "bottleneck di sini",
+      ...rentang(2),
+      diagram: diagram([n.server, { ...n.db, catatan: "penuh!" } as typeof n.db], [{ dari: "server", ke: "db" }]),
+      ketukan: [
+        { aksi: "lingkari", target: "db", pada_kata: cari(2, "bottleneck") },
+        { aksi: "coret", target: "server", pada_kata: cari(2, "tumbang") },
+      ],
+    },
+    {
+      id: "s4",
+      peran: "isi",
+      template: "diagram",
+      shot: "sedang",
+      heading: "antrean di depan",
+      ...rentang(3),
+      diagram: diagram([n.user, n.antrean, n.server], [{ dari: "user", ke: "server" }, { dari: "user", ke: "antrean", label: "masuk antre" }, { dari: "antrean", ke: "server" }]),
+      ketukan: [
+        { aksi: "coret", target: "user->server", pada_kata: cari(3, "Solusinya") },
+        { aksi: "munculkan", target: "antrean", pada_kata: cari(3, "antrean") },
+        { aksi: "sorot", target: "antrean", pada_kata: cari(3, "depan") },
+      ],
+    },
+    {
+      id: "s5",
+      peran: "isi",
+      template: "diagram",
+      shot: "dekat",
+      heading: "+ cache stok",
+      ...rentang(4),
+      diagram: diagram([n.server, n.cache, n.db], [{ dari: "server", ke: "cache", label: "stok?" }]),
+      ketukan: [
+        { aksi: "munculkan", target: "cache", pada_kata: cari(4, "cache") },
+        { aksi: "sorot", target: "cache", pada_kata: cari(4, "stok") },
+      ],
+    },
+    {
+      id: "s6",
+      peran: "isi",
+      template: "diagram",
+      shot: "lebar",
+      heading: "beban tersaring",
+      ...rentang(5),
+      diagram: diagram([n.user, n.antrean, n.server, n.cache, n.db], []),
+      ketukan: [{ aksi: "lingkari", target: "antrean", pada_kata: cari(5, "tersaring") }],
+    },
+    {
+      id: "s7",
+      peran: "penutup",
+      template: "title",
+      heading: "pernah kena antre?",
+      subjudul: "Cerita di komentar",
+      ...rentang(6),
+    },
+  ];
+};
+const kalimatKanvas = [
+  "Jutaan orang menekan tombol beli tiket di detik yang sama.",
+  "Semua request itu langsung menghantam server dan database.",
+  "Database jadi bottleneck, query menumpuk dan server ikut tumbang.",
+  "Solusinya, taruh antrean virtual di depan server.",
+  "Lalu tambahkan cache supaya stok tiket tidak selalu dibaca dari database.",
+  "Hasilnya, beban tersaring dan database tetap bernapas.",
+  "Kamu pernah kena antrean virtual saat war tiket?",
+];
+tulis(
+  "contoh-kanvas",
+  await buatVideo({ judul: "War Tiket di Satu Blueprint", rasio: "16:9", bible: bible("cetak-biru", "16:9", undefined, true), kalimat: kalimatKanvas, buatScene: kanvasWarTiket }),
+);
+tulis(
+  "contoh-kanvas-papan",
+  await buatVideo({ judul: "War Tiket di Papan Tulis", rasio: "9:16", bible: bible("papan-tulis", "9:16", undefined, true), kalimat: kalimatKanvas, buatScene: kanvasWarTiket }),
 );
 
 if (gagal) {

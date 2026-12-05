@@ -28,3 +28,30 @@ export const sorotAktif = (scene: Scene, frame: number, fKata: (i: number) => nu
   }
   return aktif;
 };
+
+/** Mengembalikan coretan ("lingkari" atau "coret") yang sudah aktif pada target, beserta progres 0..1. */
+export const coretanTarget = (
+  scene: Scene,
+  target: string,
+  frame: number,
+  fKata: (i: number) => number,
+  durasiFrame = 14,
+): { aksi: "lingkari" | "coret"; progres: number } | null => {
+  let terakhir: { aksi: "lingkari" | "coret"; mulai: number } | null = null;
+  for (const k of scene.ketukan) {
+    if ((k.aksi !== "lingkari" && k.aksi !== "coret") || k.target !== target) continue;
+    const mulai = fKata(k.pada_kata);
+    if (frame >= mulai && (!terakhir || mulai >= terakhir.mulai)) {
+      terakhir = { aksi: k.aksi, mulai };
+    }
+  }
+  if (!terakhir) return null;
+  return {
+    aksi: terakhir.aksi,
+    progres: Math.max(0, Math.min(1, (frame - terakhir.mulai) / Math.max(1, durasiFrame))),
+  };
+};
+
+/** Kemajuan gambar garis 0..1 yang dimulai di `mulaiFrame` selama `durasiFrame`. */
+export const progresTulis = (frame: number, mulaiFrame: number, durasiFrame = 14) =>
+  Math.max(0, Math.min(1, (frame - mulaiFrame) / Math.max(1, durasiFrame)));

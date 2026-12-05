@@ -5,7 +5,7 @@ export const buatContoh = (): VideoProps => ({
   judul: "Uji",
   rasio: "9:16",
   debug_safezone: false,
-  bible: { bahasa: "id", tema: "cetak-biru", kecepatan_bicara_kpd: 2.5, rasio_bawaan: ["9:16"], transisi: "fade" },
+  bible: { bahasa: "id", tema: "cetak-biru", kecepatan_bicara_kpd: 2.5, rasio_bawaan: ["9:16"], transisi: "gaya" },
   transkrip: perkiraanTranskrip(["Redis itu sangat cepat.", "Datanya ada di RAM, bukan disk.", "Simpan videonya ya."], 2.5),
   scenes: [
     { id: "s1", peran: "hook", template: "character", heading: "Redis cepat", kalimat_mulai: 0, kalimat_selesai: 0, karakter: { id: "kursor", ekspresi: "kaget" }, ketukan: [] },

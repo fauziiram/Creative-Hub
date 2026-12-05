@@ -1,6 +1,8 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { modeSketsa } from "@creative-hub/core";
 import { Heading } from "../components/Heading";
+import { GarisBawahSketsa } from "../components/Sketsa";
 import { keluargaFont } from "../fonts";
 import type { TemplateProps } from "./types";
 
@@ -10,6 +12,7 @@ export const TitleScene: React.FC<TemplateProps> = ({ scene, tema, tata }) => {
   const { fps } = useVideoConfig();
   const { s, konten } = tata;
 
+  const sketsa = modeSketsa(tema);
   const masuk = spring({ frame, fps, config: { damping: 11, mass: 0.7 } });
   const sub = spring({ frame: frame - 8, fps, config: { damping: 14 } });
   const garis = spring({ frame: frame - 4, fps, config: { damping: 18 } });
@@ -41,14 +44,19 @@ export const TitleScene: React.FC<TemplateProps> = ({ scene, tema, tata }) => {
           opacity: masuk,
         }}
       />
-      <div
-        style={{
-          width: interpolate(garis, [0, 1], [0, 260 * s]),
-          height: 14 * s,
-          borderRadius: 7 * s,
-          background: tema.warna.aksen,
-        }}
-      />
+      {!sketsa && (
+        <div
+          style={{
+            width: interpolate(garis, [0, 1], [0, 260 * s]),
+            height: 14 * s,
+            borderRadius: 7 * s,
+            background: tema.warna.aksen,
+          }}
+        />
+      )}
+      {sketsa && scene.subjudul && (
+        <GarisBawahSketsa lebar={220 * s} tinggi={18 * s} warna={tema.warna.aksen2} tebal={4 * s} seed={`${scene.id}-sub`} progres={garis} />
+      )}
       {scene.subjudul && (
         <div
           style={{

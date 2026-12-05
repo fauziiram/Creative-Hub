@@ -1,10 +1,12 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
+import { modeSketsa, msKeFrame } from "@creative-hub/core";
 import { Gambar } from "../components/Gambar";
 import { Heading } from "../components/Heading";
+import { KotakSketsa, PanahSketsa } from "../components/Sketsa";
 import { keluargaFont } from "../fonts";
 import { Ikon } from "../ikon";
-import { msKeFrame } from "@creative-hub/core";
+import { progresTulis } from "../lib/adegan";
 import type { TemplateProps } from "./types";
 
 const DURASI_PAKET = 0.9; // detik
@@ -21,6 +23,7 @@ export const AlurScene: React.FC<TemplateProps> = ({ scene, waktu, tema, kata, t
   const alur = scene.alur;
   if (!alur) return null;
   const w = tema.warna;
+  const sketsa = modeSketsa(tema);
 
   const lokal = (i: number) => msKeFrame(kata[i].mulai_ms, fps) - waktu.mulai_frame;
   const judul = spring({ frame, fps, config: { damping: 13 } });
@@ -57,46 +60,107 @@ export const AlurScene: React.FC<TemplateProps> = ({ scene, waktu, tema, kata, t
       </div>
 
       {/* garis penghubung antar node yang bersebelahan */}
-      {alur.node.slice(0, -1).map((a, i) => {
-        const b = alur.node[i + 1];
-        const menyala = aktif.some(({ l }) => l.ke && [l.dari, l.ke].includes(a.id) && [l.dari, l.ke].includes(b.id));
-        const pa = pusat(a.id);
-        const pb = pusat(b.id);
-        const warnaGaris = menyala ? w.aksen : w.garis;
-        if (lanskap) {
-          const xa = pa.x + kotak / 2 + 10 * s;
-          const xb = pb.x - kotak / 2 - 10 * s;
-          return <div key={a.id} style={{ position: "absolute", left: xa, width: xb - xa, top: pa.y - 2 * s, height: 4 * s, borderRadius: 2 * s, background: warnaGaris }} />;
-        }
-        const ya = pa.y + kotak / 2 + labelH + 6 * s;
-        const yb = pb.y - kotak / 2 - 10 * s;
-        return <div key={a.id} style={{ position: "absolute", top: ya, height: yb - ya, left: pa.x - 2 * s, width: 4 * s, borderRadius: 2 * s, background: warnaGaris }} />;
-      })}
+      {sketsa ? (
+        <svg width={konten.lebar} height={konten.tinggi} style={{ position: "absolute", inset: 0, overflow: "visible", pointerEvents: "none" }}>
+          {alur.node.slice(0, -1).map((a, i) => {
+            const b = alur.node[i + 1];
+            const menyala = aktif.some(({ l }) => l.ke && [l.dari, l.ke].includes(a.id) && [l.dari, l.ke].includes(b.id));
+            const pa = pusat(a.id);
+            const pb = pusat(b.id);
+            const warnaGaris = menyala ? w.aksen : w.teks;
+            const p = progresTulis(frame, i * 5 + 3, 12);
+            if (lanskap) {
+              return (
+                <PanahSketsa
+                  key={a.id}
+                  x1={pa.x + kotak / 2 + 10 * s}
+                  y1={pa.y}
+                  x2={pb.x - kotak / 2 - 10 * s}
+                  y2={pa.y}
+                  warna={warnaGaris}
+                  tebal={4.5 * s}
+                  kepala={16 * s}
+                  seed={`${scene.id}-e-${a.id}`}
+                  progres={p}
+                />
+              );
+            }
+            return (
+              <PanahSketsa
+                key={a.id}
+                x1={pa.x}
+                y1={pa.y + kotak / 2 + labelH + 6 * s}
+                x2={pa.x}
+                y2={pb.y - kotak / 2 - 10 * s}
+                warna={warnaGaris}
+                tebal={4.5 * s}
+                kepala={16 * s}
+                seed={`${scene.id}-e-${a.id}`}
+                progres={p}
+              />
+            );
+          })}
+        </svg>
+      ) : (
+        alur.node.slice(0, -1).map((a, i) => {
+          const b = alur.node[i + 1];
+          const menyala = aktif.some(({ l }) => l.ke && [l.dari, l.ke].includes(a.id) && [l.dari, l.ke].includes(b.id));
+          const pa = pusat(a.id);
+          const pb = pusat(b.id);
+          const warnaGaris = menyala ? w.aksen : w.garis;
+          if (lanskap) {
+            const xa = pa.x + kotak / 2 + 10 * s;
+            const xb = pb.x - kotak / 2 - 10 * s;
+            return <div key={a.id} style={{ position: "absolute", left: xa, width: xb - xa, top: pa.y - 2 * s, height: 4 * s, borderRadius: 2 * s, background: warnaGaris }} />;
+          }
+          const ya = pa.y + kotak / 2 + labelH + 6 * s;
+          const yb = pb.y - kotak / 2 - 10 * s;
+          return <div key={a.id} style={{ position: "absolute", top: ya, height: yb - ya, left: pa.x - 2 * s, width: 4 * s, borderRadius: 2 * s, background: warnaGaris }} />;
+        })
+      )}
 
       {/* node */}
       {alur.node.map((node, i) => {
-        const sp = spring({ frame: frame - i * 5, fps, config: { damping: 13 } });
+        const frameAwal = i * 5;
+        const sp = spring({ frame: frame - frameAwal, fps, config: { damping: 13 } });
+        const pTulis = progresTulis(frame, frameAwal, 14);
         const sorot = aktif.some(({ l }) => l.dari === node.id || l.ke === node.id);
         const { x, y } = pusat(node.id);
         return (
-          <div key={node.id} style={{ position: "absolute", left: x - kotak / 2, top: y - kotak / 2, width: kotak, display: "flex", flexDirection: "column", alignItems: "center", gap: 12 * s, opacity: sp, transform: `scale(${interpolate(sp, [0, 1], [0.6, 1])})` }}>
+          <div key={node.id} style={{ position: "absolute", left: x - kotak / 2, top: y - kotak / 2, width: kotak, display: "flex", flexDirection: "column", alignItems: "center", gap: 12 * s, opacity: sketsa ? Math.min(1, pTulis * 3) : sp, transform: sketsa ? "none" : `scale(${interpolate(sp, [0, 1], [0.6, 1])})` }}>
             <div
               style={{
+                position: "relative",
                 width: kotak,
                 height: kotak,
                 boxSizing: "border-box",
-                borderRadius: tema.sudut * 2.4 * s,
-                background: w.panel,
-                border: `${(sorot ? 5 : 3) * s}px solid ${sorot ? w.aksen : w.garis}`,
-                boxShadow: sorot ? `0 0 ${40 * s}px ${w.aksen}55` : "none",
+                borderRadius: sketsa ? 0 : tema.sudut * 2.4 * s,
+                background: sketsa ? "transparent" : w.panel,
+                border: sketsa ? "none" : `${(sorot ? 5 : 3) * s}px solid ${sorot ? w.aksen : w.garis}`,
+                boxShadow: !sketsa && sorot ? `0 0 ${40 * s}px ${w.aksen}55` : "none",
                 display: "flex",
                 alignItems: "center",
                 justifyContent: "center",
               }}
             >
-              <Gambar gambar={node.gambar} ukuran={kotak * 0.52} tema={tema} warna={sorot ? w.aksen : w.teks} />
+              {sketsa && (
+                <KotakSketsa
+                  lebar={kotak}
+                  tinggi={kotak}
+                  warnaGaris={sorot ? w.aksen : w.teks}
+                  warnaIsi={tema.gelap ? `${w.panel}B8` : `${w.panel}E6`}
+                  tebal={(sorot ? 4.5 : 3.2) * s}
+                  sudut={tema.sudut * 2 * s}
+                  seed={`${scene.id}-a-${node.id}`}
+                  progres={pTulis}
+                  arsir={sorot}
+                />
+              )}
+              <div style={{ position: "relative", zIndex: 1, display: "flex" }}>
+                <Gambar gambar={node.gambar} ukuran={kotak * 0.52} tema={tema} warna={sorot ? w.aksen : w.teks} />
+              </div>
             </div>
-            <span style={{ fontFamily: keluargaFont(tema.font.teks), fontWeight: 800, fontSize: 30 * s, color: w.teks, textAlign: "center" }}>{node.label}</span>
+            <span style={{ fontFamily: keluargaFont(sketsa ? tema.font.judul : tema.font.teks), fontWeight: sketsa ? 700 : 800, fontSize: (sketsa ? 36 : 30) * s, color: w.teks, textAlign: "center" }}>{node.label}</span>
           </div>
         );
       })}

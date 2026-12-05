@@ -3,6 +3,7 @@ import type { PlayerRef } from "@remotion/player";
 import { msKeFrame, RASIO } from "@creative-hub/core";
 import { formatDurasi, formatUkuran, GalatPermintaan, minta, type DataVideo, type HasilQc } from "../api";
 import { Pratinjau } from "../komponen/pratinjau";
+import { PanelGaya } from "../komponen/gaya";
 import { PanelMetadata, PilihThumbnail } from "../komponen/unggah";
 import { hrefTurunan } from "./Turunan";
 import { DaftarQc, Galat, StatusJob, Usang, sedangJalan } from "../komponen/umum";
@@ -60,7 +61,7 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
     [d.keadaan.terkunci, "Naskah terkunci", d.naskah ? `v${d.naskah.versi}` : ""],
     [g.storyboard?.status === "disetujui", "Storyboard disetujui", d.storyboard ? `${d.scenes?.length ?? 0} scene` : ""],
     [!d.keadaan.perluCek.length && !d.keadaan.butuhAset.length, "Aset lengkap dan sudah dicek", d.keadaan.perluCek.length ? `${d.keadaan.perluCek.length} perlu cek` : ""],
-    [d.keadaan.ada.transkrip, "Rekaman tersinkron", g.suara?.kecocokan !== undefined ? `${Math.round(Number(g.suara.kecocokan) * 100)}%` : ""],
+    [true, "Narasi suara (opsional)", d.keadaan.ada.transkrip ? (g.suara?.kecocokan !== undefined ? `${Math.round(Number(g.suara.kecocokan) * 100)}%` : "tersedia") : "waktu perkiraan"],
     ...(d.keadaan.sensitif ? [[ditinjau, "Tinjauan manual konten sensitif", ""] as [boolean, string, string]] : []),
     [!kaku.length, "Pemeriksa kualitas", qc ? `${qc.ringkasan.lolos} lolos · ${kaku.length} gagal` : ""],
   ];
@@ -80,7 +81,7 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
             <input type="checkbox" checked={perBagian} onChange={(e) => setPerBagian(e.target.checked)} />
             <span>Render per bagian</span>
           </label>
-          <button type="button" className="tombol" onClick={() => void eksporSrt()}>
+          <button type="button" className="tombol" disabled={!d.props?.transkrip.audio.berkas} title={d.props?.transkrip.audio.berkas ? undefined : "Video tanpa suara tidak memakai caption"} onClick={() => void eksporSrt()}>
             Ekspor SRT
           </button>
           <button type="button" className="tombol" disabled={jalan} onClick={() => render(true)}>
@@ -98,8 +99,8 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
       <Usang d={d} tahap={["render", "suara"]} />
       {!d.keadaan.ada.transkrip && (
         <div className="pesan peringatan">
-          <strong>Belum ada rekaman</strong>
-          <span>Pratinjau memakai waktu perkiraan tanpa suara. Render final butuh rekaman yang sudah disinkron.</span>
+          <strong>Belum ada rekaman suara</strong>
+          <span>Video tetap bisa dirender tanpa suara narasi (atau dengan musik latar saja) memakai waktu perkiraan. Tanpa suara, video juga tanpa caption: cerita disampaikan lewat ilustrasi scene.</span>
         </div>
       )}
 
@@ -185,7 +186,8 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
           <PanelMetadata d={d} muat={muat} />
         </div>
 
-        <aside className="samping panel">
+        <aside className="samping">
+          <div className="panel">
           <h2 style={{ fontSize: 16 }}>Siap render?</h2>
           <div className="gerbang-daftar">
             {cek.map(([ok, nama, k]) => (
@@ -233,6 +235,8 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
               </button>
             )
           )}
+          </div>
+          <PanelGaya d={d} muat={muat} />
         </aside>
       </div>
     </main>

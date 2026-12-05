@@ -7,6 +7,7 @@ import { penyediaOpenAiKompatibel, type Penyedia } from "../llm/penyedia";
 import { jalankanSkill, type Cache, type CatatanPanggilan, type OpsiJalankan, type Skill } from "../llm/skill";
 import {
   AlurVideoSchema,
+  JENIS_HOOK_IDS,
   NaskahLlmSchema,
   TEMPLATE_BERASET,
   skillAlur,
@@ -16,14 +17,17 @@ import {
   skillStoryboard,
   type AlurVideo,
   type Ide,
+  type JenisHookId,
+  type MasukanAset,
   type NaskahLlm,
 } from "../llm/skills";
-import { BibleSchema, SceneSchema, VideoPropsSchema, type MusikLatar, type Scene } from "../schema";
-import { TEMPLATE_IDS, type TemplateId } from "../library";
+import { BibleSchema, GayaVideoSchema, SceneSchema, VideoPropsSchema, gabungBible, type GayaVideo, type MusikLatar, type Scene } from "../schema";
+import { KARAKTER_IDS, LATAR_IDS, TEMPLATE_IDS, type KarakterId, type LatarId, type TemplateId } from "../library";
 import { KONTEN, ROOT } from "./proyek";
 import { periksaSintaks, tokenKode } from "./kode";
 import { hitungSidik, sidikIde, type Jejak } from "./jejak";
-import { TEMA_IDS } from "../tema";
+import { GERAK, TEMA_IDS, type TemaId } from "../tema";
+import type { Diagram } from "../schema";
 
 // ---------- Lingkungan ----------
 /** Membaca .env di root repo ke process.env (tanpa menimpa yang sudah ada). */
@@ -41,7 +45,13 @@ export const penyediaDariEnv = (): Penyedia => {
   const baseUrl = process.env.OPENCODE_BASE_URL;
   const apiKey = process.env.OPENCODE_API_KEY;
   if (!baseUrl || !apiKey) throw new Error("Isi OPENCODE_BASE_URL dan OPENCODE_API_KEY di .env (salin dari env.contoh).");
-  return penyediaOpenAiKompatibel({ nama: "opencode-go", baseUrl, apiKey, jsonMode: process.env.OPENCODE_JSON_MODE !== "false" });
+  return penyediaOpenAiKompatibel({
+    nama: "opencode-go",
+    baseUrl,
+    apiKey,
+    jsonMode: process.env.OPENCODE_JSON_MODE !== "false",
+    sessionId: process.env.OPENCODE_SESSION_ID || undefined,
+  });
 };
 
 /** Model per skill: MODEL_ALUR, MODEL_NASKAH, … lalu MODEL_BAWAAN. */
@@ -126,6 +136,7 @@ export type VideoJson = {
   judul: string;
   seri?: string;
   ide: Ide & { sensitif?: boolean } & Record<string, unknown>;
+  gaya?: GayaVideo;
   musik?: MusikLatar;
   tahap_aktif: string;
   gerbang: Record<string, Gerbang>;
@@ -183,17 +194,35 @@ export const ideDari = (folder: string, v: VideoJson): Ide => ({
   durasi_detik: v.ide.durasi_detik,
   format: v.ide.format,
   penonton: v.ide.penonton ?? "umum",
+  jenis_hook: v.ide.jenis_hook,
+  tujuan_konten: v.ide.tujuan_konten,
+  gaya_komunikasi: v.ide.gaya_komunikasi,
   catatan: catatanIde(folder),
 });
 
 // ---------- Tahap ----------
 /** Membuat folder video baru dari ide. */
-export const buatVideo = (o: { ide: string; seri?: string; format?: RasioId; durasi?: number; penonton?: string; judul?: string; sensitif?: boolean }) => {
+export const buatVideo = (o: {
+  ide: string;
+  seri?: string;
+  format?: RasioId;
+  durasi?: number;
+  penonton?: string;
+  judul?: string;
+  sensitif?: boolean;
+  jenis_hook?: JenisHookId;
+  tujuan_konten?: string;
+  gaya_komunikasi?: string;
+  gaya?: GayaVideo;
+}) => {
   if (o.seri && !existsSync(path.join(KONTEN, "seri", o.seri, "seri.json"))) throw new Error(`Seri "${o.seri}" tidak ada di konten/seri/`);
   const seri = bacaSeriId(o.seri);
   // Video mewarisi format bawaan seri (PRD §19-1).
   const format = o.format ?? seri?.bible.rasio_bawaan[0] ?? "9:16";
   if (!(RASIO_IDS as readonly string[]).includes(format)) throw new Error(`Format "${format}" tidak dikenal`);
+  const jenisHook = o.jenis_hook ?? "auto";
+  if (!(JENIS_HOOK_IDS as readonly string[]).includes(jenisHook)) throw new Error(`Jenis hook "${jenisHook}" tidak dikenal`);
+  const gaya = o.gaya && Object.values(o.gaya).some((x) => x !== undefined) ? GayaVideoSchema.parse(o.gaya) : undefined;
   const judul = o.judul ?? o.ide.split(/[.?!]/)[0].slice(0, 60);
   const id = `${hariIni()}-${slug(judul)}`;
   const folder = path.join(KONTEN, "video", id);
@@ -203,12 +232,30 @@ export const buatVideo = (o: { ide: string; seri?: string; format?: RasioId; dur
     id,
     judul,
     seri: o.seri,
-    ide: { teks: o.ide, durasi_detik: o.durasi ?? 60, format, penonton: o.penonton ?? "umum", sensitif: o.sensitif ?? false },
+    ide: {
+      teks: o.ide,
+      durasi_detik: o.durasi ?? 60,
+      format,
+      penonton: o.penonton ?? "umum",
+      jenis_hook: jenisHook,
+      ...(o.tujuan_konten ? { tujuan_konten: o.tujuan_konten } : {}),
+      ...(o.gaya_komunikasi ? { gaya_komunikasi: o.gaya_komunikasi } : {}),
+      sensitif: o.sensitif ?? false,
+    },
+    ...(gaya ? { gaya } : {}),
     tahap_aktif: "ide",
     gerbang: { alur: { status: "belum" }, naskah: { status: "belum" }, storyboard: { status: "belum" }, render: { status: "belum" } },
   };
   tulisVideo(folder, video);
-  writeFileSync(path.join(folder, "01-ide.md"), `# Ide\n\n${o.ide}\n\n- Format: ${format}\n- Durasi: ${video.ide.durasi_detik} detik\n- Penonton: ${video.ide.penonton}\n\n## Catatan\n\n`);
+  const ekstra = [
+    jenisHook !== "auto" ? `- Jenis hook: ${jenisHook}` : "",
+    o.tujuan_konten ? `- Tujuan: ${o.tujuan_konten}` : "",
+    o.gaya_komunikasi ? `- Gaya: ${o.gaya_komunikasi}` : "",
+  ].filter(Boolean);
+  writeFileSync(
+    path.join(folder, "01-ide.md"),
+    `# Ide\n\n${o.ide}\n\n- Format: ${format}\n- Durasi: ${video.ide.durasi_detik} detik\n- Penonton: ${video.ide.penonton}${ekstra.length ? `\n${ekstra.join("\n")}` : ""}\n\n## Catatan\n\n`,
+  );
   tulisJson(path.join(folder, "aset", "aset.json"), { aset: [] });
   return folder;
 };
@@ -309,14 +356,16 @@ export const tahapStoryboard = async (folder: string, k: Konteks) => {
   const naskah = bacaNaskah(readFileSync(path.join(folder, "02-naskah", "naskah.md"), "utf8"));
   if (!naskah.terkunci) throw new Error("Naskah belum terkunci. Jalankan hub kunci dulu.");
   const seri = bacaSeri(v);
-  const bible = seri?.bible ?? BibleSchema.parse({ bahasa: "id", tema: "cetak-biru", kecepatan_bicara_kpd: 2.5, rasio_bawaan: [v.ide.format], transisi: "fade" });
+  const bible = gabungBible(seri?.bible, v.ide.format, v.gaya);
+  const aktifDasar = seri?.template_aktif ?? [...TEMPLATE_IDS];
+  const aktif = bible.tanpa_maskot ? aktifDasar.filter((t) => t !== "character") : aktifDasar;
   const { hasil, catatan } = await jalankan(
     skillStoryboard,
     {
       kalimat: naskah.kalimat.map((x) => ({ i: x.i, teks: x.teks, bagian: naskah.bagian[x.bagian].judul })),
       bible,
       rasio: v.ide.format,
-      template_aktif: seri?.template_aktif ?? [...TEMPLATE_IDS],
+      template_aktif: aktif.length ? aktif : ["title"],
     },
     k,
   );
@@ -332,7 +381,7 @@ export const tahapStoryboard = async (folder: string, k: Konteks) => {
   return { scenes: hasil.scenes, catatan };
 };
 
-type SceneSb = Scene & { brief_aset?: string; aset?: string };
+type SceneSb = Scene & { brief_aset?: string; ide_visual?: string; aset?: string };
 
 /** Scene beraset yang datanya belum ada. */
 export const butuhAset = (s: SceneSb) => {
@@ -352,19 +401,39 @@ export const tahapAset = async (folder: string, k: Konteks, o: { scene?: string;
   const sb = bacaJson<{ versi: number; scenes: SceneSb[] }>(fSb);
   const naskah = bacaNaskah(readFileSync(path.join(folder, "02-naskah", "naskah.md"), "utf8"));
   const seri = bacaSeri(v);
-  const bible = seri?.bible ?? BibleSchema.parse({ bahasa: "id", tema: "cetak-biru", kecepatan_bicara_kpd: 2.5, rasio_bawaan: [v.ide.format], transisi: "fade" });
+  const bible = gabungBible(seri?.bible, v.ide.format, v.gaya);
   const transkrip = perkiraanTranskrip(teksKalimat(naskah), bible.kecepatan_bicara_kpd);
 
   // Scene lain yang belum beraset diganti sementara jadi title supaya validasi bisa berjalan.
   const sementara = (s: SceneSb): Scene => SceneSchema.parse(butuhAset(s) || s.aset ? { ...s, template: "title" } : s);
   const hasilSemua: { id: string; status: string }[] = [];
-  for (const s of sb.scenes) {
+  // Diagram scene (data inline atau berkas aset terpisah).
+  const diagramDari = (x: SceneSb): Diagram | undefined => {
+    if (x.diagram) return x.diagram;
+    const f = x.aset ? path.join(folder, "03-storyboard", "aset", `${x.aset}.json`) : "";
+    return f && existsSync(f) ? bacaJson<Diagram>(f) : undefined;
+  };
+  /** Gaya kanvas: gabungan diagram scene-scene diagram tepat sebelum scene ke-i. */
+  const kanvasSebelum = (i: number): MasukanAset["kanvas"] => {
+    if (!GERAK[bible.tema].kanvas || sb.scenes[i].template !== "diagram") return undefined;
+    const node = new Map<string, string>();
+    const edge = new Map<string, { dari: string; ke: string }>();
+    for (let j = i - 1; j >= 0 && sb.scenes[j].template === "diagram"; j--) {
+      const d = diagramDari(sb.scenes[j]);
+      if (!d) break;
+      for (const n of d.node) if (!node.has(n.id)) node.set(n.id, n.label);
+      for (const e of d.edge) edge.set(`${e.dari}->${e.ke}`, { dari: e.dari, ke: e.ke });
+    }
+    return node.size ? { node: [...node].map(([id, label]) => ({ id, label })), edge: [...edge.values()] } : undefined;
+  };
+  for (const [iScene, s] of sb.scenes.entries()) {
     if (o.scene ? s.id !== o.scene : !butuhAset(s)) continue;
     if (o.scene && s.aset) delete s.aset;
     o.onScene?.(s.id, "mulai");
     const props = VideoPropsSchema.parse({ judul: v.judul, rasio: v.ide.format, bible, transkrip, scenes: sb.scenes.map((x) => (x.id === s.id ? SceneSchema.parse({ ...x, template: "title" }) : sementara(x))) });
-    const scene = { ...SceneSchema.parse({ ...s, template: "title" }), template: s.template, brief_aset: s.brief_aset } as Scene & { brief_aset?: string };
-    const { hasil } = await jalankan(skillAset, { scene, props }, k);
+    const scene = { ...SceneSchema.parse({ ...s, template: "title" }), template: s.template, brief_aset: s.brief_aset, ide_visual: s.ide_visual, shot: s.shot } as MasukanAset["scene"];
+    const kanvas = kanvasSebelum(iScene);
+    const { hasil } = await jalankan(skillAset, { scene, props, ...(kanvas ? { kanvas } : {}) }, k);
     const { ketukan, ...isi } = hasil;
     let status = "lolos-otomatis";
     if (s.template === "code") {
@@ -410,7 +479,7 @@ export const tahapAset = async (folder: string, k: Konteks, o: { scene?: string;
 };
 
 /** Membuat seri baru dengan bible (PRD F1). */
-export const buatSeri = (o: { id: string; nama?: string; tema?: string; format?: RasioId; kategori?: string; kpd?: number }) => {
+export const buatSeri = (o: { id: string; nama?: string; tema?: string; format?: RasioId; kategori?: string; kpd?: number; karakter_utama?: KarakterId; tanpa_maskot?: boolean }) => {
   if (!/^[a-z0-9]+(-[a-z0-9]+)*$/.test(o.id)) throw new Error(`Id seri "${o.id}" harus huruf kecil, angka, dan tanda hubung`);
   const folder = path.join(KONTEN, "seri", o.id);
   if (existsSync(path.join(folder, "seri.json"))) throw new Error(`Seri ${o.id} sudah ada`);
@@ -418,17 +487,86 @@ export const buatSeri = (o: { id: string; nama?: string; tema?: string; format?:
   if (!(TEMA_IDS as readonly string[]).includes(tema)) throw new Error(`Tema "${tema}" tidak dikenal. Pilihan: ${TEMA_IDS.join(", ")}`);
   const format = o.format ?? "9:16";
   if (!(RASIO_IDS as readonly string[]).includes(format)) throw new Error(`Format "${format}" tidak dikenal`);
-  const bible = BibleSchema.parse({ bahasa: "id", tema, kecepatan_bicara_kpd: o.kpd ?? 2.5, rasio_bawaan: [format], transisi: "fade" });
+  if (o.karakter_utama && !(KARAKTER_IDS as readonly string[]).includes(o.karakter_utama)) throw new Error(`Karakter "${o.karakter_utama}" tidak dikenal`);
+  const bible = BibleSchema.parse({
+    bahasa: "id",
+    tema,
+    ...(o.tanpa_maskot ? { tanpa_maskot: true } : o.karakter_utama ? { karakter_utama: o.karakter_utama } : {}),
+    kecepatan_bicara_kpd: o.kpd ?? 2.5,
+    rasio_bawaan: [format],
+  });
   for (const sub of ["aset/ai", "aset/unduhan", "aset/manual"]) mkdirSync(path.join(folder, sub), { recursive: true });
   tulisJson(path.join(folder, "seri.json"), {
     id: o.id,
     nama: o.nama ?? o.id.split("-").map((w) => w[0].toUpperCase() + w.slice(1)).join(" "),
     kategori: o.kategori ?? "teknologi",
     bible,
-    template_aktif: [...TEMPLATE_IDS],
+    template_aktif: o.tanpa_maskot ? TEMPLATE_IDS.filter((t) => t !== "character") : [...TEMPLATE_IDS],
     bahasa_aman: [],
     glosarium: [],
   });
   tulisJson(path.join(folder, "aset", "aset.json"), { aset: [] });
   return folder;
+};
+
+/**
+ * Mengubah gaya visual video (seri, tema, maskot, latar) di tahap mana pun
+ * (termasuk setelah naskah/storyboard dibuat) tanpa membuat naskah/alur usang.
+ */
+export const aturGaya = (
+  folder: string,
+  o: { seri?: string | null; tema?: TemaId | null; karakter_utama?: KarakterId | "tanpa" | null; tanpa_maskot?: boolean | null; latar?: LatarId | null; reset?: boolean },
+) => {
+  const v = bacaVideo(folder);
+  if (o.seri !== undefined) {
+    if (o.seri === null || o.seri === "") {
+      delete v.seri;
+    } else {
+      if (!existsSync(path.join(KONTEN, "seri", o.seri, "seri.json"))) throw new Error(`Seri "${o.seri}" tidak ada di konten/seri/`);
+      v.seri = o.seri;
+    }
+  }
+  if (o.reset) {
+    delete v.gaya;
+  } else {
+    const gaya: Record<string, unknown> = { ...(v.gaya ?? {}) };
+    if (o.tema !== undefined) {
+      if (!o.tema) delete gaya.tema;
+      else {
+        if (!(TEMA_IDS as readonly string[]).includes(o.tema)) throw new Error(`Tema "${o.tema}" tidak dikenal`);
+        gaya.tema = o.tema;
+      }
+    }
+    if (o.karakter_utama !== undefined) {
+      if (o.karakter_utama === "tanpa") {
+        delete gaya.karakter_utama;
+        gaya.tanpa_maskot = true;
+      } else if (!o.karakter_utama) {
+        delete gaya.karakter_utama;
+      } else {
+        if (!(KARAKTER_IDS as readonly string[]).includes(o.karakter_utama)) throw new Error(`Karakter "${o.karakter_utama}" tidak dikenal`);
+        gaya.karakter_utama = o.karakter_utama;
+        gaya.tanpa_maskot = false;
+      }
+    }
+    if (o.tanpa_maskot !== undefined) {
+      if (o.tanpa_maskot === null) {
+        delete gaya.tanpa_maskot;
+      } else {
+        gaya.tanpa_maskot = o.tanpa_maskot;
+        if (o.tanpa_maskot) delete gaya.karakter_utama;
+      }
+    }
+    if (o.latar !== undefined) {
+      if (!o.latar) delete gaya.latar;
+      else {
+        if (!(LATAR_IDS as readonly string[]).includes(o.latar)) throw new Error(`Latar "${o.latar}" tidak dikenal`);
+        gaya.latar = o.latar;
+      }
+    }
+    if (Object.keys(gaya).length) v.gaya = GayaVideoSchema.parse(gaya);
+    else delete v.gaya;
+  }
+  tulisVideo(folder, v);
+  return v.gaya ?? null;
 };

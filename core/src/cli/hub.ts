@@ -13,8 +13,12 @@ import { WHISPER_BAWAAN } from "../node/suara";
 import { aturKunci, buatVideo, konteksBawaan, revisiNaskah, tahapAlur, tahapAset, tahapNaskah, tahapStoryboard, type Konteks } from "../node/produksi";
 import { buatStill, buatThumbnail, jalankanRemotion, prosesSuara, renderVideo, RenderDitolak, tulisProps, type Pelapor } from "../node/pipeline";
 import type { CatatanPanggilan } from "../llm/skill";
+import type { JenisHookId } from "../llm/skills";
 import { ATURAN } from "../config/aturan";
+import type { KarakterId, LatarId } from "../library";
+import type { TemaId } from "../tema";
 import {
+  aturGaya,
   aturMusik,
   bacaVideo,
   buatSeri,
@@ -80,6 +84,12 @@ const { positionals, values } = parseArgs({
     volume: { type: "string" },
     ducking: { type: "string" },
     hapus: { type: "boolean", default: false },
+    hook: { type: "string" },
+    tujuan: { type: "string" },
+    gaya: { type: "string" },
+    karakter: { type: "string" },
+    latar: { type: "string" },
+    reset: { type: "boolean", default: false },
   },
 });
 const [perintah, kunci, berkasArg] = positionals;
@@ -235,7 +245,12 @@ const konteks = (): Konteks => ({
 const alur = async (p: Proyek) => {
   log("Menyusun alur…");
   const { alur: a } = await tahapAlur(p.folder, konteks());
-  log(`\n${a.judul}\n\nHook: ${a.hook}`);
+  log(`\n${a.judul}\n\nHook${a.jenis_hook_terpilih ? ` (${a.jenis_hook_terpilih})` : ""}: ${a.hook}`);
+  if (a.alternatif_hook?.length) {
+    log("\nAlternatif hook:");
+    a.alternatif_hook.forEach((x, i) => log(`  ${i + 1}. [${x.jenis}] ${x.teks}${x.alasan ? ` — ${x.alasan}` : ""}`));
+  }
+  log("");
   a.poin.forEach((x, i) => log(`${i + 1}. ${x.judul}: ${x.inti}`));
   log(`Penutup: ${a.penutup}`);
   if (a.perlu_dicek.length) log(`\nPerlu dicek:\n${a.perlu_dicek.map((x) => `- ${x}`).join("\n")}`);
@@ -354,7 +369,7 @@ const cekAset = (p: Proyek) => {
 const storyboard = async (p: Proyek) => {
   log("Menyusun storyboard…");
   const { scenes } = await tahapStoryboard(p.folder, konteks());
-  for (const s of scenes) log(`${s.id} ${s.template.padEnd(9)} k${s.kalimat_mulai}–${s.kalimat_selesai}  ${s.heading}${s.brief_aset ? `  · ${s.brief_aset}` : ""}`);
+  for (const s of scenes) log(`${s.id} ${s.template.padEnd(9)} ${s.shot.padEnd(6)} k${s.kalimat_mulai}–${s.kalimat_selesai}  ${s.heading}\n      ${s.ide_visual}${s.brief_aset ? `\n      aset: ${s.brief_aset}` : ""}`);
   log(`\n✓ 03-storyboard/storyboard.json. Lanjut: npm run hub -- aset ${p.video.id}`);
 };
 
@@ -405,9 +420,21 @@ const biaya = () => {
   for (const [k, x] of per) log(`${k}: ${x.n} panggilan${x.gagal ? ` (${x.gagal} gagal)` : ""}, ${x.masuk}+${x.keluar} token${x.usd ? `, $${x.usd.toFixed(4)}` : ""}`);
 };
 
+const gaya = (p: Proyek) => {
+  const g = aturGaya(p.folder, {
+    seri: values.seri,
+    tema: values.tema as TemaId | undefined,
+    karakter_utama: values.karakter as KarakterId | "tanpa" | undefined,
+    latar: values.latar as LatarId | undefined,
+    reset: values.reset,
+  });
+  log(g ? `✓ Gaya video diperbarui: ${JSON.stringify(g)}` : "✓ Gaya video dikembalikan ke bawaan seri.");
+};
+
 const BANTUAN = `Pemakaian: npm run hub -- <perintah> <video> [opsi]
 
-  baru "<ide>" --seri <id> [--format 9:16|16:9] --durasi <detik> [--penonton ..] [--judul ..] [--sensitif]
+  baru "<ide>" --seri <id> [--format 9:16|16:9] --durasi <detik> [--penonton ..] [--hook auto|curiosity|...] [--judul ..] [--sensitif]
+  gaya       <video>        ubah tema/maskot/latar/seri kapan saja [--tema ..] [--karakter ..|tanpa] [--latar ..] [--seri ..] [--reset]
   alur       <video>        ide → 02-naskah/alur.json
   naskah     <video>        alur → 02-naskah/naskah.md (+ catatan-naskah.md)
   revisi     <video> <n> "instruksi"   tulis ulang satu bagian naskah
@@ -463,13 +490,31 @@ try {
   }
   if (perintah === "seri-baru") {
     if (!kunci) gagal("Pemakaian: hub seri-baru <id> [--nama ..] [--tema ..] [--format 9:16] [--kategori teknologi]");
-    const folder = buatSeri({ id: kunci, nama: values.nama, tema: values.tema, format: values.format as RasioId | undefined, kategori: values.kategori });
+    const folder = buatSeri({
+      id: kunci,
+      nama: values.nama,
+      tema: values.tema,
+      format: values.format as RasioId | undefined,
+      kategori: values.kategori,
+      ...(values.karakter === "tanpa" ? { tanpa_maskot: true } : values.karakter ? { karakter_utama: values.karakter as KarakterId } : {}),
+    });
     log(`✓ ${path.relative(ROOT, folder)}/seri.json. Isi glosarium dan bahasa_aman di sana, lalu: npm run hub -- baru "<ide>" --seri ${kunci}`);
     process.exit(0);
   }
   if (perintah === "baru") {
     if (!kunci) gagal('Pemakaian: hub baru "<ide>" --seri <id> --format 9:16 --durasi 60');
-    const folder = buatVideo({ ide: kunci, seri: values.seri, format: values.format as RasioId | undefined, durasi: values.durasi ? Number(values.durasi) : undefined, penonton: values.penonton, judul: values.judul, sensitif: values.sensitif });
+    const folder = buatVideo({
+      ide: kunci,
+      seri: values.seri,
+      format: values.format as RasioId | undefined,
+      durasi: values.durasi ? Number(values.durasi) : undefined,
+      penonton: values.penonton,
+      judul: values.judul,
+      sensitif: values.sensitif,
+      jenis_hook: values.hook as JenisHookId | undefined,
+      tujuan_konten: values.tujuan,
+      gaya_komunikasi: values.gaya,
+    });
     tulisRingkasan(folder);
     log(`✓ ${path.relative(ROOT, folder)}\nTambahkan catatan di 01-ide.md kalau perlu, lalu: npm run hub -- alur ${path.basename(folder)}`);
     process.exit(0);
@@ -493,6 +538,7 @@ try {
     setujui: setujui_,
     "cek-aset": cekAset,
     musik,
+    gaya,
     transkripsi: transkripsiMentah,
     "terima-transkrip": terimaTranskrip,
   };

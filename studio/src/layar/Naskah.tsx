@@ -1,9 +1,18 @@
 import { useEffect, useState } from "react";
 import { formatDurasi, GalatPermintaan, minta, unggahRekaman, type DataVideo } from "../api";
 import { DaftarQc, Galat, StatusJob, Usang, sedangJalan } from "../komponen/umum";
+import { PanelGaya } from "../komponen/gaya";
 import { hrefTahap } from "../rute";
 
-type Alur = { judul: string; hook: string; poin: { judul: string; inti: string }[]; penutup: string; perlu_dicek: string[] } & Record<string, unknown>;
+type Alur = {
+  judul: string;
+  hook: string;
+  jenis_hook_terpilih?: string;
+  alternatif_hook?: { jenis: string; teks: string; alasan?: string }[];
+  poin: { judul: string; inti: string }[];
+  penutup: string;
+  perlu_dicek: string[];
+} & Record<string, unknown>;
 
 const labelBagian = (i: number, n: number) => (i === 0 ? "HOOK" : i === n - 1 ? "PENUTUP" : `POIN ${i}`);
 
@@ -56,9 +65,37 @@ const TabAlur = ({ d, muat, aksi }: { d: DataVideo; muat: () => void; aksi: (f: 
           <input type="text" value={a.judul} onChange={(e) => setA({ ...a, judul: e.target.value })} />
         </label>
         <label className="medan">
-          <span>Hook · kenapa penonton perlu peduli</span>
+          <span>Hook · 0–5 detik pertama{a.jenis_hook_terpilih ? ` (${a.jenis_hook_terpilih})` : ""}</span>
           <textarea rows={2} value={a.hook} onChange={(e) => setA({ ...a, hook: e.target.value })} />
         </label>
+        {a.alternatif_hook && a.alternatif_hook.length > 0 && (
+          <fieldset>
+            <legend>Alternatif hook · klik untuk memakai</legend>
+            <div style={{ display: "flex", flexDirection: "column", gap: 8 }}>
+              {a.alternatif_hook.map((alt, i) => (
+                <button
+                  key={i}
+                  type="button"
+                  className="tombol"
+                  style={{ textAlign: "left", justifyContent: "space-between", height: "auto", padding: "10px 12px", whiteSpace: "normal" }}
+                  onClick={() => setA({ ...a, hook: alt.teks, jenis_hook_terpilih: alt.jenis })}
+                >
+                  <span>
+                    <span className="kecil" style={{ display: "block", marginBottom: 2 }}>
+                      Hook {i + 1} · {alt.jenis}
+                    </span>
+                    {alt.teks}
+                    {alt.alasan && (
+                      <span className="bantuan" style={{ display: "block", marginTop: 2 }}>
+                        {alt.alasan}
+                      </span>
+                    )}
+                  </span>
+                </button>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <fieldset>
           <legend>Poin utama · satu gagasan per poin</legend>
           {a.poin.map((p, i) => (
@@ -120,6 +157,7 @@ const TabAlur = ({ d, muat, aksi }: { d: DataVideo; muat: () => void; aksi: (f: 
             Buat ulang alur
           </button>
         </div>
+        <PanelGaya d={d} muat={muat} />
       </aside>
     </div>
   );
@@ -293,6 +331,7 @@ const TabNaskah = ({ d, muat, aksi }: { d: DataVideo; muat: () => void; aksi: (f
             Edit teks langsung
           </button>
         )}
+        <PanelGaya d={d} muat={muat} />
       </aside>
     </div>
   );

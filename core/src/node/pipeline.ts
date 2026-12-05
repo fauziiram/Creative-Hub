@@ -13,6 +13,7 @@ import { buatSrt } from "../lib/caption";
 import { bagiRender, hitungWaktuScene, msKeFrame, totalMs } from "../lib/waktu";
 import { bacaNaskah, teksKalimat, type Naskah } from "../naskah";
 import { periksaVideo, type HasilAturan } from "../schema/validasi";
+import { adaCaption } from "../schema";
 import { drafNaskahDariKata, selaraskan, type KataWhisper, type LaporanSelaras } from "../suara/selaras";
 import { catatRender, catatSuara, namaRender, periksaKualitas, tulisLaporanQc, type LaporanQc } from "./gerbang";
 import { hash, hitungSidik } from "./jejak";
@@ -442,6 +443,7 @@ export const renderVideo = async (
 /** Mengekspor caption video ke berkas SubRip (.srt) di 05-render/ (PRD F21). */
 export const eksporSrt = (folder: string, o: { rasio?: RasioId } = {}) => {
   const props = buatProps(bacaProyek(folder), { rasio: o.rasio });
+  if (!adaCaption({ transkrip: props.transkrip })) throw new Error("Video ini belum punya suara, jadi tidak memakai caption. Tambahkan rekaman atau suara AI dulu untuk mengekspor SRT.");
   const rasio = RASIO[props.rasio];
   const waktu = hitungWaktuScene(props.scenes, props.transkrip, rasio.fps);
   const { srt, jumlah } = buatSrt({

@@ -25,6 +25,11 @@ export const KARAKTER = {
     ekspresi: EKSPRESI_IDS,
     lisensi: "Orisinal, dibuat untuk Creative Hub",
   },
+  stickman: {
+    nama: "Stickman",
+    ekspresi: EKSPRESI_IDS,
+    lisensi: "Orisinal, dibuat untuk Creative Hub",
+  },
 } as const;
 export const KARAKTER_IDS = Object.keys(KARAKTER) as [keyof typeof KARAKTER];
 export type KarakterId = keyof typeof KARAKTER;
@@ -37,6 +42,9 @@ export const LATAR = {
   "sel-darah": { nama: "Sel darah", partikel: 18 },
   gelembung: { nama: "Gelembung", partikel: 24 },
   bintik: { nama: "Bintik", partikel: 30 },
+  "papan-tulis": { nama: "Papan tulis & kapur", partikel: 0 },
+  sketsa: { nama: "Kertas sketsa & doodle", partikel: 0 },
+  "ui-kanvas": { nama: "Kanvas UI motion", partikel: 0 },
 } as const;
 export const LATAR_IDS = Object.keys(LATAR) as [keyof typeof LATAR];
 export type LatarId = keyof typeof LATAR;
@@ -55,13 +63,31 @@ export const TEMPLATE_IDS = [
 ] as const;
 export type TemplateId = (typeof TEMPLATE_IDS)[number];
 
+/**
+ * Font dibundel lokal (fontsource). `berat` = ketebalan yang tersedia;
+ * `koreksi` = pengali ukuran supaya tinggi huruf setara antar font
+ * (font tulisan tangan cenderung tampak lebih kecil).
+ */
 export const FONT = {
-  fredoka: { family: "Fredoka", lisensi: "SIL Open Font License 1.1" },
-  nunito: { family: "Nunito", lisensi: "SIL Open Font License 1.1" },
-  "space-grotesk": { family: "Space Grotesk", lisensi: "SIL Open Font License 1.1" },
-  "plus-jakarta-sans": { family: "Plus Jakarta Sans", lisensi: "SIL Open Font License 1.1" },
-  "jetbrains-mono": { family: "JetBrains Mono", lisensi: "SIL Open Font License 1.1" },
-} as const;
+  fredoka: { family: "Fredoka", lisensi: "SIL Open Font License 1.1", berat: [600, 700], koreksi: 1 },
+  nunito: { family: "Nunito", lisensi: "SIL Open Font License 1.1", berat: [700, 800, 900], koreksi: 1 },
+  "space-grotesk": { family: "Space Grotesk", lisensi: "SIL Open Font License 1.1", berat: [500, 700], koreksi: 1 },
+  "plus-jakarta-sans": { family: "Plus Jakarta Sans", lisensi: "SIL Open Font License 1.1", berat: [700, 800], koreksi: 1 },
+  "jetbrains-mono": { family: "JetBrains Mono", lisensi: "SIL Open Font License 1.1", berat: [400, 500, 700, 800], koreksi: 0.92 },
+  caveat: { family: "Caveat", lisensi: "SIL Open Font License 1.1", berat: [600, 700], koreksi: 1.18 },
+  "ibm-plex-sans": { family: "IBM Plex Sans", lisensi: "SIL Open Font License 1.1", berat: [500, 600, 700], koreksi: 1 },
+  "ibm-plex-mono": { family: "IBM Plex Mono", lisensi: "SIL Open Font License 1.1", berat: [400, 500, 600, 700], koreksi: 0.92 },
+  "barlow-condensed": { family: "Barlow Condensed", lisensi: "SIL Open Font License 1.1", berat: [600, 700, 800], koreksi: 1.1 },
+  quicksand: { family: "Quicksand", lisensi: "SIL Open Font License 1.1", berat: [600, 700], koreksi: 1 },
+  "patrick-hand": { family: "Patrick Hand", lisensi: "SIL Open Font License 1.1", berat: [400], koreksi: 1.08 },
+  kalam: { family: "Kalam", lisensi: "SIL Open Font License 1.1", berat: [400, 700], koreksi: 1.05 },
+  "shantell-sans": { family: "Shantell Sans", lisensi: "SIL Open Font License 1.1", berat: [500, 700, 800], koreksi: 0.96 },
+  bangers: { family: "Bangers", lisensi: "SIL Open Font License 1.1", berat: [400], koreksi: 1.08 },
+  "comic-neue": { family: "Comic Neue", lisensi: "SIL Open Font License 1.1", berat: [400, 700], koreksi: 1.04 },
+  sora: { family: "Sora", lisensi: "SIL Open Font License 1.1", berat: [500, 600, 700, 800], koreksi: 0.96 },
+  "geist-sans": { family: "Geist", lisensi: "SIL Open Font License 1.1", berat: [500, 600, 700, 800], koreksi: 1 },
+  "geist-mono": { family: "Geist Mono", lisensi: "SIL Open Font License 1.1", berat: [400, 500, 700], koreksi: 0.92 },
+} as const satisfies Record<string, { family: string; lisensi: string; berat: readonly number[]; koreksi: number }>;
 export const FONT_IDS = Object.keys(FONT) as [keyof typeof FONT];
 export type FontId = keyof typeof FONT;
 

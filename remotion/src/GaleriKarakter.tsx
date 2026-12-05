@@ -2,8 +2,8 @@ import React from "react";
 import { AbsoluteFill, useCurrentFrame, useVideoConfig } from "remotion";
 import { Karakter } from "./characters/Karakter";
 import { keluargaFont } from "./fonts";
-import { EKSPRESI_IDS, KARAKTER_IDS } from "@creative-hub/core";
-import { TEMA } from "@creative-hub/core";
+import { EKSPRESI_IDS, KARAKTER_IDS, type KarakterId } from "@creative-hub/core";
+import { TEMA, type Tema } from "@creative-hub/core";
 
 /**
  * Lembar tinjauan semua karakter terdaftar dan semua ekspresinya.
@@ -13,7 +13,7 @@ export const GaleriKarakter: React.FC = () => {
   const frame = useCurrentFrame();
   const { fps } = useVideoConfig();
   const mulut = (Math.sin((frame / fps) * Math.PI * 2.5) + 1) / 2;
-  const temaUntuk = { kursor: TEMA["cetak-biru"], ginjal: TEMA["merah-muda"] } as const;
+  const temaUntuk: Record<KarakterId, Tema> = { kursor: TEMA["cetak-biru"], ginjal: TEMA["merah-muda"], stickman: TEMA.stickman };
 
   return (
     <AbsoluteFill style={{ background: "#F4F3EE", padding: 60, display: "flex", flexDirection: "column", gap: 40, fontFamily: keluargaFont("space-grotesk") }}>

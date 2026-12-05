@@ -2,6 +2,7 @@ import { useState } from "react";
 import { msKeFrame, RASIO, type Scene } from "@creative-hub/core";
 import { formatDetik, GalatPermintaan, minta, type DataVideo, type HasilQc } from "../api";
 import { GambarScene } from "../komponen/pratinjau";
+import { PanelGaya } from "../komponen/gaya";
 import { DaftarQc, Galat, StatusJob, Usang, sedangJalan } from "../komponen/umum";
 import { hrefTahap } from "../rute";
 
@@ -135,6 +136,9 @@ export const Storyboard = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
         ))}
       <Usang d={d} tahap={["naskah"]} />
       {d.propsGalat && <Galat pesan={`Pratinjau tidak bisa dibuat: ${d.propsGalat}`} />}
+      <div style={{ marginBottom: 20 }}>
+        <PanelGaya d={d} muat={muat} />
+      </div>
 
       {d.storyboard ? (
         <>

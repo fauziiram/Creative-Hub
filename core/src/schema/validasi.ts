@@ -5,6 +5,7 @@
 import { ATURAN } from "../config/aturan";
 import { RASIO } from "../config/rasio";
 import { KARAKTER } from "../library";
+import { GERAK } from "../tema/gerak";
 import { hitungWaktuScene } from "../lib/waktu";
 import { karakterUtama, type Scene, type VideoProps } from ".";
 
@@ -21,6 +22,7 @@ const jumlahKata = (s: string) => s.trim().split(/\s+/).filter(Boolean).length;
 const targetAset = (s: Scene): Set<string> => {
   const t = new Set<string>();
   s.kode?.baris.forEach((_, i) => t.add(String(i + 1)));
+  s.poin?.forEach((_, i) => t.add(String(i + 1)));
   s.diagram?.node.forEach((n) => t.add(n.id));
   s.diagram?.edge.forEach((e) => t.add(`${e.dari}->${e.ke}`));
   s.compare?.sisi.forEach((x) => t.add(x.id));
@@ -83,11 +85,11 @@ export const periksaVideo = (props: VideoProps, fps = 30): HasilAturan[] => {
     if (jumlahKata(s.heading) > ATURAN.scene.heading_maks_kata)
       kaku("8.4-6", s.id, `Heading ${jumlahKata(s.heading)} kata, batas ${ATURAN.scene.heading_maks_kata}`);
 
-    // Karakter dan ekspresi harus ada di library.
+    // Karakter dan ekspresi harus ada di library (kecuali mode tanpa maskot).
     const karakterId = s.karakter?.id ?? karakterUtama(props.bible);
-    const ekspresiAda = (e: string) => (KARAKTER[karakterId].ekspresi as readonly string[]).includes(e);
-    if (s.karakter && !ekspresiAda(s.karakter.ekspresi))
-      kaku("library-ekspresi", s.id, `Ekspresi "${s.karakter.ekspresi}" tidak ada pada karakter ${karakterId}`);
+    const ekspresiAda = (e: string) => (karakterId ? (KARAKTER[karakterId].ekspresi as readonly string[]).includes(e) : false);
+    if (s.karakter && (!karakterId || !ekspresiAda(s.karakter.ekspresi)))
+      kaku("library-ekspresi", s.id, karakterId ? `Ekspresi "${s.karakter.ekspresi}" tidak ada pada karakter ${karakterId}` : "Mode tanpa maskot tidak memakai karakter");
 
     // Template butuh datanya.
     const butuh: Partial<Record<Scene["template"], unknown>> = {
@@ -177,7 +179,8 @@ export const periksaVideo = (props: VideoProps, fps = 30): HasilAturan[] => {
     const target = targetAset(s);
     s.ketukan.forEach((k, i) => {
       cekKata(k.pada_kata, `Ketukan ${i + 1}`, "ketukan");
-      if (k.aksi === "ekspresi" && !ekspresiAda(k.nilai)) kaku("ketukan", s.id, `Ekspresi "${k.nilai}" tidak ada pada karakter ${karakterId}`);
+      if (k.aksi === "ekspresi" && (!karakterId || !ekspresiAda(k.nilai)))
+        kaku("ketukan", s.id, karakterId ? `Ekspresi "${k.nilai}" tidak ada pada karakter ${karakterId}` : "Mode tanpa maskot tidak memakai ekspresi karakter");
       if (k.aksi !== "ekspresi" && !target.has(k.target)) kaku("ketukan", s.id, `Target ketukan "${k.target}" tidak ada di aset scene`);
     });
 
@@ -205,7 +208,10 @@ export const periksaVideo = (props: VideoProps, fps = 30): HasilAturan[] => {
       saran("8.4-1", w.scene.id, `Hook ${detik} detik, sebaiknya di bawah ${ATURAN.scene.hook_maks_ms / 1000} detik`);
   }
 
+  // Di gaya kanvas, diagram berturut-turut adalah satu gambar yang tumbuh, bukan pengulangan.
+  const kanvas = GERAK[props.bible.tema].kanvas;
   for (let i = 2; i < scenes.length; i++) {
+    if (kanvas && scenes[i].template === "diagram") continue;
     if (scenes[i].template === scenes[i - 1].template && scenes[i].template === scenes[i - 2].template)
       saran("8.4-7", scenes[i].id, `Tiga scene berturut-turut memakai template ${scenes[i].template}`);
   }

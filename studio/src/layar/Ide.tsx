@@ -1,9 +1,10 @@
 import { useEffect, useState } from "react";
 import { minta, useData, type Beranda, type DataVideo, type Pustaka } from "../api";
 import { Bilah, Galat, StatusJob, sedangJalan } from "../komponen/umum";
+import { PanelGaya } from "../komponen/gaya";
 import { hrefTahap, parameter, pergi } from "../rute";
 
-type FormIde = { teks: string; seri: string; format: string; durasi_detik: number; penonton: string; sensitif: boolean; catatan: string };
+type FormIde = { teks: string; seri: string; format: string; durasi_detik: number; penonton: string; jenis_hook: string; tema: string; karakter: string; latar: string; sensitif: boolean; catatan: string };
 
 const DURASI = [30, 45, 60, 90, 120];
 const PENONTON = [
@@ -55,8 +56,20 @@ export const Ide = ({ d, muat }: { d?: DataVideo; muat?: () => void }) => {
   const seriAwal = parameter().get("seri") ?? "";
   const [f, setF] = useState<FormIde>(() =>
     d
-      ? { teks: d.ide.teks, seri: d.video.seri ?? "", format: d.ide.format, durasi_detik: d.ide.durasi_detik, penonton: String(d.ide.penonton ?? "umum"), sensitif: Boolean(d.ide.sensitif), catatan: d.ide.catatan }
-      : { teks: "", seri: seriAwal, format: "", durasi_detik: 60, penonton: "pemula", sensitif: false, catatan: "" },
+      ? {
+          teks: d.ide.teks,
+          seri: d.video.seri ?? "",
+          format: d.ide.format,
+          durasi_detik: d.ide.durasi_detik,
+          penonton: String(d.ide.penonton ?? "umum"),
+          jenis_hook: String((d.ide as { jenis_hook?: string }).jenis_hook ?? "auto"),
+          tema: d.gaya?.tema ?? "",
+          karakter: d.gaya?.tanpa_maskot ? "tanpa" : (d.gaya?.karakter_utama ?? ""),
+          latar: d.gaya?.latar ?? "",
+          sensitif: Boolean(d.ide.sensitif),
+          catatan: d.ide.catatan,
+        }
+      : { teks: "", seri: seriAwal, format: "", durasi_detik: 60, penonton: "pemula", jenis_hook: "auto", tema: "", karakter: "", latar: "", sensitif: false, catatan: "" },
   );
   const [kirim, setKirim] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
@@ -73,7 +86,14 @@ export const Ide = ({ d, muat }: { d?: DataVideo; muat?: () => void }) => {
   const kpd = d?.kpd ?? 2.5;
   const format = f.format || "9:16";
   const berubah =
-    d && (f.teks !== d.ide.teks || f.format !== d.ide.format || f.durasi_detik !== d.ide.durasi_detik || f.penonton !== String(d.ide.penonton ?? "umum") || f.sensitif !== Boolean(d.ide.sensitif) || f.catatan !== d.ide.catatan);
+    d &&
+    (f.teks !== d.ide.teks ||
+      f.format !== d.ide.format ||
+      f.durasi_detik !== d.ide.durasi_detik ||
+      f.penonton !== String(d.ide.penonton ?? "umum") ||
+      f.jenis_hook !== String((d.ide as { jenis_hook?: string }).jenis_hook ?? "auto") ||
+      f.sensitif !== Boolean(d.ide.sensitif) ||
+      f.catatan !== d.ide.catatan);
   const alurJalan = d ? sedangJalan(d.jobs, ["alur"]) : false;
 
   const simpanIde = async () => {
@@ -87,7 +107,21 @@ export const Ide = ({ d, muat }: { d?: DataVideo; muat?: () => void }) => {
     try {
       let id = d?.video.id;
       if (!d) {
-        const r = await minta<{ id: string }>("/api/video", { body: { ide: f.teks, seri: f.seri, format, durasi: f.durasi_detik, penonton: f.penonton, sensitif: f.sensitif, catatan: f.catatan } });
+        const gaya =
+          f.tema || f.karakter || f.latar
+            ? {
+                ...(f.tema ? { tema: f.tema } : {}),
+                ...(f.karakter === "tanpa"
+                  ? { tanpa_maskot: true }
+                  : f.karakter
+                    ? { karakter_utama: f.karakter, tanpa_maskot: false }
+                    : {}),
+                ...(f.latar ? { latar: f.latar } : {}),
+              }
+            : undefined;
+        const r = await minta<{ id: string }>("/api/video", {
+          body: { ide: f.teks, seri: f.seri, format, durasi: f.durasi_detik, penonton: f.penonton, jenis_hook: f.jenis_hook, gaya, sensitif: f.sensitif, catatan: f.catatan },
+        });
         id = r.id;
       } else if (berubah) await simpanIde();
       await minta(`/api/video/${id}/job`, { body: { jenis: "alur" } });
@@ -137,24 +171,86 @@ export const Ide = ({ d, muat }: { d?: DataVideo; muat?: () => void }) => {
             {d ? (
               <p>{d.seri?.nama ?? "Tanpa seri"}</p>
             ) : (
-              <div className="pilihan">
-                {beranda?.seri.map((s) => (
-                  <label key={s.id}>
-                    <input type="radio" name="seri" checked={f.seri === s.id} onChange={() => setF({ ...f, seri: s.id, format: s.format.split(" · ")[0] })} />
-                    <span>
-                      {s.nama}
-                      <span className="sub">
-                        {pustaka?.tema.find((t) => t.id === s.tema)?.nama ?? s.tema} · {s.format}
+              <>
+                <div className="pilihan">
+                  {beranda?.seri.map((s) => (
+                    <label key={s.id}>
+                      <input type="radio" name="seri" checked={f.seri === s.id} onChange={() => setF({ ...f, seri: s.id, format: s.format.split(" · ")[0] })} />
+                      <span>
+                        {s.nama}
+                        <span className="sub">
+                          {pustaka?.tema.find((t) => t.id === s.tema)?.nama ?? s.tema} · {s.format}
+                        </span>
                       </span>
+                    </label>
+                  ))}
+                  {beranda && !beranda.seri.length && (
+                    <p className="bantuan">
+                      Belum ada seri. <a href="#/seri-baru">Buat seri</a> dulu supaya video punya tema dan glosarium.
+                    </p>
+                  )}
+                </div>
+                <span className="bantuan">
+                  Seri menentukan tema bawaan, glosarium, lafal TTS, dan kecepatan bicara.{" "}
+                  <a href="#/seri-baru">+ Buat seri baru</a>
+                </span>
+                <details className="lipat" open={Boolean(f.tema || f.karakter || f.latar)}>
+                  <summary>
+                    <span>Sesuaikan tampilan khusus video ini</span>
+                    <span className="kecil">
+                      {f.tema || f.karakter || f.latar
+                        ? [
+                            f.tema ? pustaka?.tema.find((t) => t.id === f.tema)?.nama ?? f.tema : null,
+                            f.karakter === "tanpa"
+                              ? "Tanpa maskot"
+                              : f.karakter
+                                ? pustaka?.karakter.find((k) => k.id === f.karakter)?.nama ?? f.karakter
+                                : null,
+                            f.latar ? pustaka?.latar.find((l) => l.id === f.latar)?.nama ?? f.latar : null,
+                          ]
+                            .filter(Boolean)
+                            .join(" · ")
+                        : "Ikuti bawaan seri"}
                     </span>
-                  </label>
-                ))}
-                {beranda && !beranda.seri.length && (
-                  <p className="bantuan">
-                    Belum ada seri. <a href="#/seri-baru">Buat seri</a> dulu supaya video punya tema dan glosarium.
-                  </p>
-                )}
-              </div>
+                  </summary>
+                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12 }}>
+                    <label className="medan">
+                      <span>Tema</span>
+                      <select value={f.tema} onChange={(e) => setF({ ...f, tema: e.target.value })}>
+                        <option value="">Bawaan seri ({pustaka?.tema.find((t) => t.id === seri?.tema)?.nama ?? seri?.tema ?? "Cetak Biru"})</option>
+                        {(pustaka?.tema ?? []).map((t) => (
+                          <option key={t.id} value={t.id}>
+                            {t.nama}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="medan">
+                      <span>Maskot</span>
+                      <select value={f.karakter} onChange={(e) => setF({ ...f, karakter: e.target.value })}>
+                        <option value="">Bawaan seri/tema</option>
+                        <option value="tanpa">Tanpa maskot</option>
+                        {(pustaka?.karakter ?? []).map((k) => (
+                          <option key={k.id} value={k.id}>
+                            {k.nama}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                    <label className="medan">
+                      <span>Latar</span>
+                      <select value={f.latar} onChange={(e) => setF({ ...f, latar: e.target.value })}>
+                        <option value="">Bawaan tema</option>
+                        {(pustaka?.latar ?? []).map((l) => (
+                          <option key={l.id} value={l.id}>
+                            {l.nama}
+                          </option>
+                        ))}
+                      </select>
+                    </label>
+                  </div>
+                </details>
+              </>
             )}
           </fieldset>
           <fieldset>
@@ -198,6 +294,17 @@ export const Ide = ({ d, muat }: { d?: DataVideo; muat?: () => void }) => {
               </div>
             </fieldset>
           </div>
+          <label className="medan">
+            <span>Jenis Hook</span>
+            <select value={f.jenis_hook} onChange={(e) => setF({ ...f, jenis_hook: e.target.value })}>
+              {(pustaka?.hook ?? [{ id: "auto", nama: "Auto Select", keterangan: "AI menentukan jenis hook paling sesuai" }]).map((h) => (
+                <option key={h.id} value={h.id}>
+                  {h.nama} · {h.keterangan}
+                </option>
+              ))}
+            </select>
+            <span className="bantuan">Bawaan Auto Select: AI memilih hook terbaik untuk 3–5 detik pertama dan menyiapkan 3 alternatif.</span>
+          </label>
           <fieldset>
             <legend>Suara</legend>
             <p className="bantuan" style={{ margin: 0 }}>
@@ -214,28 +321,31 @@ export const Ide = ({ d, muat }: { d?: DataVideo; muat?: () => void }) => {
           {galat && <Galat pesan={galat} />}
         </form>
 
-        <aside className="samping panel">
-          <Rencana durasi={f.durasi_detik} kpd={kpd} />
-          {d && <StatusJob jobs={d.jobs} jenis={["alur"]} padaUlang={() => muat?.()} />}
-          {d?.alur ? (
-            <div className="aksi" style={{ flexDirection: "column", alignItems: "stretch" }}>
-              {berubah && (
-                <button type="button" className="tombol" disabled={kirim} onClick={async () => { await simpanIde(); muat?.(); }}>
-                  Simpan ide
+        <aside className="samping">
+          <div className="panel">
+            <Rencana durasi={f.durasi_detik} kpd={kpd} />
+            {d && <StatusJob jobs={d.jobs} jenis={["alur"]} padaUlang={() => muat?.()} />}
+            {d?.alur ? (
+              <div className="aksi" style={{ flexDirection: "column", alignItems: "stretch" }}>
+                {berubah && (
+                  <button type="button" className="tombol" disabled={kirim} onClick={async () => { await simpanIde(); muat?.(); }}>
+                    Simpan ide
+                  </button>
+                )}
+                <a className="tombol lanjut" href={hrefTahap(d.video.id, "naskah")}>
+                  Lihat alur <span className="panah">→</span>
+                </a>
+                <button type="button" className="tombol" disabled={kirim || alurJalan} onClick={buatAlur}>
+                  Susun ulang alur
                 </button>
-              )}
-              <a className="tombol lanjut" href={hrefTahap(d.video.id, "naskah")}>
-                Lihat alur <span className="panah">→</span>
-              </a>
-              <button type="button" className="tombol" disabled={kirim || alurJalan} onClick={buatAlur}>
-                Susun ulang alur
+              </div>
+            ) : (
+              <button type="button" className="tombol lanjut" disabled={kirim || alurJalan || !f.teks.trim()} onClick={buatAlur}>
+                {kirim || alurJalan ? "Menyusun alur…" : "Buat alur cerita"} <span className="panah">→</span>
               </button>
-            </div>
-          ) : (
-            <button type="button" className="tombol lanjut" disabled={kirim || alurJalan || !f.teks.trim()} onClick={buatAlur}>
-              {kirim || alurJalan ? "Menyusun alur…" : "Buat alur cerita"} <span className="panah">→</span>
-            </button>
-          )}
+            )}
+          </div>
+          {d && muat && <PanelGaya d={d} muat={muat} />}
         </aside>
       </div>
     </main>
