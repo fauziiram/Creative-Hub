@@ -294,6 +294,44 @@ export const VideoPropsSchema = z.object({
 export type VideoProps = z.infer<typeof VideoPropsSchema>;
 export type VideoPropsMasukan = z.input<typeof VideoPropsSchema>;
 
+// ---------- Thumbnail desain (sampul) ----------
+/** Visual utama thumbnail: maskot berekspresi, ikon besar, atau satu scene video yang dibekukan. */
+export const VisualThumbnailSchema = z.discriminatedUnion("jenis", [
+  z.object({
+    jenis: z.literal("maskot"),
+    ekspresi: z.enum(EKSPRESI_IDS),
+    /** Benda yang ditanggapi maskot, digambar besar di sebelahnya. */
+    ikon: z.enum(IKON_IDS).optional(),
+  }),
+  z.object({
+    jenis: z.literal("ikon"),
+    ikon: z.array(z.enum(IKON_IDS)).min(1).max(3),
+    /** tunggal = satu ikon besar; alur = A → B → C; lawan = A vs B. */
+    relasi: z.enum(["tunggal", "alur", "lawan"]).default("tunggal"),
+  }),
+  z.object({ jenis: z.literal("scene"), scene: z.string().min(1) }),
+]);
+export type VisualThumbnail = z.infer<typeof VisualThumbnailSchema>;
+
+export const DesainThumbnailSchema = z.object({
+  /** Teks besar di thumbnail, 2–5 kata; melengkapi judul video, bukan mengulangnya. */
+  teks: z.string().min(2),
+  /** Satu kata/frasa di dalam teks yang diberi warna aksen. */
+  sorot: z.string().optional(),
+  /** Pita kecil di atas teks (topik/seri), opsional. */
+  label: z.string().optional(),
+  visual: VisualThumbnailSchema,
+  /** Posisi teks; visual di sisi lain (di 9:16 teks di atas). */
+  tata: z.enum(["teks-kiri", "teks-kanan"]).default("teks-kiri"),
+  /** Alasan singkat dari AI, untuk pemilik. */
+  ide: z.string().optional(),
+});
+export type DesainThumbnail = z.infer<typeof DesainThumbnailSchema>;
+
+/** Props komposisi Sampul: data video (untuk tema, maskot, dan scene) plus desainnya. */
+export const SampulPropsSchema = z.object({ video: VideoPropsSchema, desain: DesainThumbnailSchema });
+export type SampulProps = z.infer<typeof SampulPropsSchema>;
+
 /**
  * Caption mengikuti suara: hanya tampil jika video punya berkas narasi
  * (rekaman atau suara AI). Video yang melewati tahap suara tidak bercaption,

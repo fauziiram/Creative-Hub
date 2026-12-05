@@ -38,6 +38,7 @@ import {
   aturKunci,
   aturMusik,
   bacaKeadaan,
+  bacaDesainThumbnail,
   bacaThumbnail,
   bacaTurunan,
   daftarkanAset,
@@ -235,6 +236,7 @@ export const dataVideo = (id: string, indeks: Indeks) => {
     metadata: keadaanMetadata(folder),
     turunan: ringkasTurunan(folder, k.video.ide.format),
     thumbnail: bacaThumbnail(folder),
+    thumbnailDesain: bacaDesainThumbnail(folder),
     jobs: indeks.job.daftar(id, 15),
   };
 };

@@ -5,10 +5,11 @@
  */
 import { Player, Thumbnail, type PlayerRef } from "@remotion/player";
 import { forwardRef, useMemo } from "react";
-import { msKeFrame, RASIO, totalMs, type VideoProps } from "@creative-hub/core";
+import { msKeFrame, RASIO, totalMs, type DesainThumbnail, type VideoProps } from "@creative-hub/core";
 import "../../../remotion/src/fonts";
 import { Video } from "../../../remotion/src/Video";
 import { LembarTema } from "../../../remotion/src/LembarTema";
+import { Sampul } from "../../../remotion/src/Sampul";
 
 const ukuran = (p: VideoProps) => {
   const r = RASIO[p.rasio];
@@ -46,6 +47,25 @@ export const GambarScene = ({ props, frame }: { props: VideoProps; frame: number
       frameToDisplay={Math.min(frame, u.durationInFrames - 1)}
       style={{ width: "100%", aspectRatio: `${u.compositionWidth} / ${u.compositionHeight}`, display: "block" }}
       errorFallback={() => <div style={{ color: "#999", padding: 16, fontSize: 12 }}>Gambar scene gagal dibuat</div>}
+    />
+  );
+};
+
+/** Thumbnail desain (komposisi Sampul) yang sama dengan hasil render, langsung dari data. */
+export const GambarSampul = ({ props, desain }: { props: VideoProps; desain: DesainThumbnail }) => {
+  const r = RASIO[props.rasio];
+  const video = useMemo(() => ({ ...props, tanpa_caption: true, transkrip: { ...props.transkrip, audio: { ...props.transkrip.audio, berkas: null } } }), [props]);
+  return (
+    <Thumbnail
+      component={Sampul}
+      inputProps={{ video, desain }}
+      compositionWidth={r.width}
+      compositionHeight={r.height}
+      fps={r.fps}
+      durationInFrames={1}
+      frameToDisplay={0}
+      style={{ width: "100%", aspectRatio: `${r.width} / ${r.height}`, display: "block" }}
+      errorFallback={({ error }) => <div style={{ color: "#999", padding: 16, fontSize: 12 }}>Sampul gagal dibuat: {error.message}</div>}
     />
   );
 };

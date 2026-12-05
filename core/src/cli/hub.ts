@@ -27,6 +27,9 @@ import {
   formatWaktu,
   keadaanMetadata,
   tahapMetadata,
+  tahapDesainThumbnail,
+  renderVarianThumbnail,
+  pakaiDesainThumbnail,
   asetTurunan,
   bacaTurunan,
   keadaanTurunan,
@@ -75,6 +78,8 @@ const { positionals, values } = parseArgs({
     tema: { type: "string" },
     kategori: { type: "string" },
     posisi: { type: "string" },
+    desain: { type: "boolean", default: false },
+    varian: { type: "string" },
     suara: { type: "string" },
     kecepatan: { type: "string" },
     "per-bagian": { type: "boolean" },
@@ -396,7 +401,21 @@ const metadata = async (p: Proyek) => {
 };
 
 const thumbnail = async (p: Proyek) => {
-  if (!values.scene) gagal("Pilih scene: hub thumbnail <video> --scene s01 [--posisi 0.6]");
+  // Desain AI: buat varian (dan pratinjaunya), lalu pilih satu dengan --varian.
+  if (values.varian) {
+    const t = await pakaiDesainThumbnail(p.folder, { ...pelaporTerminal(), varian: Number(values.varian) - 1, rasio: rasioDari(p) });
+    log(`\n✓ ${t.berkas} (desain varian ${values.varian})`);
+    return;
+  }
+  if (values.desain) {
+    log("Mendesain thumbnail…");
+    const { desain } = await tahapDesainThumbnail(p.folder, konteks());
+    desain.varian.forEach((v, i) => log(`\n[${i + 1}] "${v.teks}"${v.sorot ? ` · sorot "${v.sorot}"` : ""} · ${v.visual.jenis}${v.label ? ` · label "${v.label}"` : ""}\n    ${v.ide ?? ""}`));
+    const berkas = await renderVarianThumbnail(p.folder, { ...pelaporTerminal(), rasio: rasioDari(p) });
+    log(`\n✓ Pratinjau: ${berkas.map((f) => path.relative(p.folder, f)).join(", ")}\nPakai salah satu: hub thumbnail ${path.basename(p.folder)} --varian 2`);
+    return;
+  }
+  if (!values.scene) gagal("Pilih scene (hub thumbnail <video> --scene s01 [--posisi 0.6]) atau desain AI (hub thumbnail <video> --desain)");
   const t = await buatThumbnail(p.folder, { ...pelaporTerminal(), scene: values.scene!, posisi: values.posisi ? Number(values.posisi) : undefined, rasio: rasioDari(p) });
   log(`\n✓ ${t.berkas}`);
 };
@@ -471,6 +490,8 @@ const BANTUAN = `Pemakaian: npm run hub -- <perintah> <video> [opsi]
   still  <video>            satu gambar per scene ke 05-render/still/
   srt    <video>            ekspor caption SubRip (.srt) ke 05-render/ (F21)
   thumbnail <video> --scene s03 [--posisi 0.6]   thumbnail JPEG tanpa caption ke 05-render/
+  thumbnail <video> --desain                    AI mendesain 3 varian sampul bergaya tema (pratinjau di 05-render/sampul/)
+  thumbnail <video> --varian 2                  pakai varian desain sebagai thumbnail final
   render <video>            render final (semua aturan kaku harus lolos) ke 05-render/
          --draf             render pratinjau walau gerbang belum lengkap
          --per-bagian [--bagian-detik 45]   render per bagian lalu gabung (F28)

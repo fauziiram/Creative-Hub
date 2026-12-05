@@ -8,12 +8,14 @@ import {
   AlurSchema,
   ChatSchema,
   CompareSchema,
+  DesainThumbnailSchema,
   DiagramSchema,
   karakterUtama,
   KetukanSchema,
   PoinSchema,
   TerminalSchema,
   type Bible,
+  type DesainThumbnail,
   type Scene,
   type Transkrip,
   type VideoProps,
@@ -625,6 +627,79 @@ export const skillMetadata: Skill<MasukanMetadata, HasilMetadata> = {
     const total = h.tag.join(",").length;
     if (total > M.tag_total_maks) e.push(`Total tag ${total} karakter, maksimal ${M.tag_total_maks}`);
     h.tagar.forEach((t) => !/^#[\p{L}\p{N}_]+$/u.test(t) && e.push(`Tagar "${t}" harus diawali # tanpa spasi`));
+    return e;
+  },
+};
+
+// ---------- Skill Thumbnail (desain sampul) ----------
+export type MasukanThumbnail = {
+  ide: Ide;
+  seri: InfoSeri;
+  /** Judul unggah (dari metadata) atau judul kerja. */
+  judul: string;
+  bible: Bible;
+  /** Naskah final, satu kalimat per baris; kalimat awal adalah hook. */
+  naskah: string[];
+  /** Scene yang bisa dibekukan sebagai visual. */
+  scenes: { id: string; template: TemplateId; heading: string; ide_visual?: string }[];
+};
+
+const T = ATURAN.thumbnail;
+/** Template yang bisa dipakai sebagai visual thumbnail (bukan teks). */
+const TEMPLATE_VISUAL_SAMPUL: TemplateId[] = ["diagram", "compare", "alur", "character", "code", "terminal", "chat"];
+const normalTeks = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+
+export const skemaThumbnail = () => z.object({ varian: z.array(DesainThumbnailSchema).length(T.jumlah_varian) });
+
+export const skillThumbnail: Skill<MasukanThumbnail, { varian: DesainThumbnail[] }> = {
+  id: "thumbnail",
+  versi: 1,
+  suhu: 0.8,
+  sistem: (m) => {
+    const maskot = karakterUtama(m.bible);
+    const gaya = ARAHAN[m.bible.tema];
+    return `Kamu desainer thumbnail video edukasi. Buat ${T.jumlah_varian} varian desain thumbnail yang BERBEDA sudut pandangnya untuk satu video. Thumbnail dilihat sebagai kartu kecil di layar ponsel, jadi:
+- teks maksimal ${T.teks_maks_kata} kata dan ${T.teks_maks_karakter} karakter; satu gagasan, bisa terbaca dalam sekejap.
+- teks MELENGKAPI judul video (judul tampil di bawah thumbnail), bukan mengulang judul. Bangun rasa penasaran dari isi naskah: angka yang mengejutkan, masalah yang dirasakan penonton, atau kontras. Jujur: tidak menjanjikan hal yang tidak ada di naskah, tidak clickbait.
+- sorot: satu kata/frasa persis dari teks yang paling penting (diberi warna aksen).
+- label opsional: pita kecil maksimal ${T.label_maks_karakter} karakter (topik/seri), boleh kosong.
+- satu fokus visual yang langsung terhubung dengan teks:
+  ${maskot ? `· maskot: maskot "${maskot}" dengan ekspresi kuat (kaget, bingung, senang, ...), opsional memegang/bereaksi pada satu ikon benda.
+  ` : ""}· ikon: 1–3 ikon besar; relasi tunggal (satu benda), alur (A → B → C), atau lawan (A vs B).
+  · scene: membekukan satu scene video (diagram/compare/alur/...) sebagai gambar; pakai id scene dari daftar.
+- tata: teks-kiri atau teks-kanan (visual di sisi lain).
+- ide: satu kalimat alasan desain untuk pemilik.
+Variasikan jenis visual antar varian${maskot ? "" : " (video ini TANPA maskot: jangan memakai jenis maskot)"}.
+
+Gaya "${TEMA[m.bible.tema].nama}" (${gaya.sutradara}). Nada teks mengikuti gaya heading-nya: ${gaya.heading} Hindari: ${gaya.hindari.join("; ")}.
+Ikon yang tersedia: ${IKON_IDS.join(", ")}. Ekspresi maskot: ${EKSPRESI_IDS.join(", ")}.`;
+  },
+  pengguna: (m) =>
+    `${blokIde(m.ide, m.seri)}\nJudul video: ${m.judul}\n\nNaskah:\n${m.naskah.join("\n")}\n\nScene yang bisa dipakai sebagai visual:\n${m.scenes
+      .filter((s) => TEMPLATE_VISUAL_SAMPUL.includes(s.template))
+      .map((s) => `- ${s.id} · ${s.template} · "${s.heading}"${s.ide_visual ? ` · ${s.ide_visual}` : ""}`)
+      .join("\n") || "(tidak ada)"}`,
+  skema: skemaThumbnail,
+  periksa: (h, m) => {
+    const e: string[] = [];
+    const maskot = karakterUtama(m.bible);
+    h.varian.forEach((v, i) => {
+      const n = `Varian ${i + 1}`;
+      const kata = v.teks.trim().split(/\s+/);
+      if (kata.length > T.teks_maks_kata) e.push(`${n}: teks ${kata.length} kata, maksimal ${T.teks_maks_kata}`);
+      if (v.teks.length > T.teks_maks_karakter) e.push(`${n}: teks ${v.teks.length} karakter, maksimal ${T.teks_maks_karakter}`);
+      if (v.sorot && !normalTeks(v.teks).includes(normalTeks(v.sorot))) e.push(`${n}: sorot "${v.sorot}" harus bagian dari teks`);
+      if (v.label && v.label.length > T.label_maks_karakter) e.push(`${n}: label maksimal ${T.label_maks_karakter} karakter`);
+      if (normalTeks(v.teks) === normalTeks(m.judul)) e.push(`${n}: teks sama dengan judul video; tulis sudut lain yang melengkapinya`);
+      if (v.visual.jenis === "maskot" && !maskot) e.push(`${n}: video ini tanpa maskot; pakai ikon atau scene`);
+      if (v.visual.jenis === "scene") {
+        const sc = m.scenes.find((s) => s.id === (v.visual as { scene: string }).scene);
+        if (!sc) e.push(`${n}: scene "${v.visual.scene}" tidak ada`);
+        else if (!TEMPLATE_VISUAL_SAMPUL.includes(sc.template)) e.push(`${n}: scene ${sc.id} berbasis teks (${sc.template}); pilih scene bergambar`);
+      }
+    });
+    if (new Set(h.varian.map((v) => normalTeks(v.teks))).size < h.varian.length) e.push("Teks antar varian harus berbeda");
+    if (new Set(h.varian.map((v) => v.visual.jenis)).size < 2) e.push("Pakai minimal dua jenis visual berbeda di antara varian");
     return e;
   },
 };

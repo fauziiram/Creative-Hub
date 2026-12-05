@@ -72,6 +72,13 @@ export const ATURAN = {
     chapter_min_ms: 10000,
     judul_chapter_maks: 40,
   },
+  /** Teks thumbnail harus terbaca di layar ponsel (ukuran kartu kecil). */
+  thumbnail: {
+    teks_maks_kata: 5,
+    teks_maks_karakter: 28,
+    label_maks_karakter: 20,
+    jumlah_varian: 3,
+  },
   /** Kategori seri yang wajib ditinjau manual sebelum render (PRD §8.3-8, F15). */
   kategori_sensitif: ["medis", "kesehatan", "hukum", "keuangan"],
 } as const;

@@ -4,7 +4,7 @@ import { msKeFrame, RASIO } from "@creative-hub/core";
 import { formatDurasi, formatUkuran, GalatPermintaan, minta, type DataVideo, type HasilQc } from "../api";
 import { Pratinjau } from "../komponen/pratinjau";
 import { PanelGaya } from "../komponen/gaya";
-import { PanelMetadata, PilihThumbnail } from "../komponen/unggah";
+import { DesainThumbnailAi, PanelMetadata, PilihThumbnail } from "../komponen/unggah";
 import { hrefTurunan } from "./Turunan";
 import { DaftarQc, Galat, StatusJob, Usang, sedangJalan } from "../komponen/umum";
 import { hrefTahap } from "../rute";
@@ -182,6 +182,7 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
             </section>
           )}
 
+          <DesainThumbnailAi d={d} muat={muat} />
           <PilihThumbnail d={d} muat={muat} />
           <PanelMetadata d={d} muat={muat} />
         </div>

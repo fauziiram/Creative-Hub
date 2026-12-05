@@ -10,3 +10,4 @@ export * from "./pipeline";
 export * from "./metadata";
 export * from "./turunan";
 export * from "./tts";
+export * from "./thumbnail";

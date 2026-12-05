@@ -3,12 +3,12 @@
  * dan thumbnail dari scene pilihan (PRD F22, F23).
  */
 import { useEffect, useMemo, useState } from "react";
-import { msKeFrame, RASIO } from "@creative-hub/core";
+import { ATURAN, DesainThumbnailSchema, msKeFrame, RASIO, type DesainThumbnail } from "@creative-hub/core";
 import { minta, type DataVideo } from "../api";
 
 /** Waktu chapter dibulatkan ke bawah, sama seperti di metadata.md. */
 const waktuChapter = (ms: number) => `${Math.floor(ms / 60000)}:${String(Math.floor(ms / 1000) % 60).padStart(2, "0")}`;
-import { GambarScene } from "./pratinjau";
+import { GambarSampul, GambarScene } from "./pratinjau";
 import { Galat, StatusJob, sedangJalan } from "./umum";
 
 const JUDUL_MAKS = 70;
@@ -262,10 +262,10 @@ export const PilihThumbnail = ({ d, muat }: { d: DataVideo; muat: () => void }) 
           {t && (
             <div style={{ display: "flex", flexDirection: "column", gap: 6, marginTop: 8 }}>
               <span className="kecil">
-                TERSIMPAN · {t.scene.toUpperCase()} · {Math.round(t.posisi * 100)}%
+                TERSIMPAN · {t.jenis === "desain" ? `DESAIN VARIAN ${(t.varian ?? 0) + 1}` : `${(t.scene ?? "").toUpperCase()} · ${Math.round((t.posisi ?? 0) * 100)}%`}
               </span>
               <a href={`/media/${id}/${t.berkas}`} download>
-                <img src={`/media/${id}/${t.berkas}?v=${encodeURIComponent(t.dibuat)}`} alt={`Thumbnail dari scene ${t.scene}`} style={{ width: "100%", maxWidth: potret ? 200 : 360, borderRadius: 5, display: "block" }} />
+                <img src={`/media/${id}/${t.berkas}?v=${encodeURIComponent(t.dibuat)}`} alt={t.jenis === "desain" ? "Thumbnail desain" : `Thumbnail dari scene ${t.scene}`} style={{ width: "100%", maxWidth: potret ? 200 : 360, borderRadius: 5, display: "block" }} />
               </a>
               <span className="mono redup" style={{ fontSize: 12 }}>
                 {t.berkas}
@@ -274,6 +274,114 @@ export const PilihThumbnail = ({ d, muat }: { d: DataVideo; muat: () => void }) 
           )}
         </div>
       </div>
+    </section>
+  );
+};
+
+const T = ATURAN.thumbnail;
+
+/** Satu varian: pratinjau langsung, sunting teks, lalu pakai sebagai thumbnail final. */
+const KartuVarian = ({ d, indeks, awal, aktif, jalan, padaPakai }: { d: DataVideo; indeks: number; awal: DesainThumbnail; aktif: boolean; jalan: boolean; padaPakai: (x: DesainThumbnail) => void }) => {
+  const [desain, setDesain] = useState(awal);
+  useEffect(() => setDesain(awal), [awal]);
+  if (!d.props) return null;
+  const kata = desain.teks.trim().split(/\s+/).filter(Boolean).length;
+  const terlalu = kata > T.teks_maks_kata || desain.teks.length > T.teks_maks_karakter;
+  const sah = DesainThumbnailSchema.safeParse(desain).success && desain.teks.trim().length > 0;
+  const ubah = (x: Partial<DesainThumbnail>) => setDesain((v) => ({ ...v, ...x }));
+  return (
+    <div style={{ display: "flex", flexDirection: "column", gap: 8, border: `2px solid ${aktif ? "var(--oranye, #FF5A1F)" : "var(--garis)"}`, borderRadius: 8, padding: 10 }}>
+      <div style={{ borderRadius: 5, overflow: "hidden" }}>
+        <GambarSampul props={d.props} desain={desain} />
+      </div>
+      <span className="kecil">
+        VARIAN {indeks + 1} · {desain.visual.jenis.toUpperCase()}
+        {aktif ? " · DIPAKAI" : ""}
+      </span>
+      {desain.ide && <span className="redup" style={{ fontSize: 13 }}>{desain.ide}</span>}
+      <label className="medan">
+        <span>
+          Teks · {kata} kata{terlalu ? ` (maksimal ${T.teks_maks_kata} kata / ${T.teks_maks_karakter} karakter)` : ""}
+        </span>
+        <input value={desain.teks} onChange={(e) => ubah({ teks: e.target.value })} aria-invalid={terlalu} />
+      </label>
+      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+        <label className="medan">
+          <span>Kata sorotan</span>
+          <input value={desain.sorot ?? ""} onChange={(e) => ubah({ sorot: e.target.value || undefined })} />
+        </label>
+        <label className="medan">
+          <span>Label</span>
+          <input value={desain.label ?? ""} maxLength={T.label_maks_karakter} onChange={(e) => ubah({ label: e.target.value || undefined })} />
+        </label>
+      </div>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+        <button type="button" className="tombol" onClick={() => ubah({ tata: desain.tata === "teks-kanan" ? "teks-kiri" : "teks-kanan" })}>
+          Teks di {desain.tata === "teks-kanan" ? "kiri" : "kanan"}
+        </button>
+        <button type="button" className="tombol utama" disabled={jalan || !sah} onClick={() => padaPakai(desain)}>
+          Pakai varian ini
+        </button>
+      </div>
+    </div>
+  );
+};
+
+/**
+ * Thumbnail desain AI: teks hook + satu fokus visual dengan gaya tema video.
+ * Pratinjau dibuat langsung di browser dengan komponen yang sama dengan render.
+ */
+export const DesainThumbnailAi = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
+  const id = d.video.id;
+  const desain = d.thumbnailDesain;
+  const t = d.thumbnail;
+  const [galat, setGalat] = useState<string | null>(null);
+  const jalan = sedangJalan(d.jobs, ["thumbnail-desain", "thumbnail"]);
+  if (!d.props) return null;
+  const potret = d.ide.format === "9:16";
+  const job = async (jenis: string, masukan: Record<string, unknown> = {}) => {
+    setGalat(null);
+    try {
+      await minta(`/api/video/${id}/job`, { body: { jenis, masukan } });
+    } catch (e) {
+      setGalat(e instanceof Error ? e.message : String(e));
+    }
+    muat();
+  };
+
+  return (
+    <section className="blok" aria-labelledby="judul-desain-thumbnail">
+      <div className="blok-kepala">
+        <h2 id="judul-desain-thumbnail" style={{ fontSize: 16 }}>
+          Thumbnail desain
+        </h2>
+        <span className="kecil">AI · GAYA TEMA VIDEO{potret ? "" : " · 1280×720"}</span>
+      </div>
+      <StatusJob jobs={d.jobs} jenis={["thumbnail-desain", "thumbnail"]} padaUlang={muat} />
+      {galat && <Galat pesan={galat} />}
+      <p className="redup" style={{ margin: "0 0 12px", fontSize: 14 }}>
+        AI menulis {T.jumlah_varian} varian teks hook (maksimal {T.teks_maks_kata} kata) dengan satu fokus visual: maskot, ikon, atau scene video. Sunting teksnya bila perlu, lalu pakai satu sebagai thumbnail.
+      </p>
+      <span>
+        <button type="button" className={desain ? "tombol" : "tombol utama"} disabled={jalan} onClick={() => job("thumbnail-desain")}>
+          {desain ? "Desain ulang dengan AI" : "Desain dengan AI"}
+        </button>
+      </span>
+      {desain && (
+        <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${potret ? 220 : 320}px, 1fr))`, gap: 12, marginTop: 14 }}>
+          {desain.varian.map((v, i) => (
+            <KartuVarian
+              key={`${desain.dibuat}-${i}`}
+              d={d}
+              indeks={i}
+              awal={v}
+              aktif={t?.jenis === "desain" && t.varian === i}
+              jalan={jalan}
+              padaPakai={(x) => job("thumbnail", { varian: i, desain: x })}
+            />
+          ))}
+        </div>
+      )}
     </section>
   );
 };

@@ -462,7 +462,8 @@ export const eksporSrt = (folder: string, o: { rasio?: RasioId } = {}) => {
   return { berkas, nama, jumlah, rasio: props.rasio, perkiraan: props.transkrip.perkiraan };
 };
 
-export type ThumbnailJson = { scene: string; posisi: number; rasio: RasioId; berkas: string; dibuat: string };
+/** Thumbnail tersimpan: cuplikan frame scene, atau desain sampul (lihat thumbnail.ts). */
+export type ThumbnailJson = { jenis?: "scene" | "desain"; scene?: string; posisi?: number; varian?: number; rasio: RasioId; berkas: string; dibuat: string };
 
 export const bacaThumbnail = (folder: string): ThumbnailJson | null => {
   const f = path.join(folder, "05-render", "thumbnail.json");
@@ -495,7 +496,7 @@ export const buatThumbnail = async (folder: string, o: Pelapor & { scene: string
     { log: o.log },
   );
   rmSync(berkasProps, { force: true });
-  const t: ThumbnailJson = { scene: o.scene, posisi, rasio: props.rasio, berkas: `05-render/${nama}`, dibuat: new Date().toISOString() };
+  const t: ThumbnailJson = { jenis: "scene", scene: o.scene, posisi, rasio: props.rasio, berkas: `05-render/${nama}`, dibuat: new Date().toISOString() };
   writeFileSync(path.join(folderRender, "thumbnail.json"), JSON.stringify(t, null, 2) + "\n");
   o.progres?.(1, "Selesai");
   return t;

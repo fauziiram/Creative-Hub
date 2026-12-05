@@ -8,6 +8,8 @@ import {
   prosesTts,
   SUARA_TTS,
   buatThumbnail,
+  pakaiDesainThumbnail,
+  tahapDesainThumbnail,
   asetTurunan,
   KONTEN,
   konteksBawaan,
@@ -28,10 +30,10 @@ import {
 import type { RasioId } from "@creative-hub/core";
 import type { Indeks } from "./indeks";
 
-export const JENIS_JOB = ["alur", "naskah", "revisi", "storyboard", "aset", "suara", "transkripsi-mentah", "render", "metadata", "thumbnail", "aset-turunan", "tts"] as const;
+export const JENIS_JOB = ["alur", "naskah", "revisi", "storyboard", "aset", "suara", "transkripsi-mentah", "render", "metadata", "thumbnail", "thumbnail-desain", "aset-turunan", "tts"] as const;
 export type JenisJob = (typeof JENIS_JOB)[number];
 
-type Masukan = { indeks?: number; instruksi?: string; scene?: string; ulang?: boolean; model?: string; paksa?: boolean; rekaman?: string; rasio?: RasioId; draf?: boolean; perBagian?: boolean; bagianDetik?: number; posisi?: number; suara?: string; kecepatan?: number };
+type Masukan = { indeks?: number; instruksi?: string; scene?: string; ulang?: boolean; model?: string; paksa?: boolean; rekaman?: string; rasio?: RasioId; draf?: boolean; perBagian?: boolean; bagianDetik?: number; posisi?: number; suara?: string; kecepatan?: number; varian?: number; desain?: unknown };
 type Pelaksana = (folder: string, m: Masukan, lapor: Required<Pelapor>, konteks: () => Konteks) => Promise<unknown>;
 
 const PELAKSANA: Record<JenisJob, Pelaksana> = {
@@ -94,7 +96,14 @@ const PELAKSANA: Record<JenisJob, Pelaksana> = {
     const { metadata } = await tahapMetadata(f, k());
     return { judul: metadata.judul };
   },
+  "thumbnail-desain": async (f, _m, l, k) => {
+    l.progres(0.1, "Mendesain thumbnail");
+    const { desain } = await tahapDesainThumbnail(f, k());
+    return { varian: desain.varian.length };
+  },
   thumbnail: async (f, m, l) => {
+    // Desain pilihan (boleh sudah disunting) dirender lewat komposisi Sampul.
+    if (typeof m.varian === "number") return pakaiDesainThumbnail(f, { ...l, varian: m.varian, desain: m.desain as never, rasio: m.rasio });
     if (!m.scene) throw new Error("Pilih scene untuk thumbnail");
     return buatThumbnail(f, { ...l, scene: m.scene, posisi: m.posisi, rasio: m.rasio });
   },
