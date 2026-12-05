@@ -242,17 +242,38 @@ export const periksaKualitas = (folder: string, tujuan: Tujuan, o: { rasio?: Ras
         t(tujuan === "render" ? "kaku" : "saran", "8.5-2", sc.join(","), `Logo ${LOGO[logo].nama} belum punya berkas dan sumber brand kit di core/src/logo`);
   });
 
-  // Lisensi aset (PRD §11). Kaku hanya jika berkasnya dipakai scene.
+  // Lisensi aset (PRD §11). Kaku hanya jika berkasnya dipakai scene atau musik latar.
   if (tujuan !== "storyboard")
     grup((t) => {
       const teksScene = JSON.stringify(k.scenes ?? []);
+      const norm = (s: string) => s.replace(/\\/g, "/").replace(/^\.\//, "");
+      const musikRel = k.video.musik ? norm(k.video.musik.berkas) : null;
       const seriAset = k.seri ? (bacaJson<{ aset: EntriAset[] }>(path.join(KONTEN, "seri", k.seri.id, "aset", "aset.json"))?.aset ?? []) : [];
-      for (const a of [...k.aset, ...seriAset]) {
+      const semuaAset = [...k.aset, ...seriAset];
+      let musikTerlaporkan = false;
+      for (const a of semuaAset) {
         const tanpaLisensi = (a.asal === "unduhan" || a.asal === "manual") && !a.lisensi;
         if (a.status === "siap" && !tanpaLisensi) continue;
-        const dipakai = a.berkas ? teksScene.includes(path.basename(a.berkas)) : false;
+        const dipakaiScene = a.berkas ? teksScene.includes(path.basename(a.berkas)) : false;
+        const dipakaiMusik = Boolean(musikRel && a.berkas && (norm(`aset/${a.berkas}`) === musikRel || norm(a.berkas) === musikRel));
+        const dipakai = dipakaiScene || dipakaiMusik;
+        if (dipakaiMusik) musikTerlaporkan = true;
         const masalah = tanpaLisensi ? "belum ada lisensinya" : `status "${a.status}"`;
         t(dipakai && tujuan === "render" ? "kaku" : "saran", "11-3", `aset/${a.id}`, `${masalah}${dipakai ? "" : " (belum dipakai scene mana pun)"}`);
+      }
+      if (k.video.musik && musikRel) {
+        const fMusik = path.join(folder, k.video.musik.berkas);
+        if (!existsSync(fMusik)) {
+          t("kaku", "8.7-9", musikRel, `Berkas musik latar tidak ditemukan: ${musikRel}`);
+        } else if (!musikTerlaporkan) {
+          const entri = semuaAset.find((a) => a.berkas && (norm(`aset/${a.berkas}`) === musikRel || norm(a.berkas) === musikRel));
+          if (!entri || (entri.asal !== "ai" && !entri.lisensi) || entri.status !== "siap") {
+            t(tujuan === "render" ? "kaku" : "saran", "8.7-9", musikRel, "Musik latar wajib dari sumber bebas royalti dengan lisensi tercatat di aset/aset.json");
+          }
+        }
+        if (k.video.musik.ducking_db < ATURAN.musik.ducking_min_db || k.video.musik.ducking_db > ATURAN.musik.ducking_maks_db) {
+          t("saran", "8.7-9", musikRel, `Ducking musik ${k.video.musik.ducking_db} dB; anjuran PRD 15–20 dB saat narasi`);
+        }
       }
     });
 
@@ -338,6 +359,14 @@ export const setujui = (folder: string, tahap: TahapGerbang, o: { terimaUsang?: 
       tolakUsang("alur");
       tolakUsang("naskah");
       aturKunci(folder, true);
+      // Naskah tulisan tangan atau dari rekaman tanpa alur: setujui gerbang alur agar pipeline lanjut ke storyboard.
+      if (!k.ada.alur) {
+        const v2 = bacaVideo(folder);
+        if (v2.gerbang.alur?.status !== "disetujui") {
+          v2.gerbang.alur = { ...v2.gerbang.alur, status: "disetujui", pada };
+          tulisVideo(folder, v2);
+        }
+      }
       return;
     }
     case "storyboard": {

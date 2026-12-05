@@ -18,7 +18,7 @@ import {
   type Ide,
   type NaskahLlm,
 } from "../llm/skills";
-import { BibleSchema, SceneSchema, VideoPropsSchema, type Scene } from "../schema";
+import { BibleSchema, SceneSchema, VideoPropsSchema, type MusikLatar, type Scene } from "../schema";
 import { TEMPLATE_IDS, type TemplateId } from "../library";
 import { KONTEN, ROOT } from "./proyek";
 import { periksaSintaks, tokenKode } from "./kode";
@@ -126,6 +126,7 @@ export type VideoJson = {
   judul: string;
   seri?: string;
   ide: Ide & { sensitif?: boolean } & Record<string, unknown>;
+  musik?: MusikLatar;
   tahap_aktif: string;
   gerbang: Record<string, Gerbang>;
   jejak?: Jejak;

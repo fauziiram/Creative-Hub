@@ -80,3 +80,46 @@ export const perkiraanTranskrip = (kalimatTeks: string[], kpd: number) => {
     kalimat,
   };
 };
+
+export type BagianRender = { indeks: number; frame_mulai: number; frame_selesai: number; scene_ids: string[] };
+
+/**
+ * Membagi rentang frame video panjang menjadi beberapa bagian di batas scene
+ * (atau dipecah lagi jika satu scene melampaui batas frame) untuk PRD F28.
+ */
+export const bagiRender = (waktu: WaktuScene[], totalFrame: number, maksFrameBagian: number): BagianRender[] => {
+  if (totalFrame <= 0) return [];
+  const maks = Math.max(1, Math.floor(maksFrameBagian));
+  if (totalFrame <= maks || !waktu.length) {
+    return [{ indeks: 0, frame_mulai: 0, frame_selesai: totalFrame - 1, scene_ids: waktu.map((w) => w.scene.id) }];
+  }
+
+  // Kelompokkan scene berurutan yang muat di dalam maksFrameBagian.
+  const kelompok: { frame_mulai: number; frame_selesai: number; scene_ids: string[] }[] = [];
+  for (let i = 0; i < waktu.length; i++) {
+    const w = waktu[i];
+    const mulai = i === 0 ? 0 : Math.min(totalFrame - 1, Math.max(0, w.mulai_frame));
+    const selesai = i === waktu.length - 1 ? totalFrame - 1 : Math.min(totalFrame - 1, Math.max(mulai, waktu[i + 1].mulai_frame - 1));
+    const akhirKelompok = kelompok[kelompok.length - 1];
+    if (akhirKelompok && selesai - akhirKelompok.frame_mulai + 1 <= maks) {
+      akhirKelompok.frame_selesai = selesai;
+      akhirKelompok.scene_ids.push(w.scene.id);
+    } else {
+      kelompok.push({ frame_mulai: mulai, frame_selesai: selesai, scene_ids: [w.scene.id] });
+    }
+  }
+
+  // Pecah kelompok yang lebih panjang dari maksFrameBagian (misalnya satu scene sangat panjang).
+  const hasil: BagianRender[] = [];
+  for (const k of kelompok) {
+    for (let f = k.frame_mulai; f <= k.frame_selesai; f += maks) {
+      hasil.push({
+        indeks: hasil.length,
+        frame_mulai: f,
+        frame_selesai: Math.min(k.frame_selesai, f + maks - 1),
+        scene_ids: k.scene_ids,
+      });
+    }
+  }
+  return hasil;
+};

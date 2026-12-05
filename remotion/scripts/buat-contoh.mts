@@ -2,7 +2,8 @@
 // audio). Di tahap suara, waktu kata datang dari rekaman lewat Whisper.
 //
 // Jalankan: npm run contoh:buat
-import { writeFileSync } from "node:fs";
+import { mkdirSync, writeFileSync } from "node:fs";
+import path from "node:path";
 import { fileURLToPath } from "node:url";
 import {
   formatHasil,
@@ -56,6 +57,7 @@ const tulis = (nama: string, masukan: VideoPropsMasukan) => {
   const props = VideoPropsSchema.parse(masukan);
   const hasil = periksaVideo(props, RASIO[props.rasio].fps);
   const tujuan = fileURLToPath(new URL(`../src/data/${nama}.json`, import.meta.url));
+  mkdirSync(path.dirname(tujuan), { recursive: true });
   writeFileSync(tujuan, JSON.stringify(masukan, null, 2) + "\n");
   console.log(`\nDitulis: src/data/${nama}.json · ${props.transkrip.kata.length} kata, ${props.scenes.length} scene, ${(props.transkrip.audio.durasi_ms / 1000).toFixed(1)} detik`);
   console.log(formatHasil(hasil));

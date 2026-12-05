@@ -5,8 +5,11 @@
 import { createHash } from "node:crypto";
 import { existsSync, readdirSync, readFileSync, statSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { ATURAN } from "../config/aturan";
+import { MusikLatarSchema } from "../schema";
 import { TEMA } from "../tema";
 import { bacaKeadaan, type EntriAset, type Keadaan } from "./gerbang";
+import { bacaVideo, tulisVideo } from "./produksi";
 import { KONTEN } from "./proyek";
 
 // ---------- Aset di folder ----------
@@ -58,6 +61,52 @@ export const daftarkanAset = (folderAset: string) => {
   return { baru, berubah };
 };
 
+/** Melengkapi lisensi/sumber aset di aset/aset.json dan menandainya siap bila lisensi terisi. */
+export const lengkapiAset = (folderAset: string, kunci: string, o: { lisensi?: string; sumber?: string; catatan?: string }) => {
+  daftarkanAset(folderAset);
+  const fDaftar = path.join(folderAset, "aset.json");
+  const daftar: EntriAset[] = existsSync(fDaftar) ? (JSON.parse(readFileSync(fDaftar, "utf8")).aset ?? []) : [];
+  const norm = (s: string) => s.replace(/\\/g, "/").replace(/^\.\//, "").replace(/^aset\//, "");
+  const target = daftar.find((a) => a.id === kunci || (a.berkas && norm(a.berkas) === norm(kunci)));
+  if (!target) throw new Error(`Aset "${kunci}" tidak ditemukan di aset/aset.json`);
+  if (o.lisensi !== undefined) target.lisensi = o.lisensi.trim() || null;
+  if (o.sumber !== undefined) target.sumber = o.sumber.trim() || null;
+  if (o.catatan !== undefined) target.catatan = o.catatan.trim() || undefined;
+  target.status = target.lisensi || target.asal === "ai" ? "siap" : "perlu dilengkapi";
+  writeFileSync(fDaftar, JSON.stringify({ aset: daftar }, null, 2) + "\n");
+  return target;
+};
+
+/** Mengatur atau menghapus musik latar video beserta ducking dan lisensinya (PRD F27, §8.7-9). */
+export const aturMusik = (
+  folder: string,
+  o: { berkas: string; volume_db?: number; ducking_db?: number; lisensi?: string; sumber?: string } | null,
+) => {
+  const v = bacaVideo(folder);
+  if (!o) {
+    delete v.musik;
+    tulisVideo(folder, v);
+    return null;
+  }
+  const abs = path.isAbsolute(o.berkas) ? path.resolve(o.berkas) : path.resolve(folder, o.berkas);
+  const rel = path.relative(folder, abs).replace(/\\/g, "/");
+  if (rel.startsWith("..") || path.isAbsolute(rel)) throw new Error("Berkas musik harus berada di dalam folder video");
+  if (!existsSync(abs) || !statSync(abs).isFile()) throw new Error(`Berkas musik tidak ditemukan: ${rel}`);
+  if (!/\.(wav|mp3|m4a|aac|flac|ogg|opus|webm)$/i.test(abs)) throw new Error("Format musik harus WAV, MP3, M4A, AAC, FLAC, OGG, OPUS, atau WEBM");
+  daftarkanAset(path.join(folder, "aset"));
+  if (rel.startsWith("aset/") && (o.lisensi !== undefined || o.sumber !== undefined)) {
+    lengkapiAset(path.join(folder, "aset"), rel, { lisensi: o.lisensi, sumber: o.sumber });
+  }
+  const musik = MusikLatarSchema.parse({
+    berkas: rel,
+    volume_db: o.volume_db ?? v.musik?.volume_db ?? ATURAN.musik.volume_db,
+    ducking_db: o.ducking_db ?? v.musik?.ducking_db ?? ATURAN.musik.ducking_db,
+  });
+  v.musik = musik;
+  tulisVideo(folder, v);
+  return musik;
+};
+
 // ---------- Langkah berikutnya ----------
 export type Langkah = { tahap: string; keterangan: string; perintah?: string };
 
@@ -66,11 +115,15 @@ const hub = (k: Keadaan, perintah: string, ...arg: string[]) => `npm run hub -- 
 export const langkahBerikut = (k: Keadaan): Langkah => {
   const g = k.video.gerbang;
   const usang = (t: string) => k.usang.filter((u) => u.tahap === t);
-  if (!k.ada.alur) return { tahap: "01 Ide", keterangan: "Susun alur dari ide", perintah: hub(k, "alur") };
-  if (usang("alur").length) return { tahap: "02 Naskah", keterangan: "Ide berubah. Susun ulang alur", perintah: hub(k, "alur") };
+  const adaMentah = existsSync(path.join(k.folder, "04-suara", "transkrip-mentah.json"));
+  if (!k.ada.alur && !k.ada.naskah) return { tahap: "01 Ide", keterangan: "Susun alur dari ide (atau mulai dari rekaman)", perintah: hub(k, "alur") };
+  if (k.ada.alur && usang("alur").length) return { tahap: "02 Naskah", keterangan: "Ide berubah. Susun ulang alur", perintah: hub(k, "alur") };
   if (!k.ada.naskah) return { tahap: "02 Naskah", keterangan: "Tinjau 02-naskah/alur.json, lalu tulis naskah", perintah: hub(k, "naskah") };
-  if (usang("naskah").length) return { tahap: "02 Naskah", keterangan: "Alur berubah setelah naskah ditulis. Tulis ulang naskah", perintah: hub(k, "naskah") };
-  if (!k.terkunci) return { tahap: "02 Naskah", keterangan: "Tinjau naskah.md dan catatan-naskah.md, revisi kalau perlu, lalu kunci", perintah: hub(k, "kunci") };
+  if (k.ada.alur && usang("naskah").length) return { tahap: "02 Naskah", keterangan: "Alur berubah setelah naskah ditulis. Tulis ulang naskah", perintah: hub(k, "naskah") };
+  if (!k.terkunci)
+    return adaMentah
+      ? { tahap: "02 Naskah", keterangan: "Koreksi naskah dari rekaman, lalu kunci & selaraskan", perintah: hub(k, "terima-transkrip") }
+      : { tahap: "02 Naskah", keterangan: "Tinjau naskah.md dan catatan-naskah.md, revisi kalau perlu, lalu kunci", perintah: hub(k, "kunci") };
   if (!k.ada.storyboard) return { tahap: "03 Storyboard", keterangan: "Pecah naskah menjadi scene", perintah: hub(k, "storyboard") };
   if (k.butuhAset.length) return { tahap: "03 Storyboard", keterangan: `${k.butuhAset.length} scene butuh data aset`, perintah: hub(k, "aset") };
   if (k.perluCek.length) return { tahap: "03 Storyboard", keterangan: `${k.perluCek.length} aset perlu kamu cek`, perintah: hub(k, "cek-aset") };

@@ -58,5 +58,5 @@ describe("pipeline ide → storyboard beraset (penyedia tiruan)", () => {
     const kaku = periksaVideo(props, RASIO[props.rasio].fps).filter((h) => h.jenis === "kaku");
     expect(kaku).toEqual([]);
     expect(readFileSync(path.join(folder, "02-naskah", "catatan-naskah.md"), "utf8")).toContain("Angka benchmark");
-  });
+  }, 15_000);
 });

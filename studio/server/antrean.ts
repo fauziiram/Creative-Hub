@@ -20,6 +20,7 @@ import {
   tahapMetadata,
   tahapNaskah,
   tahapStoryboard,
+  transkripsiTanpaNaskah,
   tulisRingkasan,
   type Konteks,
   type Pelapor,
@@ -27,10 +28,10 @@ import {
 import type { RasioId } from "@creative-hub/core";
 import type { Indeks } from "./indeks";
 
-export const JENIS_JOB = ["alur", "naskah", "revisi", "storyboard", "aset", "suara", "render", "metadata", "thumbnail", "aset-turunan", "tts"] as const;
+export const JENIS_JOB = ["alur", "naskah", "revisi", "storyboard", "aset", "suara", "transkripsi-mentah", "render", "metadata", "thumbnail", "aset-turunan", "tts"] as const;
 export type JenisJob = (typeof JENIS_JOB)[number];
 
-type Masukan = { indeks?: number; instruksi?: string; scene?: string; ulang?: boolean; model?: string; paksa?: boolean; rekaman?: string; rasio?: RasioId; draf?: boolean; posisi?: number; suara?: string; kecepatan?: number };
+type Masukan = { indeks?: number; instruksi?: string; scene?: string; ulang?: boolean; model?: string; paksa?: boolean; rekaman?: string; rasio?: RasioId; draf?: boolean; perBagian?: boolean; bagianDetik?: number; posisi?: number; suara?: string; kecepatan?: number };
 type Pelaksana = (folder: string, m: Masukan, lapor: Required<Pelapor>, konteks: () => Konteks) => Promise<unknown>;
 
 const PELAKSANA: Record<JenisJob, Pelaksana> = {
@@ -76,6 +77,14 @@ const PELAKSANA: Record<JenisJob, Pelaksana> = {
     if (!tersimpan) throw Object.assign(new Error(`Kecocokan rekaman ${(laporan.skor * 100).toFixed(0)}%, di bawah ${laporan.batas * 100}%. Transkrip tidak disimpan.`), { hasil: { skor: laporan.skor } });
     return { skor: laporan.skor };
   },
+  "transkripsi-mentah": async (f, m, l) => {
+    const { kalimat, versi } = await transkripsiTanpaNaskah(f, {
+      ...l,
+      model: m.model as never,
+      rekaman: typeof m.rekaman === "string" ? path.join(f, "04-suara", path.basename(m.rekaman)) : undefined,
+    });
+    return { kalimat, versi };
+  },
   tts: async (f, m, l) => {
     const { laporan } = await prosesTts(f, { ...l, suara: typeof m.suara === "string" && SUARA_TTS.includes(m.suara as never) ? m.suara : undefined, kecepatan: typeof m.kecepatan === "number" ? m.kecepatan : undefined });
     return { durasi_ms: laporan.durasi_ms, karakter: laporan.tts.karakter };
@@ -97,8 +106,8 @@ const PELAKSANA: Record<JenisJob, Pelaksana> = {
   },
   render: async (f, m, l) => {
     try {
-      const { berkas, draf } = await renderVideo(f, { ...l, rasio: m.rasio, draf: m.draf });
-      return { berkas: path.relative(f, berkas).replace(/\\/g, "/"), draf };
+      const { berkas, draf, jumlahBagian } = await renderVideo(f, { ...l, rasio: m.rasio, draf: m.draf, perBagian: m.perBagian, bagianDetik: m.bagianDetik, ulang: m.ulang });
+      return { berkas: path.relative(f, berkas).replace(/\\/g, "/"), draf, jumlahBagian };
     } catch (e) {
       if (e instanceof RenderDitolak) throw Object.assign(new Error(e.message), { hasil: { qc: e.laporan } });
       throw e;

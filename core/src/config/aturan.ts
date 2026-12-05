@@ -34,9 +34,29 @@ export const ATURAN = {
     /** Ekor setelah kata terakhir supaya video tidak berhenti mendadak (ms). */
     ekor_ms: 700,
   },
+  render: {
+    /** Video lebih panjang dari ini (detik) dirender per bagian (PRD F28). */
+    panjang_detik: 120,
+    /** Target durasi maksimal tiap bagian render (detik). */
+    bagian_detik: 45,
+  },
   suara: {
     /** Kaku: kecocokan rekaman dengan naskah minimal (PRD §8.7-6). */
     batas_cocok: 0.8,
+  },
+  musik: {
+    /** Volume dasar musik latar saat tidak ada narasi (dB). */
+    volume_db: -16,
+    /** Penurunan saat narasi aktif (dB, PRD §8.7-9: 15–20 dB). */
+    ducking_db: 18,
+    ducking_min_db: 15,
+    ducking_maks_db: 20,
+    /** Jeda singkat antar kata yang tetap dianggap narasi aktif (ms). */
+    tahan_ms: 400,
+    /** Durasi transisi volume (ms). */
+    ramp_ms: 180,
+    /** Fade out di akhir video (ms). */
+    fade_akhir_ms: 500,
   },
   metadata: {
     /** Judul di atas ini terpotong di daftar video YouTube. */

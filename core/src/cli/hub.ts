@@ -15,9 +15,11 @@ import { buatStill, buatThumbnail, jalankanRemotion, prosesSuara, renderVideo, R
 import type { CatatanPanggilan } from "../llm/skill";
 import { ATURAN } from "../config/aturan";
 import {
+  aturMusik,
   bacaVideo,
   buatSeri,
   cekChapter,
+  eksporSrt,
   formatWaktu,
   keadaanMetadata,
   tahapMetadata,
@@ -35,6 +37,8 @@ import {
   setujui,
   TAHAP_GERBANG,
   tandaiDicek,
+  terimaTranskripTanpaNaskah,
+  transkripsiTanpaNaskah,
   tulisLaporanQc,
   tulisRingkasan,
   type TahapGerbang,
@@ -69,6 +73,13 @@ const { positionals, values } = parseArgs({
     posisi: { type: "string" },
     suara: { type: "string" },
     kecepatan: { type: "string" },
+    "per-bagian": { type: "boolean" },
+    "bagian-detik": { type: "string" },
+    lisensi: { type: "string" },
+    sumber: { type: "string" },
+    volume: { type: "string" },
+    ducking: { type: "string" },
+    hapus: { type: "boolean", default: false },
   },
 });
 const [perintah, kunci, berkasArg] = positionals;
@@ -146,9 +157,17 @@ const studio = async (p: Proyek) => {
 const render = async (p: Proyek) => {
   const draf = values.draf;
   try {
-    const { berkas, laporan } = await renderVideo(p.folder, { ...pelaporTerminal(), rasio: rasioDari(p), draf, safezone: values.safezone });
+    const { berkas, laporan, jumlahBagian } = await renderVideo(p.folder, {
+      ...pelaporTerminal(),
+      rasio: rasioDari(p),
+      draf,
+      safezone: values.safezone,
+      perBagian: values["per-bagian"],
+      bagianDetik: values["bagian-detik"] ? Number(values["bagian-detik"]) : undefined,
+      ulang: values.ulang,
+    });
     log(formatQc(laporan));
-    log(`\n✓ ${path.relative(ROOT, berkas)}`);
+    log(`\n✓ ${path.relative(ROOT, berkas)}${jumlahBagian > 1 ? ` (${jumlahBagian} bagian)` : ""}`);
     if (!draf) log(`Tonton, lalu: npm run hub -- setujui ${p.video.id} render`);
   } catch (e) {
     if (e instanceof RenderDitolak) {
@@ -157,6 +176,47 @@ const render = async (p: Proyek) => {
     }
     throw e;
   }
+};
+
+const srt = (p: Proyek) => {
+  const r = eksporSrt(p.folder, { rasio: rasioDari(p) });
+  log(`✓ ${path.relative(ROOT, r.berkas)} (${r.jumlah} baris${r.perkiraan ? ", waktu perkiraan" : ""})`);
+};
+
+const musik = (p: Proyek) => {
+  if (values.hapus) {
+    aturMusik(p.folder, null);
+    return log("✓ Musik latar dihapus.");
+  }
+  const v = bacaVideo(p.folder);
+  const berkas = berkasArg ?? v.musik?.berkas;
+  if (!berkas) return gagal(`Pemakaian: hub musik ${p.video.id} aset/manual/lagu.mp3 --lisensi "CC BY 4.0" [--sumber "..."] [--volume -16] [--ducking 18]`);
+  const m = aturMusik(p.folder, {
+    berkas,
+    volume_db: values.volume !== undefined ? Number(values.volume) : undefined,
+    ducking_db: values.ducking !== undefined ? Number(values.ducking) : undefined,
+    lisensi: values.lisensi,
+    sumber: values.sumber,
+  });
+  log(`✓ Musik latar: ${m!.berkas} (volume ${m!.volume_db} dB, ducking ${m!.ducking_db} dB).`);
+};
+
+const transkripsiMentah = async (p: Proyek) => {
+  const { kalimat, versi } = await transkripsiTanpaNaskah(p.folder, {
+    ...pelaporTerminal(),
+    rekaman: berkasArg,
+    model: values.model as typeof WHISPER_BAWAAN.model | undefined,
+  });
+  log(`\n✓ 02-naskah/naskah.md v${versi} dibuat dari rekaman (${kalimat} kalimat).`);
+  log(`Koreksi teks di 02-naskah/naskah.md, lalu: npm run hub -- terima-transkrip ${p.video.id}`);
+};
+
+const terimaTranskrip = (p: Proyek) => {
+  const { laporan, tersimpan } = terimaTranskripTanpaNaskah(p.folder, { paksa: values.paksa, log });
+  log("");
+  log(formatLaporanSelaras(laporan, BATAS_COCOK));
+  if (!tersimpan) return gagal(`Kecocokan ${(laporan.skor * 100).toFixed(0)}% di bawah ${BATAS_COCOK * 100}%. Rapikan koreksi atau pakai --paksa.`);
+  log(`\n✓ Naskah dikunci dan transkrip diselaraskan. Lanjut: npm run hub -- storyboard ${p.video.id}`);
 };
 
 /** Satu gambar per scene (di 60% durasinya) untuk ditinjau cepat tanpa render penuh. */
@@ -371,16 +431,22 @@ const BANTUAN = `Pemakaian: npm run hub -- <perintah> <video> [opsi]
   suara  <video> [rekaman]  rekaman → 04-suara/transkrip.json (Whisper + penyelarasan)
          --model <nama>     model Whisper (bawaan ${WHISPER_BAWAAN.model}): small, medium, large-v3-turbo
          --paksa            simpan transkrip walau kecocokan di bawah 80%
+  transkripsi <video> [rekaman]     mulai tanpa naskah: rekaman → draf naskah.md (F26)
+  terima-transkrip <video>          kunci naskah hasil koreksi & selaraskan ke transkrip
   tts    <video>            suara AI dari naskah terkunci → 04-suara/narasi.wav + transkrip (pengganti rekaman)
          --suara <nama>     ${SUARA_TTS.join(", ")} (bawaan TTS_SUARA di .env)
          --kecepatan 0.9    0.5–2, bawaan 1
+  musik  <video> [berkas]   atur musik latar + ducking saat narasi (F27)
+         --lisensi "..." --sumber "..." --volume -16 --ducking 18 | --hapus
   cek    <video>            pemeriksa kualitas untuk gerbang berikutnya → 05-render/laporan-qc.md
          --untuk storyboard|render|draf
   studio <video>            buka di Remotion Studio dengan audio dan data video ini
   still  <video>            satu gambar per scene ke 05-render/still/
+  srt    <video>            ekspor caption SubRip (.srt) ke 05-render/ (F21)
   thumbnail <video> --scene s03 [--posisi 0.6]   thumbnail JPEG tanpa caption ke 05-render/
   render <video>            render final (semua aturan kaku harus lolos) ke 05-render/
          --draf             render pratinjau walau gerbang belum lengkap
+         --per-bagian [--bagian-detik 45]   render per bagian lalu gabung (F28)
 
   Opsi umum: --rasio 9:16|16:9  --safezone`;
 
@@ -413,7 +479,23 @@ try {
     process.exit(perintah ? 1 : 0);
   }
   const folderVideo = cariFolderVideo(kunci);
-  const tahapAi: Record<string, (p: Proyek) => unknown> = { alur, naskah, revisi, kunci: kunci_(false), "buka-kunci": kunci_(true), storyboard, aset, metadata, turunan, status, setujui: setujui_, "cek-aset": cekAset };
+  const tahapAi: Record<string, (p: Proyek) => unknown> = {
+    alur,
+    naskah,
+    revisi,
+    kunci: kunci_(false),
+    "buka-kunci": kunci_(true),
+    storyboard,
+    aset,
+    metadata,
+    turunan,
+    status,
+    setujui: setujui_,
+    "cek-aset": cekAset,
+    musik,
+    transkripsi: transkripsiMentah,
+    "terima-transkrip": terimaTranskrip,
+  };
   // Tahap awal belum punya naskah/storyboard lengkap, jadi tidak lewat bacaProyek penuh.
   const proyekRingan = (): Proyek => ({ folder: folderVideo, video: JSON.parse(readFileSync(path.join(folderVideo, "video.json"), "utf8")), seri: null, naskah: null as never, scenes: null, transkrip: null });
   /** README.md dan langkah berikutnya selalu mengikuti isi folder, juga saat perintah gagal. */
@@ -428,7 +510,7 @@ try {
   };
   if (tahapAi[perintah]) await tahapAi[perintah](proyekRingan());
   else {
-    const aksi: Record<string, (p: Proyek) => unknown> = { suara, tts, cek, studio, still, thumbnail, render };
+    const aksi: Record<string, (p: Proyek) => unknown> = { suara, tts, cek, studio, still, srt, thumbnail, render };
     if (!aksi[perintah]) gagal(`Perintah "${perintah}" tidak dikenal.\n\n${BANTUAN}`);
     await aksi[perintah](bacaProyek(folderVideo));
   }

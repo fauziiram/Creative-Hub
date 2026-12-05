@@ -24,13 +24,17 @@ import {
 } from "@creative-hub/core";
 import {
   aturKunci,
+  aturMusik,
   bacaKeadaan,
   bacaThumbnail,
   bacaTurunan,
+  daftarkanAset,
+  eksporSrt,
   keadaanMetadata,
   keadaanTurunan,
   setujuiRenderTurunan,
   setujuiSceneTurunan,
+  terimaTranskripTanpaNaskah,
   ubahTimpaTurunan,
   ubahMetadata,
   bacaProyek,
@@ -205,8 +209,16 @@ export const dataVideo = (id: string, indeks: Indeks) => {
       laporan: bacaJson(path.join(folder, "04-suara", "laporan.json")),
       tts: (({ siap, model, suara }) => ({ siap, model, suara, pilihan: SUARA_TTS }))(infoTtsEnv()),
     },
+    musik: {
+      aktif: (k.video as { musik?: { berkas: string; volume_db: number; ducking_db: number } }).musik ?? null,
+      kandidat: k.aset.filter((a) => a.jenis === "audio"),
+    },
+    transkripMentah: {
+      ada: existsSync(path.join(folder, "04-suara", "transkrip-mentah.json")),
+    },
     qc: { storyboard: qc("storyboard"), render: qc("render") },
     render: daftarBerkas(path.join(folder, "05-render"), /\.mp4$/i).filter((f) => !f.nama.includes("-mentah")),
+    srt: daftarBerkas(path.join(folder, "05-render"), /\.srt$/i),
     metadata: keadaanMetadata(folder),
     turunan: ringkasTurunan(folder, k.video.ide.format),
     thumbnail: bacaThumbnail(folder),
@@ -481,6 +493,70 @@ export const RUTE: [string, RegExp, Penangan][] = [
       await pipeline(req, createWriteStream(tujuan));
       segarkan(k, m[1]);
       return { berkas: path.basename(tujuan) };
+    },
+  ],
+  [
+    "POST",
+    /^\/api\/video\/([^/]+)\/srt$/,
+    async (m, req, k) => {
+      const folder = folderVideo(m[1]);
+      const b = await bacaBody<{ rasio?: RasioId }>(req);
+      try {
+        const r = eksporSrt(folder, { rasio: b.rasio });
+        segarkan(k, m[1]);
+        return { nama: r.nama, jumlah: r.jumlah, rasio: r.rasio, perkiraan: r.perkiraan };
+      } catch (e) {
+        throw new GalatApi(400, e instanceof Error ? e.message : String(e));
+      }
+    },
+  ],
+  [
+    "POST",
+    /^\/api\/video\/([^/]+)\/musik-unggah$/,
+    async (m, req, k) => {
+      const folder = folderVideo(m[1]);
+      const nama = new URL(req.url ?? "", "http://x").searchParams.get("nama") ?? "musik.mp3";
+      const ext = path.extname(nama).toLowerCase();
+      if (!EKSTENSI_AUDIO.test(nama)) throw new GalatApi(400, "Format musik harus WAV, MP3, M4A, AAC, FLAC, OGG, OPUS, atau WEBM");
+      const dasar = path.basename(nama, ext).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "musik";
+      const tujuan = path.join(folder, "aset", "manual", `${dasar}${ext}`);
+      mkdirSync(path.dirname(tujuan), { recursive: true });
+      await pipeline(req, createWriteStream(tujuan));
+      daftarkanAset(path.join(folder, "aset"));
+      segarkan(k, m[1]);
+      return { berkas: `aset/manual/${dasar}${ext}` };
+    },
+  ],
+  [
+    "PUT",
+    /^\/api\/video\/([^/]+)\/musik$/,
+    async (m, req, k) => {
+      const folder = folderVideo(m[1]);
+      const b = await bacaBody<{ berkas: string; volume_db?: number; ducking_db?: number; lisensi?: string; sumber?: string } | null>(req);
+      try {
+        aturMusik(folder, b);
+      } catch (e) {
+        throw new GalatApi(400, e instanceof Error ? e.message : String(e));
+      }
+      segarkan(k, m[1]);
+      return dataVideo(m[1], k.indeks);
+    },
+  ],
+  [
+    "POST",
+    /^\/api\/video\/([^/]+)\/terima-transkrip$/,
+    async (m, req, k) => {
+      const folder = folderVideo(m[1]);
+      const b = await bacaBody<{ md?: string; paksa?: boolean }>(req);
+      try {
+        const res = terimaTranskripTanpaNaskah(folder, { md: b.md, paksa: b.paksa });
+        segarkan(k, m[1]);
+        if (!res.tersimpan) throw new GalatApi(409, `Kecocokan ${(res.laporan.skor * 100).toFixed(0)}% di bawah ${res.laporan.batas * 100}%. Rapikan koreksi atau klik Pakai saja.`, { skor: res.laporan.skor });
+        return dataVideo(m[1], k.indeks);
+      } catch (e) {
+        if (e instanceof GalatApi) throw e;
+        throw new GalatApi(400, e instanceof Error ? e.message : String(e));
+      }
     },
   ],
   ["GET", /^\/api\/job\/(\d+)$/, (m, _r, k) => k.indeks.job.ambil(Number(m[1])) ?? null],

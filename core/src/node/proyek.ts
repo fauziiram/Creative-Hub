@@ -5,7 +5,7 @@ import { z } from "zod";
 import { RASIO_IDS, type RasioId } from "../config/rasio";
 import { perkiraanTranskrip } from "../lib/waktu";
 import { bacaNaskah, teksKalimat, type Naskah } from "../naskah";
-import { BibleSchema, SceneSchema, TranskripSchema, VideoPropsSchema, type Transkrip, type VideoProps } from "../schema";
+import { BibleSchema, MusikLatarSchema, SceneSchema, TranskripSchema, VideoPropsSchema, type Transkrip, type VideoProps } from "../schema";
 
 /** Root repo Creative Hub (folder yang berisi core/, remotion/, konten/). */
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
@@ -23,6 +23,7 @@ const VideoJsonSchema = z.object({
   judul: z.string(),
   seri: z.string().optional(),
   ide: z.object({ format: z.enum(RASIO_IDS) }).loose(),
+  musik: MusikLatarSchema.optional(),
 });
 
 /** Scene di storyboard.json: seperti SceneSchema, boleh merujuk aset terpisah lewat `aset`. */
@@ -112,5 +113,6 @@ export const buatProps = (p: Proyek, o: { rasio?: RasioId; debug_safezone?: bool
     bible,
     transkrip,
     scenes,
+    ...(p.video.musik ? { musik: p.video.musik } : {}),
   });
 };

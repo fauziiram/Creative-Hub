@@ -1,6 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import type { LaporanSuara } from "@creative-hub/core/node";
-import { formatDetik, formatUkuran, minta, unggahRekaman, type DataVideo } from "../api";
+import { formatDetik, formatUkuran, minta, unggahMusik, unggahRekaman, type DataVideo } from "../api";
 import { Galat, StatusJob, Usang, sedangJalan } from "../komponen/umum";
 import { hrefTahap } from "../rute";
 
@@ -107,6 +107,12 @@ export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
   const [sumber, setSumber] = useState<"rekaman" | "tts">(laporan?.sumber === "tts" ? "tts" : "rekaman");
   const [suaraTts, setSuaraTts] = useState(laporan?.tts?.suara ?? d.suara.tts.suara);
   const [kecepatan, setKecepatan] = useState(laporan?.tts?.kecepatan ?? 1);
+  const [berkasMusik, setBerkasMusik] = useState(d.musik.aktif?.berkas ?? (d.musik.kandidat[0]?.berkas ? `aset/${d.musik.kandidat[0].berkas}` : ""));
+  const [volumeMusik, setVolumeMusik] = useState(d.musik.aktif?.volume_db ?? -16);
+  const [duckingMusik, setDuckingMusik] = useState(d.musik.aktif?.ducking_db ?? 18);
+  const [lisensiMusik, setLisensiMusik] = useState("");
+  const [sumberMusik, setSumberMusik] = useState("");
+  const [unggahM, setUnggahM] = useState<number | null>(null);
   const tts = laporan?.sumber === "tts" ? laporan.tts : undefined;
   const disetujuiSb = d.video.gerbang.storyboard?.status === "disetujui";
 
@@ -155,6 +161,38 @@ export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
     try {
       await minta(`/api/video/${id}/job`, { body: { jenis: "tts", masukan: { suara: suaraTts, kecepatan } } });
     } catch (e) {
+      setGalat(e instanceof Error ? e.message : String(e));
+    }
+    muat();
+  };
+
+  const simpanMusik = async (hapus = false) => {
+    setGalat(null);
+    try {
+      await minta(`/api/video/${id}/musik`, {
+        metode: "PUT",
+        body: hapus ? null : { berkas: berkasMusik, volume_db: volumeMusik, ducking_db: duckingMusik, lisensi: lisensiMusik || undefined, sumber: sumberMusik || undefined },
+      });
+    } catch (e) {
+      setGalat(e instanceof Error ? e.message : String(e));
+    }
+    muat();
+  };
+
+  const kirimMusik = async (f: File | undefined) => {
+    if (!f) return;
+    setGalat(null);
+    setUnggahM(0);
+    try {
+      const { berkas } = await unggahMusik(id, f, setUnggahM);
+      setUnggahM(null);
+      setBerkasMusik(berkas);
+      await minta(`/api/video/${id}/musik`, {
+        metode: "PUT",
+        body: { berkas, volume_db: volumeMusik, ducking_db: duckingMusik, lisensi: lisensiMusik || undefined, sumber: sumberMusik || undefined },
+      });
+    } catch (e) {
+      setUnggahM(null);
       setGalat(e instanceof Error ? e.message : String(e));
     }
     muat();
@@ -337,6 +375,67 @@ export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
               )}
             </section>
           )}
+
+          <section className="blok" aria-label="Musik latar">
+            <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
+              <div>
+                <h2 style={{ fontSize: 16 }}>Musik latar</h2>
+                <span className="bantuan">Opsional · otomatis turun 15–20 dB saat narasi. Wajib bebas royalti dengan lisensi tercatat untuk render final.</span>
+              </div>
+              <label className="tombol kecil" style={{ cursor: "pointer" }}>
+                {unggahM !== null ? `Mengunggah ${Math.round(unggahM * 100)}%` : "Unggah musik"}
+                <input type="file" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg,.opus,.webm" hidden disabled={unggahM !== null} onChange={(e) => void kirimMusik(e.target.files?.[0])} />
+              </label>
+            </div>
+            {(d.musik.kandidat.length > 0 || d.musik.aktif) && (
+              <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(180px, 1fr))", gap: 12 }}>
+                  <label className="medan">
+                    <span>Berkas audio</span>
+                    <select value={berkasMusik} onChange={(e) => setBerkasMusik(e.target.value)}>
+                      <option value="">Pilih audio di aset/</option>
+                      {d.musik.kandidat.map((a) => {
+                        const rel = a.berkas ? `aset/${a.berkas}` : a.id;
+                        return (
+                          <option key={a.id} value={rel}>
+                            {rel} ({a.lisensi ? a.lisensi : a.status})
+                          </option>
+                        );
+                      })}
+                    </select>
+                  </label>
+                  <label className="medan">
+                    <span>Volume dasar · {volumeMusik} dB</span>
+                    <input type="range" min={-30} max={-4} step={1} value={volumeMusik} onChange={(e) => setVolumeMusik(Number(e.target.value))} />
+                  </label>
+                  <label className="medan">
+                    <span>Ducking saat narasi · {duckingMusik} dB</span>
+                    <input type="range" min={10} max={24} step={1} value={duckingMusik} onChange={(e) => setDuckingMusik(Number(e.target.value))} />
+                  </label>
+                </div>
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(200px, 1fr))", gap: 12 }}>
+                  <label className="medan">
+                    <span>Lisensi</span>
+                    <input type="text" value={lisensiMusik} onChange={(e) => setLisensiMusik(e.target.value)} placeholder="CC BY 4.0 / Bebas royalti / Milik sendiri" />
+                  </label>
+                  <label className="medan">
+                    <span>Sumber</span>
+                    <input type="text" value={sumberMusik} onChange={(e) => setSumberMusik(e.target.value)} placeholder="URL atau nama pembuat" />
+                  </label>
+                </div>
+                <div className="aksi">
+                  <button type="button" className="tombol utama" disabled={!berkasMusik} onClick={() => void simpanMusik(false)}>
+                    {d.musik.aktif ? "Simpan setelan musik" : "Terapkan musik"}
+                  </button>
+                  {d.musik.aktif && (
+                    <button type="button" className="tombol" onClick={() => void simpanMusik(true)}>
+                      Hapus musik
+                    </button>
+                  )}
+                </div>
+              </div>
+            )}
+          </section>
         </div>
 
         <aside className="samping panel">

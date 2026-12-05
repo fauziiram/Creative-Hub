@@ -234,6 +234,16 @@ export const rentangKata = (scene: Scene, transkrip: Transkrip) => ({
   selesai: transkrip.kalimat[scene.kalimat_selesai].kata_selesai,
 });
 
+export const MusikLatarSchema = z.object({
+  /** Path relatif ke folder video, misalnya "aset/manual/lofi.mp3". */
+  berkas: z.string().min(1),
+  /** Volume dasar saat narasi hening (dB, -40..0). */
+  volume_db: z.number().min(-40).max(0).default(-16),
+  /** Penurunan tambahan saat narasi aktif (dB, PRD §8.7-9: 15–20 dB). */
+  ducking_db: z.number().min(0).max(30).default(18),
+});
+export type MusikLatar = z.infer<typeof MusikLatarSchema>;
+
 // ---------- Props komposisi video ----------
 export const VideoPropsSchema = z.object({
   judul: z.string(),
@@ -245,6 +255,7 @@ export const VideoPropsSchema = z.object({
   bible: BibleSchema,
   transkrip: TranskripSchema,
   scenes: z.array(SceneSchema).min(1),
+  musik: MusikLatarSchema.optional(),
 });
 export type VideoProps = z.infer<typeof VideoPropsSchema>;
 export type VideoPropsMasukan = z.input<typeof VideoPropsSchema>;

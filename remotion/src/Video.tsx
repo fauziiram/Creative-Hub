@@ -17,7 +17,7 @@ import { Latar } from "./components/Latar";
 import { SafeZoneOverlay } from "./components/SafeZoneOverlay";
 import { LipsyncContext } from "./lib/lipsync";
 import { useTataLetak } from "./lib/tata-letak";
-import { hitungWaktuScene, msKeFrame, totalMs, type WaktuScene } from "@creative-hub/core";
+import { hitungWaktuScene, jendelaNarasi, msKeFrame, totalMs, volumeMusikPadaMs, type WaktuScene } from "@creative-hub/core";
 import { VideoPropsSchema, type VideoProps } from "@creative-hub/core";
 import { formatHasil, periksaVideo } from "@creative-hub/core";
 import { TEMPLATE } from "./templates";
@@ -94,10 +94,12 @@ const LatarScene: React.FC<{ waktu: WaktuScene; props: VideoProps; pertama: bool
 const IntiVideo: React.FC<VideoProps & { audioData: ReturnType<typeof useAudioData> }> = ({ audioData, ...props }) => {
   const { fps } = useVideoConfig();
   const tata = useTataLetak(props.rasio);
-  const { transkrip, scenes } = props;
+  const { transkrip, scenes, musik } = props;
 
   const waktu = useMemo(() => hitungWaktuScene(scenes, transkrip, fps), [scenes, transkrip, fps]);
   const awalScene = useMemo(() => new Set(waktu.map((w) => w.kata_mulai)), [waktu]);
+  const durasiTotalMs = totalMs(transkrip);
+  const jendelaMusik = useMemo(() => (musik ? jendelaNarasi(transkrip.kata) : []), [musik, transkrip.kata]);
   const fade = msKeFrame(ATURAN.scene.transisi_ms, fps);
 
   return (
@@ -137,6 +139,21 @@ const IntiVideo: React.FC<VideoProps & { audioData: ReturnType<typeof useAudioDa
         )}
 
         {transkrip.audio.berkas && <Html5Audio src={staticFile(transkrip.audio.berkas)} />}
+        {musik && (
+          <Html5Audio
+            src={staticFile(musik.berkas)}
+            loop
+            loopVolumeCurveBehavior="extend"
+            volume={(f) =>
+              volumeMusikPadaMs((f / fps) * 1000, {
+                jendela: jendelaMusik,
+                durasi_ms: durasiTotalMs,
+                volume_db: musik.volume_db,
+                ducking_db: musik.ducking_db,
+              })
+            }
+          />
+        )}
         {props.debug_safezone && <SafeZoneOverlay tata={tata} />}
       </AbsoluteFill>
     </LipsyncContext.Provider>

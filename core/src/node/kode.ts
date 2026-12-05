@@ -26,7 +26,8 @@ export const tokenKode = async (baris: string[], bahasa: string): Promise<[strin
   const { tokens } = await codeToTokens(baris.join("\n"), {
     lang: bahasa as BundledLanguage,
     theme: "github-dark",
-    includeExplanation: true,
+    includeExplanation: "scopeName",
+    tokenizeTimeLimit: 0,
   });
   return tokens.map((barisToken) => {
     const hasil: [string, JenisToken][] = [];

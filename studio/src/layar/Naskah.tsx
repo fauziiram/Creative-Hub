@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { formatDurasi, GalatPermintaan, minta, type DataVideo } from "../api";
+import { formatDurasi, GalatPermintaan, minta, unggahRekaman, type DataVideo } from "../api";
 import { DaftarQc, Galat, StatusJob, Usang, sedangJalan } from "../komponen/umum";
 import { hrefTahap } from "../rute";
 
@@ -16,12 +16,32 @@ const TabAlur = ({ d, muat, aksi }: { d: DataVideo; muat: () => void; aksi: (f: 
 
   if (!a) {
     return (
-      <div className="kosong">
+      <div className="kosong" style={{ gap: 16 }}>
         <h2>Belum ada alur</h2>
-        <p>AI menyusun hook, poin utama, dan penutup dari idemu.</p>
-        <button type="button" className="tombol lanjut" disabled={jalan} onClick={() => aksi(() => minta(`/api/video/${d.video.id}/job`, { body: { jenis: "alur" } }))}>
-          {jalan ? "Menyusun…" : "Buat alur"} <span className="panah">→</span>
-        </button>
+        <p>AI menyusun hook, poin utama, dan penutup dari idemu, atau langsung mulai dari rekaman suara tanpa naskah.</p>
+        <div className="aksi" style={{ justifyContent: "center", flexWrap: "wrap" }}>
+          <button type="button" className="tombol lanjut" disabled={jalan} onClick={() => aksi(() => minta(`/api/video/${d.video.id}/job`, { body: { jenis: "alur" } }))}>
+            {jalan ? "Menyusun…" : "Buat alur"} <span className="panah">→</span>
+          </button>
+          <label className="tombol" style={{ cursor: "pointer" }}>
+            Unggah rekaman tanpa naskah
+            <input
+              type="file"
+              accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg,.opus,.webm"
+              hidden
+              disabled={jalan}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                void aksi(async () => {
+                  const { berkas } = await unggahRekaman(d.video.id, f, () => {});
+                  await minta(`/api/video/${d.video.id}/job`, { body: { jenis: "transkripsi-mentah", masukan: { rekaman: berkas } } });
+                });
+              }}
+            />
+          </label>
+        </div>
+        <StatusJob jobs={d.jobs} jenis={["alur", "transkripsi-mentah"]} padaUlang={muat} />
       </div>
     );
   }
@@ -112,9 +132,29 @@ const TabNaskah = ({ d, muat, aksi }: { d: DataVideo; muat: () => void; aksi: (f
   const jalan = sedangJalan(d.jobs, ["naskah", "revisi"]);
   if (!n) {
     return (
-      <div className="kosong">
+      <div className="kosong" style={{ gap: 16 }}>
         <h2>Belum ada naskah</h2>
-        <p>{d.alur ? "Tinjau alurnya dulu, lalu minta AI menulis naskah." : "Buat alur dulu dari idemu."}</p>
+        <p>{d.alur ? "Tinjau alurnya dulu, lalu minta AI menulis naskah." : "Buat alur dulu dari idemu, atau unggah rekaman suara tanpa naskah."}</p>
+        {!d.alur && (
+          <label className="tombol" style={{ cursor: "pointer" }}>
+            Unggah rekaman tanpa naskah
+            <input
+              type="file"
+              accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg,.opus,.webm"
+              hidden
+              disabled={jalan}
+              onChange={(e) => {
+                const f = e.target.files?.[0];
+                if (!f) return;
+                void aksi(async () => {
+                  const { berkas } = await unggahRekaman(d.video.id, f, () => {});
+                  await minta(`/api/video/${d.video.id}/job`, { body: { jenis: "transkripsi-mentah", masukan: { rekaman: berkas } } });
+                });
+              }}
+            />
+          </label>
+        )}
+        <StatusJob jobs={d.jobs} jenis={["naskah", "transkripsi-mentah"]} padaUlang={muat} />
       </div>
     );
   }
@@ -261,6 +301,7 @@ const TabNaskah = ({ d, muat, aksi }: { d: DataVideo; muat: () => void; aksi: (f
 export const Naskah = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
   const [tab, setTab] = useState<"alur" | "naskah">(d.naskah ? "naskah" : "alur");
   const [galat, setGalat] = useState<{ pesan: string; hasil?: { aturan: string; jenis: "kaku" | "saran"; artefak: string; pesan: string }[] } | null>(null);
+  const [skorKurang, setSkorKurang] = useState<number | null>(null);
   useEffect(() => {
     if (d.naskah && !sedangJalan(d.jobs, ["naskah"])) setTab((t) => t);
   }, [d.naskah, d.jobs]);
@@ -275,10 +316,13 @@ export const Naskah = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
 
   const aksi = async (f: () => Promise<unknown>) => {
     setGalat(null);
+    setSkorKurang(null);
     try {
       await f();
     } catch (e) {
       setGalat({ pesan: e instanceof Error ? e.message : String(e), hasil: e instanceof GalatPermintaan ? e.data?.hasil : undefined });
+      const skor = e instanceof GalatPermintaan ? (e.data as { skor?: number } | undefined)?.skor : undefined;
+      if (typeof skor === "number") setSkorKurang(skor);
     }
     muat();
   };
@@ -310,7 +354,17 @@ export const Naskah = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
               </div>
             </div>
           )}
-          {n && !n.terkunci && (
+          {n && !n.terkunci && d.transkripMentah?.ada && (
+            <button
+              type="button"
+              className="tombol lanjut"
+              disabled={sedangJalan(d.jobs, ["naskah", "revisi", "transkripsi-mentah"])}
+              onClick={() => aksi(() => minta(`/api/video/${d.video.id}/terima-transkrip`, { body: {} }))}
+            >
+              Kunci naskah &amp; selaraskan rekaman <span className="panah">→</span>
+            </button>
+          )}
+          {n && !n.terkunci && !d.transkripMentah?.ada && (
             <button type="button" className="tombol lanjut" disabled={sedangJalan(d.jobs, ["naskah", "revisi"])} onClick={() => aksi(() => minta(`/api/video/${d.video.id}/setujui`, { body: { tahap: "naskah" } }))}>
               Setujui dan kunci naskah <span className="panah">→</span>
             </button>
@@ -328,6 +382,17 @@ export const Naskah = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
         </div>
       </header>
       {galat && (galat.hasil?.length ? <DaftarQc judul={galat.pesan} hasil={galat.hasil} /> : <Galat pesan={galat.pesan} />)}
+      {skorKurang !== null && (
+        <div className="pesan peringatan" style={{ marginBottom: 16 }}>
+          <strong>Kecocokan dengan rekaman {Math.round(skorKurang * 100)}%</strong>
+          <span>Kamu mengubah cukup banyak kata dari hasil Whisper. Lanjutkan kalau kamu yakin teks ini sudah benar.</span>
+          <span>
+            <button type="button" className="tombol kecil" onClick={() => aksi(() => minta(`/api/video/${d.video.id}/terima-transkrip`, { body: { paksa: true } }))}>
+              Pakai saja
+            </button>
+          </span>
+        </div>
+      )}
       <div className="tab" role="tablist" aria-label="Alur dan naskah">
         <button type="button" role="tab" aria-selected={tab === "alur"} onClick={() => setTab("alur")}>
           <span className={`titik ${d.video.gerbang.alur?.status === "disetujui" ? "hijau" : d.alur ? "oranye" : ""}`} />

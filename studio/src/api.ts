@@ -74,11 +74,11 @@ export const useData = <T>(url: string | null, o: { selama?: (d: T) => boolean; 
 
 export const jobAktif = (jobs: Job[]) => jobs.filter((j) => j.status === "antre" || j.status === "jalan");
 
-/** Mengunggah rekaman sebagai body mentah, dengan progres. */
-export const unggahRekaman = (video: string, berkas: File, progres: (x: number) => void) =>
+/** Mengunggah rekaman atau musik sebagai body mentah, dengan progres. */
+const unggahBerkas = (url: string, berkas: File, progres: (x: number) => void) =>
   new Promise<{ berkas: string }>((resolve, reject) => {
     const x = new XMLHttpRequest();
-    x.open("POST", `/api/video/${video}/rekaman?nama=${encodeURIComponent(berkas.name)}`);
+    x.open("POST", url);
     x.upload.onprogress = (e) => e.lengthComputable && progres(e.loaded / e.total);
     x.onload = () => {
       const isi = x.responseText ? JSON.parse(x.responseText) : null;
@@ -89,6 +89,12 @@ export const unggahRekaman = (video: string, berkas: File, progres: (x: number) 
     x.send(berkas);
   });
 
+export const unggahRekaman = (video: string, berkas: File, progres: (x: number) => void) =>
+  unggahBerkas(`/api/video/${video}/rekaman?nama=${encodeURIComponent(berkas.name)}`, berkas, progres);
+
+export const unggahMusik = (video: string, berkas: File, progres: (x: number) => void) =>
+  unggahBerkas(`/api/video/${video}/musik-unggah?nama=${encodeURIComponent(berkas.name)}`, berkas, progres);
+
 export const NAMA_JOB: Record<string, string> = {
   alur: "Menyusun alur",
   naskah: "Menulis naskah",
@@ -96,6 +102,7 @@ export const NAMA_JOB: Record<string, string> = {
   storyboard: "Menyusun storyboard",
   aset: "Membuat aset",
   suara: "Memproses rekaman",
+  "transkripsi-mentah": "Mentranskripsi rekaman",
   render: "Render",
   metadata: "Menulis metadata",
   thumbnail: "Membuat thumbnail",

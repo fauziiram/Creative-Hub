@@ -262,3 +262,63 @@ export const formatLaporanSelaras = (l: LaporanSelaras, batas = 0.8) => {
   if (lemah.length) baris.push(`Kalimat yang lemah: ${lemah.map((k) => `#${k.i} (${Math.round(k.skor * 100)}%)`).join(", ")}`);
   return baris.join("\n");
 };
+
+/** Menyusun draf naskah Markdown dari kata berwaktu hasil Whisper (PRD F26). */
+export const drafNaskahDariKata = (
+  kata: KataWhisper[],
+  o: { jedaKalimatMs?: number; jedaBagianMs?: number; maksKataKalimat?: number; versi?: number } = {},
+): { kalimat: string[]; md: string } => {
+  const bersih = kata.filter((k) => k.teks.trim().length > 0);
+  if (!bersih.length) throw new Error("Transkrip Whisper kosong; tidak ada kata yang dikenali.");
+  const jedaKalimat = o.jedaKalimatMs ?? 550;
+  const jedaBagian = o.jedaBagianMs ?? 1200;
+  const maksKata = o.maksKataKalimat ?? 15;
+
+  const kalimat: string[] = [];
+  const batasBagian: number[] = [0];
+  let sekarang: string[] = [];
+  let kalimatDiBagian = 0;
+
+  const tutupKalimat = () => {
+    if (!sekarang.length) return;
+    let teks = sekarang.join(" ").trim();
+    teks = teks[0].toUpperCase() + teks.slice(1);
+    if (!/[.!?]$/.test(teks)) teks += ".";
+    kalimat.push(teks);
+    sekarang = [];
+    kalimatDiBagian++;
+  };
+
+  for (let i = 0; i < bersih.length; i++) {
+    const k = bersih[i];
+    const t = k.teks.trim();
+    if (i > 0 && sekarang.length === 0) {
+      const jeda = k.mulai_ms - bersih[i - 1].selesai_ms;
+      if (jeda >= jedaBagian || kalimatDiBagian >= 4) {
+        batasBagian.push(kalimat.length);
+        kalimatDiBagian = 0;
+      }
+    }
+    sekarang.push(t);
+    const akhirTanda = /[.!?]$/.test(t);
+    const berikut = bersih[i + 1];
+    const jedaBerikut = berikut ? berikut.mulai_ms - k.selesai_ms : 0;
+    if (akhirTanda || jedaBerikut >= jedaKalimat || sekarang.length >= maksKata || !berikut) {
+      tutupKalimat();
+    }
+  }
+
+  const bagian: { judul: string; teks: string }[] = [];
+  for (let bi = 0; bi < batasBagian.length; bi++) {
+    const dari = batasBagian[bi];
+    const sampai = bi + 1 < batasBagian.length ? batasBagian[bi + 1] : kalimat.length;
+    const isi = kalimat.slice(dari, sampai);
+    if (!isi.length) continue;
+    const judul = bi === 0 ? "Pembuka" : bi === batasBagian.length - 1 && batasBagian.length > 2 ? "Penutup" : `Bagian ${bi + 1}`;
+    bagian.push({ judul, teks: isi.join(" ") });
+  }
+
+  const versi = o.versi ?? 1;
+  const md = `---\nversi: ${versi}\nterkunci: false\n---\n` + bagian.map((b) => `\n## ${b.judul}\n${b.teks}\n`).join("");
+  return { kalimat, md };
+};

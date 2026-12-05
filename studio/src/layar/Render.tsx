@@ -12,6 +12,7 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
   const id = d.video.id;
   const pemutar = useRef<PlayerRef>(null);
   const [galat, setGalat] = useState<{ pesan: string; hasil?: HasilQc[] } | null>(null);
+  const [perBagian, setPerBagian] = useState(false);
   const rasio = d.ide.format;
   const jalan = sedangJalan(d.jobs, ["render"]);
   const g = d.video.gerbang;
@@ -37,7 +38,8 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
     }
     muat();
   };
-  const render = (draf: boolean) => aksi(() => minta(`/api/video/${id}/job`, { body: { jenis: "render", masukan: { rasio, draf } } }));
+  const render = (draf: boolean) => aksi(() => minta(`/api/video/${id}/job`, { body: { jenis: "render", masukan: { rasio, draf, perBagian: perBagian || undefined } } }));
+  const eksporSrt = () => aksi(() => minta(`/api/video/${id}/srt`, { body: { rasio } }));
   const setujui = (tahap: "render" | "tinjauan") => aksi(() => minta(`/api/video/${id}/setujui`, { body: { tahap } }));
 
   if (!d.props) {
@@ -74,6 +76,13 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
           <p>Tonton pratinjau dulu. Render final hanya jalan kalau semua aturan kaku lolos; draf boleh kapan saja.</p>
         </div>
         <div className="aksi">
+          <label className="opsi" style={{ padding: "6px 10px" }}>
+            <input type="checkbox" checked={perBagian} onChange={(e) => setPerBagian(e.target.checked)} />
+            <span>Render per bagian</span>
+          </label>
+          <button type="button" className="tombol" onClick={() => void eksporSrt()}>
+            Ekspor SRT
+          </button>
           <button type="button" className="tombol" disabled={jalan} onClick={() => render(true)}>
             Render draf
           </button>
@@ -138,6 +147,19 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
                       <video src={`/media/${id}/05-render/${encodeURIComponent(r.nama)}?v=${encodeURIComponent(r.diubah)}`} controls preload="metadata" style={d.ide.format === "9:16" ? { maxHeight: 520 } : undefined} />
                     </div>
                   ))}
+              </div>
+            </section>
+          )}
+
+          {d.srt.length > 0 && (
+            <section className="blok">
+              <h2 style={{ fontSize: 16 }}>Caption SRT</h2>
+              <div className="aksi" style={{ flexWrap: "wrap" }}>
+                {d.srt.map((s) => (
+                  <a key={s.nama} className="tombol kecil" href={`/media/${id}/05-render/${encodeURIComponent(s.nama)}?v=${encodeURIComponent(s.diubah)}`} download={s.nama}>
+                    {s.nama} · {formatUkuran(s.ukuran)}
+                  </a>
+                ))}
               </div>
             </section>
           )}

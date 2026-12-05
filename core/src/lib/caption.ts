@@ -89,3 +89,24 @@ export const buatHalamanCaption = (opsi: {
     };
   });
 };
+
+/** Format milidetik ke timestamp SRT (`HH:MM:SS,mmm`). */
+export const formatWaktuSrt = (ms: number): string => {
+  const bulat = Math.max(0, Math.round(ms));
+  const jam = Math.floor(bulat / 3_600_000);
+  const menit = Math.floor((bulat % 3_600_000) / 60_000);
+  const detik = Math.floor((bulat % 60_000) / 1000);
+  const mili = bulat % 1000;
+  return `${String(jam).padStart(2, "0")}:${String(menit).padStart(2, "0")}:${String(detik).padStart(2, "0")},${String(mili).padStart(3, "0")}`;
+};
+
+/** Mengekspor halaman caption ke format SubRip (.srt) (PRD F21). */
+export const buatSrt = (opsi: Parameters<typeof buatHalamanCaption>[0]): { srt: string; jumlah: number } => {
+  const halaman = buatHalamanCaption(opsi);
+  const blok = halaman.map((h, i) => {
+    const selesai = Math.max(h.mulai_ms + 1, h.selesai_ms);
+    const teks = h.baris.map((b) => b.map((idx) => opsi.kata[idx].teks).join(" ")).join("\n");
+    return `${i + 1}\n${formatWaktuSrt(h.mulai_ms)} --> ${formatWaktuSrt(selesai)}\n${teks}`;
+  });
+  return { srt: blok.length ? blok.join("\n\n") + "\n" : "", jumlah: blok.length };
+};

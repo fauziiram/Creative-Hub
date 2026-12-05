@@ -9,14 +9,17 @@ import { copyFileSync, existsSync, mkdirSync, readdirSync, readFileSync, renameS
 import path from "node:path";
 import { ATURAN } from "../config/aturan";
 import { RASIO, idKomposisi, type RasioId } from "../config/rasio";
-import { hitungWaktuScene } from "../lib/waktu";
-import { teksKalimat } from "../naskah";
+import { buatSrt } from "../lib/caption";
+import { bagiRender, hitungWaktuScene, msKeFrame, totalMs } from "../lib/waktu";
+import { bacaNaskah, teksKalimat, type Naskah } from "../naskah";
 import { periksaVideo, type HasilAturan } from "../schema/validasi";
-import { selaraskan, type LaporanSelaras } from "../suara/selaras";
+import { drafNaskahDariKata, selaraskan, type KataWhisper, type LaporanSelaras } from "../suara/selaras";
 import { catatRender, catatSuara, namaRender, periksaKualitas, tulisLaporanQc, type LaporanQc } from "./gerbang";
+import { hash, hitungSidik } from "./jejak";
 import { segarkanWaktuMetadata } from "./metadata";
+import { aturKunci, bacaSeri, bacaVideo, tulisVideo } from "./produksi";
 import { bacaProyek, buatProps, ROOT } from "./proyek";
-import { normalisasiKenyaringan, praprosesAudio, transkripsi, WHISPER_BAWAAN } from "./suara";
+import { jalankan, normalisasiKenyaringan, pathFfmpeg, praprosesAudio, transkripsi, WHISPER_BAWAAN } from "./suara";
 
 export type Pelapor = { log?: (s: string) => void; progres?: (x: number, langkah?: string) => void };
 
@@ -76,6 +79,49 @@ export const laporanSuaraMd = (l: LaporanSelaras, info: InfoSuara) =>
     "",
   ].join("\n");
 
+const simpanHasilSelaras = (
+  folder: string,
+  o: {
+    naskah: Naskah;
+    kpdSeri: number;
+    whisper: KataWhisper[];
+    rekaman: string;
+    model: string;
+    durasi_ms: number;
+    potong: { awal_ms: number; akhir_ms: number };
+    audioSumber: string;
+    paksa?: boolean;
+    log?: (s: string) => void;
+  },
+) => {
+  const folderSuara = path.join(folder, "04-suara");
+  mkdirSync(folderSuara, { recursive: true });
+  const { transkrip, laporan } = selaraskan({ kalimat: teksKalimat(o.naskah), whisper: o.whisper, audio: { berkas: "04-suara/narasi.wav", durasi_ms: o.durasi_ms }, kpd: o.kpdSeri });
+  const k = transkrip.kata;
+  const kpd = k.length / Math.max((k[k.length - 1].selesai_ms - k[0].mulai_ms) / 1000, 1);
+  const info: InfoSuara = { rekaman: o.rekaman, model: o.model, kpd, kpd_seri: o.kpdSeri, durasi_ms: o.durasi_ms, potong: o.potong };
+  const batas = ATURAN.suara.batas_cocok;
+  const diterima = laporan.skor >= batas || Boolean(o.paksa);
+
+  writeFileSync(path.join(folderSuara, "laporan.md"), laporanSuaraMd(laporan, info));
+  const lengkap: LaporanSuara = { ...laporan, ...info, batas, diterima, dibuat: new Date().toISOString() };
+  writeFileSync(path.join(folderSuara, "laporan.json"), JSON.stringify(lengkap, null, 1) + "\n");
+  if (!diterima) {
+    if (o.audioSumber.endsWith("narasi-baru.wav")) rmSync(o.audioSumber, { force: true });
+  } else {
+    const tujuanNarasi = path.join(folderSuara, "narasi.wav");
+    if (path.resolve(o.audioSumber) !== path.resolve(tujuanNarasi)) copyFileSync(o.audioSumber, tujuanNarasi);
+    writeFileSync(path.join(folderSuara, "transkrip.json"), JSON.stringify(transkrip, null, 1) + "\n");
+    catatSuara(folder, laporan.skor);
+    try {
+      if (segarkanWaktuMetadata(folder)) o.log?.("Waktu chapter metadata disegarkan dari rekaman");
+    } catch {
+      // Metadata belum bisa dihitung ulang (misalnya storyboard belum ada); tandanya muncul sebagai usang.
+    }
+  }
+  return { laporan: lengkap, tersimpan: diterima, transkrip };
+};
+
 /**
  * Rekaman → 04-suara/transkrip.json. Kecocokan di bawah batas tidak disimpan
  * kecuali `paksa`; laporan tetap ditulis supaya bisa dibaca.
@@ -106,29 +152,135 @@ export const prosesSuara = async (folder: string, o: Pelapor & { rekaman?: strin
 
   o.progres?.(0.92, "Menyelaraskan dengan naskah");
   const kpdSeri = p.seri?.bible.kecepatan_bicara_kpd ?? 2.5;
-  const { transkrip, laporan } = selaraskan({ kalimat: teksKalimat(p.naskah), whisper, audio: { berkas: "04-suara/narasi.wav", durasi_ms: pra.durasi_ms }, kpd: kpdSeri });
-  const k = transkrip.kata;
-  const kpd = k.length / Math.max((k[k.length - 1].selesai_ms - k[0].mulai_ms) / 1000, 1);
-  const info: InfoSuara = { rekaman: path.basename(rekaman), model, kpd, kpd_seri: kpdSeri, durasi_ms: pra.durasi_ms, potong: pra.potong };
-  const batas = ATURAN.suara.batas_cocok;
-  const diterima = laporan.skor >= batas || Boolean(o.paksa);
+  const hasil = simpanHasilSelaras(folder, {
+    naskah: p.naskah,
+    kpdSeri,
+    whisper,
+    rekaman: path.basename(rekaman),
+    model,
+    durasi_ms: pra.durasi_ms,
+    potong: pra.potong,
+    audioSumber: pra.narasi,
+    paksa: o.paksa,
+    log: o.log,
+  });
+  if (hasil.tersimpan && existsSync(pra.narasi)) rmSync(pra.narasi, { force: true });
+  o.progres?.(1, hasil.tersimpan ? "Selesai" : "Ditolak");
+  return { laporan: hasil.laporan, tersimpan: hasil.tersimpan };
+};
 
-  writeFileSync(path.join(folderSuara, "laporan.md"), laporanSuaraMd(laporan, info));
-  const lengkap: LaporanSuara = { ...laporan, ...info, batas, diterima, dibuat: new Date().toISOString() };
-  writeFileSync(path.join(folderSuara, "laporan.json"), JSON.stringify(lengkap, null, 1) + "\n");
-  if (!diterima) rmSync(pra.narasi, { force: true });
-  else {
-    renameSync(pra.narasi, path.join(folderSuara, "narasi.wav"));
-    writeFileSync(path.join(folderSuara, "transkrip.json"), JSON.stringify(transkrip, null, 1) + "\n");
-    catatSuara(folder, laporan.skor);
-    try {
-      if (segarkanWaktuMetadata(folder)) o.log?.("Waktu chapter metadata disegarkan dari rekaman");
-    } catch {
-      // Metadata belum bisa dihitung ulang (misalnya storyboard belum ada); tandanya muncul sebagai usang.
-    }
+export type TranskripMentah = {
+  rekaman: string;
+  model: string;
+  durasi_ms: number;
+  potong: { awal_ms: number; akhir_ms: number };
+  kata: KataWhisper[];
+  draf_md: string;
+  dibuat: string;
+};
+
+/**
+ * Jalur rekaman tanpa naskah (PRD §5-4, F26): unggah rekaman → praproses + Whisper
+ * → susun draf 02-naskah/naskah.md (belum terkunci) dan simpan 04-suara/transkrip-mentah.json
+ * untuk dikoreksi pemilik sebelum dikunci dan diselaraskan.
+ */
+export const transkripsiTanpaNaskah = async (folder: string, o: Pelapor & { rekaman?: string; model?: typeof WHISPER_BAWAAN.model } = {}) => {
+  const v = bacaVideo(folder);
+  const seri = bacaSeri(v);
+  const rekaman = o.rekaman ? path.resolve(o.rekaman) : cariRekaman(folder);
+  if (!rekaman || !existsSync(rekaman)) throw new Error(`Rekaman tidak ditemukan. Taruh berkas audio di ${path.join(folder, "04-suara")}.`);
+  const folderSuara = path.join(folder, "04-suara");
+
+  o.log?.(`Rekaman tanpa naskah: ${path.basename(rekaman)}`);
+  o.progres?.(0.02, "Praproses audio");
+  const pra = await praprosesAudio(rekaman, folderSuara, { namaNarasi: "narasi-mentah.wav" });
+
+  const model = o.model ?? WHISPER_BAWAAN.model;
+  o.progres?.(0.1, `Transkripsi Whisper (${model})`);
+  const { kata, dariCache } = await transkripsi(pra.whisper, {
+    folder: path.join(ROOT, "data", "whisper"),
+    model,
+    glosarium: seri?.glosarium,
+    cache: path.join(folderSuara, "whisper"),
+    onProgress: (x) => o.progres?.(0.1 + x * 0.85, `Transkripsi Whisper (${model})`),
+  });
+  o.log?.(`${kata.length} kata${dariCache ? " (dari cache)" : ""}`);
+
+  const fNaskah = path.join(folder, "02-naskah", "naskah.md");
+  const versi = existsSync(fNaskah) ? bacaNaskah(readFileSync(fNaskah, "utf8")).versi + 1 : 1;
+  const { md, kalimat } = drafNaskahDariKata(kata, { versi });
+  const mentah: TranskripMentah = {
+    rekaman: path.basename(rekaman),
+    model,
+    durasi_ms: pra.durasi_ms,
+    potong: pra.potong,
+    kata,
+    draf_md: md,
+    dibuat: new Date().toISOString(),
+  };
+  writeFileSync(path.join(folderSuara, "transkrip-mentah.json"), JSON.stringify(mentah, null, 1) + "\n");
+
+  if (existsSync(fNaskah) && bacaNaskah(readFileSync(fNaskah, "utf8")).terkunci) {
+    throw new Error("Naskah sudah terkunci. Buka kunci dulu sebelum menimpa dari rekaman.");
   }
-  o.progres?.(1, diterima ? "Selesai" : "Ditolak");
-  return { laporan: lengkap, tersimpan: diterima };
+  mkdirSync(path.dirname(fNaskah), { recursive: true });
+  writeFileSync(fNaskah, md);
+  v.tahap_aktif = "naskah";
+  v.gerbang.naskah = { status: "menunggu review", versi };
+  tulisVideo(folder, v);
+  o.progres?.(1, "Selesai");
+  return { mentah, kalimat: kalimat.length, versi };
+};
+
+/**
+ * Mengunci naskah hasil koreksi transkrip rekaman tanpa naskah dan langsung
+ * menyelaraskannya dengan 04-suara/transkrip-mentah.json → siap ke storyboard (PRD F26).
+ */
+export const terimaTranskripTanpaNaskah = (folder: string, o: { md?: string; paksa?: boolean; log?: (s: string) => void } = {}) => {
+  const fMentah = path.join(folder, "04-suara", "transkrip-mentah.json");
+  if (!existsSync(fMentah)) throw new Error("Belum ada 04-suara/transkrip-mentah.json. Jalankan transkripsi rekaman dulu.");
+  const mentah = JSON.parse(readFileSync(fMentah, "utf8")) as TranskripMentah;
+  const fNaskah = path.join(folder, "02-naskah", "naskah.md");
+  if (o.md !== undefined) {
+    if (existsSync(fNaskah) && bacaNaskah(readFileSync(fNaskah, "utf8")).terkunci) throw new Error("Naskah sudah terkunci. Buka kunci dulu.");
+    const dicek = bacaNaskah(o.md);
+    if (dicek.terkunci) throw new Error("Kunci naskah lewat tombol/perintah terima transkrip, bukan frontmatter.");
+    mkdirSync(path.dirname(fNaskah), { recursive: true });
+    writeFileSync(fNaskah, o.md);
+  }
+  if (!existsSync(fNaskah)) throw new Error("Belum ada 02-naskah/naskah.md.");
+  const naskahDraft = bacaNaskah(readFileSync(fNaskah, "utf8"));
+  if (!naskahDraft.kalimat.length) throw new Error("Naskah tidak boleh kosong.");
+
+  const v = bacaVideo(folder);
+  const kpdSeri = bacaSeri(v)?.bible.kecepatan_bicara_kpd ?? 2.5;
+  const sumberAudio = path.join(folder, "04-suara", "narasi-mentah.wav");
+  const audioNarasi = existsSync(sumberAudio) ? sumberAudio : path.join(folder, "04-suara", "narasi.wav");
+  if (!existsSync(audioNarasi)) throw new Error("Audio narasi-mentah.wav tidak ditemukan.");
+
+  const hasil = simpanHasilSelaras(folder, {
+    naskah: naskahDraft,
+    kpdSeri,
+    whisper: mentah.kata,
+    rekaman: mentah.rekaman,
+    model: mentah.model,
+    durasi_ms: mentah.durasi_ms,
+    potong: mentah.potong,
+    audioSumber: audioNarasi,
+    paksa: o.paksa,
+    log: o.log,
+  });
+  if (!hasil.tersimpan) return { ...hasil, terkunci: false };
+
+  const naskahTerkunci = aturKunci(folder, true);
+  const v2 = bacaVideo(folder);
+  const pada = new Date().toISOString();
+  if (v2.gerbang.alur?.status !== "disetujui") v2.gerbang.alur = { ...v2.gerbang.alur, status: "disetujui", pada, versi: v2.gerbang.alur?.versi ?? 1 };
+  const sidik = hitungSidik(folder, v2.ide);
+  v2.jejak = { ...v2.jejak, alur: { ide: sidik.ide }, naskah: { alur: sidik.alur }, suara: { naskah: sidik.naskah } };
+  v2.tahap_aktif = "storyboard";
+  tulisVideo(folder, v2);
+  return { ...hasil, naskah: naskahTerkunci, terkunci: true };
 };
 
 // ---------- Remotion ----------
@@ -182,12 +334,47 @@ export class RenderDitolak extends Error {
   }
 }
 
+/** Menggabungkan segmen MP4 hasil render per bagian tanpa encode ulang video (PRD F28). */
+export const gabungBagianMp4 = async (bagian: string[], keluar: string, adaAudio: boolean) => {
+  if (!bagian.length) throw new Error("Tidak ada bagian MP4 untuk digabung.");
+  if (bagian.length === 1) {
+    copyFileSync(bagian[0], keluar);
+    return;
+  }
+  const ff = pathFfmpeg();
+  const dir = path.dirname(keluar);
+  const id = `${process.pid}-${Date.now()}`;
+  const daftar = path.join(dir, `.concat-${id}.txt`);
+  const videoGabung = path.join(dir, `.video-${id}.mp4`);
+  const audioGabung = path.join(dir, `.audio-${id}.wav`);
+  writeFileSync(daftar, bagian.map((f) => `file '${path.resolve(f).replace(/'/g, "'\\''")}'`).join("\n") + "\n");
+  try {
+    await jalankan(ff, ["-y", "-hide_banner", "-loglevel", "error", "-f", "concat", "-safe", "0", "-i", daftar, "-c:v", "copy", "-an", videoGabung]);
+    if (!adaAudio) {
+      renameSync(videoGabung, keluar);
+      return;
+    }
+    const inputs = bagian.flatMap((f) => ["-i", path.resolve(f)]);
+    const filter = `${bagian.map((_, i) => `[${i}:a]`).join("")}concat=n=${bagian.length}:v=0:a=1[a]`;
+    await jalankan(ff, ["-y", "-hide_banner", "-loglevel", "error", ...inputs, "-filter_complex", filter, "-map", "[a]", "-ar", "48000", "-ac", "2", "-c:a", "pcm_s16le", audioGabung]);
+    await jalankan(ff, ["-y", "-hide_banner", "-loglevel", "error", "-i", videoGabung, "-i", audioGabung, "-c:v", "copy", "-c:a", "aac", "-b:a", "192k", "-shortest", keluar]);
+  } finally {
+    rmSync(daftar, { force: true });
+    rmSync(videoGabung, { force: true });
+    rmSync(audioGabung, { force: true });
+  }
+};
+
 /**
  * Render final hanya jika pemeriksa kualitas lolos (semua gerbang, suara,
  * aset dicek, logo, lisensi). `draf` merender pratinjau: hanya data rusak
  * yang menghalangi, hasilnya tidak masuk gerbang render.
+ * Video panjang otomatis dirender per bagian lalu digabung (PRD F28).
  */
-export const renderVideo = async (folder: string, o: Pelapor & { rasio?: RasioId; draf?: boolean; safezone?: boolean } = {}) => {
+export const renderVideo = async (
+  folder: string,
+  o: Pelapor & { rasio?: RasioId; draf?: boolean; safezone?: boolean; perBagian?: boolean; bagianDetik?: number; ulang?: boolean } = {},
+) => {
   const draf = Boolean(o.draf);
   const laporan = periksaKualitas(folder, draf ? "draf" : "render", { rasio: o.rasio });
   tulisLaporanQc(folder, laporan);
@@ -196,9 +383,47 @@ export const renderVideo = async (folder: string, o: Pelapor & { rasio?: RasioId
   const { nama, versi } = namaRender(folder, props.rasio, draf);
   const akhir = path.join(folderRender, nama);
   const mentah = akhir.replace(/\.mp4$/, "-mentah.mp4");
+  const fps = RASIO[props.rasio].fps;
+  const durasiMs = totalMs(props.transkrip);
+  const totalFrame = msKeFrame(durasiMs, fps);
+  const pakaiBagian = o.perBagian === true || (o.perBagian !== false && durasiMs / 1000 > ATURAN.render.panjang_detik);
+  const maksFrame = Math.max(1, Math.round((o.bagianDetik ?? ATURAN.render.bagian_detik) * fps));
+  const bagian = pakaiBagian ? bagiRender(hitungWaktuScene(props.scenes, props.transkrip, fps), totalFrame, maksFrame) : [];
+
   o.progres?.(0, "Render");
-  await jalankanRemotion(["render", idKomposisi(props.rasio), mentah, `--props=${berkasProps}`, `--public-dir=${folder}`], o);
-  if (props.transkrip.audio.berkas) {
+  let folderBagian: string | null = null;
+  if (bagian.length > 1) {
+    const sidikProps = hash(readFileSync(berkasProps, "utf8"));
+    folderBagian = path.join(folderRender, `.bagian-${props.rasio.replace(":", "x")}-${sidikProps}`);
+    mkdirSync(folderBagian, { recursive: true });
+    const bundel = path.join(ROOT, "data", "bundel");
+    o.log?.(`Video ${(durasiMs / 1000).toFixed(1)} dtk dirender dalam ${bagian.length} bagian`);
+    o.progres?.(0.02, "Membuat bundel");
+    await jalankanRemotion(["bundle", `--out-dir=${bundel}`, `--public-dir=${folder}`], { log: o.log });
+    const berkasBagian: string[] = [];
+    for (const b of bagian) {
+      const f = path.join(folderBagian, `bagian-${String(b.indeks + 1).padStart(3, "0")}.mp4`);
+      berkasBagian.push(f);
+      if (!o.ulang && existsSync(f) && statSync(f).size > 0) {
+        o.log?.(`Bagian ${b.indeks + 1}/${bagian.length} (frame ${b.frame_mulai}–${b.frame_selesai}): sudah ada, dilewati`);
+        continue;
+      }
+      o.log?.(`Bagian ${b.indeks + 1}/${bagian.length} (frame ${b.frame_mulai}–${b.frame_selesai})`);
+      await jalankanRemotion(
+        ["render", bundel, idKomposisi(props.rasio), f, `--frames=${b.frame_mulai}-${b.frame_selesai}`, `--props=${berkasProps}`],
+        {
+          log: o.log,
+          progres: (x) => o.progres?.(0.05 + ((b.indeks + x) / bagian.length) * 0.85, `Bagian ${b.indeks + 1}/${bagian.length}`),
+        },
+      );
+    }
+    o.progres?.(0.92, "Menggabungkan bagian");
+    await gabungBagianMp4(berkasBagian, mentah, Boolean(props.transkrip.audio.berkas || props.musik));
+  } else {
+    await jalankanRemotion(["render", idKomposisi(props.rasio), mentah, `--props=${berkasProps}`, `--public-dir=${folder}`], o);
+  }
+
+  if (props.transkrip.audio.berkas || props.musik) {
     o.progres?.(0.97, "Normalisasi kenyaringan -14 LUFS");
     const { sebelum_lufs } = await normalisasiKenyaringan(mentah, akhir);
     rmSync(mentah);
@@ -207,9 +432,32 @@ export const renderVideo = async (folder: string, o: Pelapor & { rasio?: RasioId
     copyFileSync(mentah, akhir);
     rmSync(mentah);
   }
+  if (folderBagian) rmSync(folderBagian, { recursive: true, force: true });
   if (!draf) catatRender(folder, { berkas: akhir, versi, rasio: props.rasio });
+  eksporSrt(folder, { rasio: props.rasio });
   o.progres?.(1, "Selesai");
-  return { berkas: akhir, laporan, draf };
+  return { berkas: akhir, laporan, draf, jumlahBagian: bagian.length || 1 };
+};
+
+/** Mengekspor caption video ke berkas SubRip (.srt) di 05-render/ (PRD F21). */
+export const eksporSrt = (folder: string, o: { rasio?: RasioId } = {}) => {
+  const props = buatProps(bacaProyek(folder), { rasio: o.rasio });
+  const rasio = RASIO[props.rasio];
+  const waktu = hitungWaktuScene(props.scenes, props.transkrip, rasio.fps);
+  const { srt, jumlah } = buatSrt({
+    kata: props.transkrip.kata,
+    awalScene: new Set(waktu.map((w) => w.kata_mulai)),
+    maksKarakter: rasio.caption_maks_karakter,
+    maksBaris: ATURAN.caption.maks_baris,
+    jedaMs: ATURAN.caption.jeda_halaman_ms,
+    akhirMs: totalMs(props.transkrip),
+  });
+  const folderRender = path.join(folder, "05-render");
+  mkdirSync(folderRender, { recursive: true });
+  const nama = `caption-${props.rasio.replace(":", "x")}.srt`;
+  const berkas = path.join(folderRender, nama);
+  writeFileSync(berkas, srt);
+  return { berkas, nama, jumlah, rasio: props.rasio, perkiraan: props.transkrip.perkiraan };
 };
 
 export type ThumbnailJson = { scene: string; posisi: number; rasio: RasioId; berkas: string; dibuat: string };
