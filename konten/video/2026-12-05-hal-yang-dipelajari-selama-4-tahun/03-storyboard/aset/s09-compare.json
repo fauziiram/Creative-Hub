@@ -1,0 +1,43 @@
+{
+  "id": "s09-compare",
+  "jenis": "compare",
+  "sisi": [
+    {
+      "id": "cache",
+      "judul": "Cache",
+      "gambar": {
+        "ikon": "cache"
+      },
+      "nada": "netral",
+      "poin": [
+        "Sering dibaca",
+        "Risiko data stale"
+      ]
+    },
+    {
+      "id": "sharding",
+      "judul": "Sharding",
+      "gambar": {
+        "ikon": "cabang"
+      },
+      "nada": "netral",
+      "poin": [
+        "Data membesar",
+        "Risiko kompleks"
+      ]
+    },
+    {
+      "id": "replica",
+      "judul": "Replica",
+      "gambar": {
+        "ikon": "server"
+      },
+      "nada": "netral",
+      "poin": [
+        "Beban baca naik",
+        "Risiko konsistensi"
+      ]
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

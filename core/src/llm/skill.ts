@@ -104,7 +104,8 @@ export const jalankanSkill = async <M, K>(skill: Skill<M, K>, masukan: M, o: Ops
   const tersimpan = o.cache?.baca(kunci);
   if (tersimpan) {
     const lolos = skema.safeParse(JSON.parse(tersimpan));
-    if (lolos.success) return { hasil: lolos.data, catatan: selesai(true, 0, true) };
+    // Aturan bisa berubah sejak jawaban disimpan: jawaban cache yang kini melanggar diabaikan.
+    if (lolos.success && !(skill.periksa?.(lolos.data, masukan) ?? []).length) return { hasil: lolos.data, catatan: selesai(true, 0, true) };
   }
 
   let galatTerakhir = "";

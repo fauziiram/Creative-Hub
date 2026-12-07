@@ -1,0 +1,31 @@
+{
+  "id": "s05-chat",
+  "jenis": "chat",
+  "judul": "Model dan tool",
+  "subjudul": "Saya sebut yang dipakai",
+  "gambar": {
+    "ikon": "gir"
+  },
+  "pesan": [
+    {
+      "dari": "kanan",
+      "teks": "Bantu saya",
+      "pada_kata": 51
+    },
+    {
+      "dari": "kanan",
+      "teks": "Model",
+      "pada_kata": 53
+    },
+    {
+      "dari": "kanan",
+      "teks": "Tool",
+      "pada_kata": 55
+    },
+    {
+      "dari": "kanan",
+      "teks": "Kirim",
+      "pada_kata": 57
+    }
+  ]
+}

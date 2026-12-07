@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from "react";
 import type { LaporanSuara } from "@creative-hub/core/node";
 import { formatDetik, formatUkuran, minta, unggahMusik, unggahRekaman, type DataVideo } from "../api";
 import { Galat, StatusJob, Usang, sedangJalan } from "../komponen/umum";
+import { Salin } from "../komponen/unggah";
 import { hrefTahap } from "../rute";
 
 const MODEL = [
@@ -280,7 +281,7 @@ export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
               </div>
               <span className="bantuan">
                 Model {d.suara.tts.model}. Kalimat yang tidak berubah diambil dari cache, jadi membuat ulang setelah revisi kecil hanya menyintesis kalimat yang berubah. Istilah yang salah ucap bisa diberi cara baca di{" "}
-                <span className="mono">seri.json</span>, misalnya <span className="mono">{'"lafal": { "SQL": "es-kyu-el" }'}</span>.
+                <span className="mono">konten/pengaturan.json</span>, misalnya <span className="mono">{'"lafal": { "SQL": "es-kyu-el" }'}</span>.
               </span>
             </section>
           ) : (
@@ -302,6 +303,8 @@ export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
             <input type="file" accept="audio/*,.wav,.mp3,.m4a,.flac,.ogg,.opus,.webm" hidden disabled={jalan || unggah !== null} onChange={(e) => void kirim(e.target.files?.[0])} />
           </label>
           )}
+
+          {d.naskah && <NaskahLengkap naskah={d.naskah} kpd={d.kpd} buka={sumber === "rekaman"} />}
 
           {d.suara.narasi && (
             <section className="blok">
@@ -456,7 +459,7 @@ export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
                 </div>
               </dl>
               <span className="bantuan">
-                Suara {tts.suara} · {tts.kecepatan.toFixed(2).replace(".", ",")}× · {laporan.kpd.toFixed(2).replace(".", ",")} kata/dtk (seri {String(laporan.kpd_seri).replace(".", ",")}) · {tts.penyedia}/{tts.model}
+                Suara {tts.suara} · {tts.kecepatan.toFixed(2).replace(".", ",")}× · {laporan.kpd.toFixed(2).replace(".", ",")} kata/dtk (bawaan {String(laporan.kpd_seri).replace(".", ",")}) · {tts.penyedia}/{tts.model}
               </span>
               <span className="bantuan">
                 {laporan.kalimat.length} kalimat: {tts.dari_cache} dari cache, {tts.karakter.toLocaleString("id-ID")} karakter disintesis. Dengarkan sekali sebelum render.
@@ -475,7 +478,7 @@ export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
                 </div>
               </dl>
               <span className="bantuan">
-                {laporan.kpd.toFixed(2).replace(".", ",")} kata/dtk (seri {String(laporan.kpd_seri).replace(".", ",")}) · model {laporan.model} · batas {Math.round(laporan.batas * 100)}%
+                {laporan.kpd.toFixed(2).replace(".", ",")} kata/dtk (bawaan {String(laporan.kpd_seri).replace(".", ",")}) · model {laporan.model} · batas {Math.round(laporan.batas * 100)}%
               </span>
               {ditolak && (
                 <div className="pesan galat">
@@ -528,5 +531,35 @@ export const Suara = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
         </aside>
       </div>
     </main>
+  );
+};
+
+/** Naskah terkunci utuh untuk dibaca saat merekam (teleprompter, catatan HP, dsb.), dengan tombol salin. */
+const NaskahLengkap = ({ naskah, kpd, buka }: { naskah: NonNullable<DataVideo["naskah"]>; kpd: number; buka: boolean }) => {
+  const polos = naskah.bagian.map((b) => b.teks).join("\n\n");
+  const berjudul = naskah.bagian.map((b) => `${b.judul}\n${b.teks}`).join("\n\n");
+  const detik = Math.round(naskah.jumlah_kata / kpd);
+  return (
+    <details className="panel" open={buka} style={{ display: "flex", flexDirection: "column", gap: 12 }}>
+      <summary style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 12, cursor: "pointer" }}>
+        <h2 style={{ fontSize: 16, margin: 0 }}>Naskah lengkap</h2>
+        <span className="kecil">
+          v{naskah.versi} · {naskah.jumlah_kata} kata · ±{Math.floor(detik / 60)}:{String(detik % 60).padStart(2, "0")}
+        </span>
+      </summary>
+      <div style={{ display: "flex", gap: 8, flexWrap: "wrap", margin: "12px 0" }}>
+        <Salin teks={polos} label="Salin naskah" utama />
+        <Salin teks={berjudul} label="Salin dengan judul bagian" />
+      </div>
+      <div style={{ maxHeight: 360, overflowY: "auto", display: "flex", flexDirection: "column", gap: 14, fontSize: 16, lineHeight: 1.6, userSelect: "text" }}>
+        {naskah.bagian.map((b, i) => (
+          <div key={i} style={{ display: "flex", flexDirection: "column", gap: 4 }}>
+            <span className="kecil">{b.judul.toUpperCase()}</span>
+            <p>{b.teks}</p>
+          </div>
+        ))}
+      </div>
+      <span className="bantuan">Baca persis seperti tertulis supaya Whisper bisa menyelaraskan kata dengan naskah.</span>
+    </details>
   );
 };

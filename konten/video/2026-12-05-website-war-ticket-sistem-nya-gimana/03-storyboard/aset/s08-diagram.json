@@ -1,0 +1,53 @@
+{
+  "id": "s08-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "user",
+      "label": "User",
+      "gambar": {
+        "ikon": "pengguna"
+      }
+    },
+    {
+      "id": "app",
+      "label": "App Server",
+      "gambar": {
+        "ikon": "server"
+      }
+    },
+    {
+      "id": "db",
+      "label": "PostgreSQL",
+      "gambar": {
+        "logo": "postgresql"
+      }
+    },
+    {
+      "id": "queue",
+      "label": "Antrian",
+      "gambar": {
+        "ikon": "antrean"
+      }
+    }
+  ],
+  "edge": [
+    {
+      "dari": "user",
+      "ke": "app",
+      "label": "klik beli"
+    },
+    {
+      "dari": "app",
+      "ke": "db",
+      "label": "jangan langsung"
+    },
+    {
+      "dari": "app",
+      "ke": "queue",
+      "label": "lewat antrian"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

@@ -1,0 +1,34 @@
+{
+  "id": "s08-compare",
+  "jenis": "compare",
+  "sisi": [
+    {
+      "id": "cepat",
+      "judul": "Cepat",
+      "gambar": {
+        "ikon": "roket"
+      },
+      "nada": "baik",
+      "batang": 1,
+      "poin": [
+        "Bikin kerangka",
+        "Langsung terisi"
+      ]
+    },
+    {
+      "id": "meleset",
+      "judul": "Meleset",
+      "gambar": {
+        "ikon": "silang"
+      },
+      "nada": "buruk",
+      "batang": 0.3,
+      "poin": [
+        "Edge case",
+        "Security",
+        "Konteks bisnis"
+      ]
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

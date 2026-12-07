@@ -1,0 +1,33 @@
+{
+  "id": "s04-compare",
+  "jenis": "compare",
+  "sisi": [
+    {
+      "id": "sederhana",
+      "judul": "Tampilan sederhana",
+      "gambar": {
+        "ikon": "ponsel"
+      },
+      "nada": "baik",
+      "batang": 0.2,
+      "poin": [
+        "sederhana"
+      ]
+    },
+    {
+      "id": "berat",
+      "judul": "Pertanyaan berat",
+      "gambar": {
+        "ikon": "peringatan"
+      },
+      "nada": "buruk",
+      "batang": 0.85,
+      "poin": [
+        "real-time",
+        "urut",
+        "nggak hilang"
+      ]
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

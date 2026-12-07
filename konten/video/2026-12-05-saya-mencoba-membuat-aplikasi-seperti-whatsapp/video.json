@@ -1,0 +1,104 @@
+{
+  "id": "2026-12-05-saya-mencoba-membuat-aplikasi-seperti-whatsapp",
+  "judul": "Bikin Aplikasi Chat ala WhatsApp dalam 24 Jam: Bagian Tersulitnya",
+  "ide": {
+    "teks": "Saya mencoba membuat aplikasi seperti WhatsApp hanya dalam 24 jam.\nHook: Saya mencoba membuat aplikasi seperti WhatsApp hanya dalam 24 jam. Ada satu fitur yang ternyata jauh lebih sulit dari kelihatannya.\nSudut: Tantangan waktu yang jujur: apa yang bisa jadi dalam sehari dan apa yang tidak.\nMasalah: Orang mengira aplikasi chat itu sederhana karena tampilannya sederhana.\nPertanyaan: Apa yang membuat pesan bisa sampai real-time, urut, dan tidak hilang?\nAlur:\n- Umumkan tantangan 24 jam dan batasannya.\n- Pilih fitur minimum yang dikejar.\n- Bangun chat real-time dengan WebSocket.\n- Hadapi masalah pesan offline dan urutan.\n- Tunjukkan hasil akhir dan apa yang tidak sempat.\nPenutup: Fitur apa yang harus ada di versi 2? Tulis di komentar.",
+    "durasi_detik": 90,
+    "format": "9:16",
+    "penonton": "menengah",
+    "jenis_hook": "challenge",
+    "sensitif": false,
+    "bank": "hv-06"
+  },
+  "tahap_aktif": "storyboard",
+  "gerbang": {
+    "alur": {
+      "status": "disetujui",
+      "versi": 1,
+      "pada": "2026-12-05T15:22:56.248Z"
+    },
+    "naskah": {
+      "status": "disetujui",
+      "versi": 1,
+      "terkunci": true,
+      "pada": "2026-12-05T15:23:17.328Z"
+    },
+    "storyboard": {
+      "status": "menunggu review",
+      "versi": 1
+    },
+    "render": {
+      "status": "belum"
+    }
+  },
+  "jejak": {
+    "alur": {
+      "ide": "75201e8cc6a5"
+    },
+    "naskah": {
+      "alur": "cf10b598c7cf"
+    },
+    "storyboard": {
+      "disetujui": false,
+      "scene": {
+        "s01": {
+          "kalimat": "8e922c60f9dd"
+        },
+        "s02": {
+          "kalimat": "7f8709b648e1"
+        },
+        "s03": {
+          "kalimat": "a3165a5335c9"
+        },
+        "s04": {
+          "kalimat": "9ae9fb196598"
+        },
+        "s05": {
+          "kalimat": "34d3e0e86ec6"
+        },
+        "s06": {
+          "kalimat": "5775c5d952dd"
+        },
+        "s07": {
+          "kalimat": "cf8a521d8909"
+        },
+        "s08": {
+          "kalimat": "028e94e0b426"
+        },
+        "s09": {
+          "kalimat": "d60f30c61e84"
+        },
+        "s10": {
+          "kalimat": "329daa729c7b"
+        },
+        "s11": {
+          "kalimat": "2fdb673ffc69"
+        },
+        "s12": {
+          "kalimat": "8b6f41ebd401"
+        },
+        "s13": {
+          "kalimat": "e8d147323961"
+        },
+        "s14": {
+          "kalimat": "dda0a27ccbbf"
+        },
+        "s15": {
+          "kalimat": "f8fe72f42e23"
+        },
+        "s16": {
+          "kalimat": "468b532dd0ec"
+        },
+        "s17": {
+          "kalimat": "ae3b740dd638"
+        },
+        "s18": {
+          "kalimat": "2945b87d1a13"
+        }
+      }
+    }
+  },
+  "gaya": {
+    "tema": "cetak-biru"
+  }
+}

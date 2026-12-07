@@ -1,0 +1,20 @@
+{
+  "id": "s10-chat",
+  "jenis": "chat",
+  "judul": "Notifikasi Tiket Habis",
+  "gambar": {
+    "ikon": "peringatan"
+  },
+  "pesan": [
+    {
+      "dari": "kanan",
+      "teks": "Yah, aku kalah war.",
+      "pada_kata": 89
+    },
+    {
+      "dari": "kiri",
+      "teks": "Maaf, tiket sudah habis.",
+      "pada_kata": 92
+    }
+  ]
+}

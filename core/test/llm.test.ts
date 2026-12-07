@@ -131,7 +131,7 @@ describe("aturan hook & struktur alur/naskah", () => {
       perlu_dicek: [],
     });
     const p = penyediaTiruan([alurKlise, alurBagus]);
-    const { hasil, catatan } = await jalankanSkill(skillAlur, { ide: ideDasar, seri: null }, { penyedia: p, model: "m" });
+    const { hasil, catatan } = await jalankanSkill(skillAlur, { ide: ideDasar }, { penyedia: p, model: "m" });
     expect(catatan.percobaan).toBe(2);
     expect(hasil.alternatif_hook).toHaveLength(3);
     expect(p.permintaan[0].sistem).toContain("Formula A");
@@ -157,7 +157,7 @@ describe("aturan hook & struktur alur/naskah", () => {
       ],
     });
     const pNaskah = penyediaTiruan([naskahKlise, naskahBagus]);
-    const resN = await jalankanSkill(skillNaskah, { ide: ideDasar, seri: null, alur: hasil, kpd: 2.5 }, { penyedia: pNaskah, model: "m" });
+    const resN = await jalankanSkill(skillNaskah, { ide: ideDasar, alur: hasil, kpd: 2.5 }, { penyedia: pNaskah, model: "m" });
     expect(resN.catatan.percobaan).toBe(2);
     expect(pNaskah.permintaan[1].pesan.at(-1)!.isi).toContain("sapaan klise");
   });

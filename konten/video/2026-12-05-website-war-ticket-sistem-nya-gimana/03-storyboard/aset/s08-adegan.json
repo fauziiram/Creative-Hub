@@ -1,0 +1,51 @@
+{
+  "id": "s08-adegan",
+  "jenis": "adegan",
+  "aktor": [
+    {
+      "id": "orang",
+      "jenis": "orang",
+      "slot": "bawah",
+      "keadaan": "menunggu",
+      "skala": 1.2
+    },
+    {
+      "id": "ponsel",
+      "jenis": "ponsel",
+      "slot": "kanan-bawah",
+      "keadaan": "normal",
+      "skala": 1.1
+    },
+    {
+      "id": "tiket",
+      "jenis": "tiket",
+      "slot": "kiri-bawah",
+      "keadaan": "normal",
+      "skala": 1
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "getar",
+      "pada_kata": 90,
+      "aktor": "ponsel"
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 91,
+      "aktor": "ponsel"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 91,
+      "aktor": "ponsel",
+      "keadaan": "galat"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 92,
+      "aktor": "tiket",
+      "keadaan": "habis"
+    }
+  ]
+}

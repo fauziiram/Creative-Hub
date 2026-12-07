@@ -1,0 +1,55 @@
+{
+  "id": "s04-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "ai",
+      "label": "AI",
+      "gambar": {
+        "ikon": "cpu"
+      },
+      "catatan": "chip"
+    },
+    {
+      "id": "err",
+      "label": "error",
+      "gambar": {
+        "ikon": "bug"
+      },
+      "catatan": "request?"
+    },
+    {
+      "id": "jam",
+      "label": "jam?",
+      "gambar": {
+        "ikon": "jam"
+      },
+      "catatan": "kondisi"
+    },
+    {
+      "id": "user",
+      "label": "user?",
+      "gambar": {
+        "ikon": "pengguna"
+      },
+      "catatan": "kondisi"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "ai",
+      "ke": "err",
+      "label": "nyodorin kode"
+    },
+    {
+      "dari": "err",
+      "ke": "jam"
+    },
+    {
+      "dari": "err",
+      "ke": "user"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

@@ -1,0 +1,71 @@
+{
+  "id": "s02-adegan",
+  "jenis": "adegan",
+  "judul": "Bukan kurang materi",
+  "aktor": [
+    {
+      "id": "orang",
+      "jenis": "orang",
+      "slot": "tengah",
+      "keadaan": "panik",
+      "skala": 1.3,
+      "label": "Pemula"
+    },
+    {
+      "id": "dokKiri",
+      "jenis": "dokumen",
+      "slot": "kiri",
+      "keadaan": "normal",
+      "jumlah": 5,
+      "skala": 1,
+      "label": "Materi"
+    },
+    {
+      "id": "dokKanan",
+      "jenis": "dokumen",
+      "slot": "kanan",
+      "keadaan": "normal",
+      "jumlah": 5,
+      "skala": 1
+    },
+    {
+      "id": "laptop",
+      "jenis": "laptop",
+      "slot": "bawah",
+      "keadaan": "normal",
+      "skala": 0.9,
+      "label": "Laptop tutup"
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "getar",
+      "pada_kata": 19,
+      "aktor": "orang"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 22,
+      "aktor": "dokKiri",
+      "jumlah": 12
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 22,
+      "aktor": "dokKanan",
+      "jumlah": 12
+    },
+    {
+      "aksi": "teks",
+      "pada_kata": 24,
+      "teks": "Materi numpuk",
+      "dekat": "dokKiri",
+      "nada": "buruk"
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 24,
+      "aktor": "dokKiri"
+    }
+  ]
+}

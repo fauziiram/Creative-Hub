@@ -1,0 +1,70 @@
+{
+  "id": "s08-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "app",
+      "label": "app",
+      "gambar": {
+        "ikon": "server"
+      },
+      "catatan": "di dalam"
+    },
+    {
+      "id": "thread",
+      "label": "thread",
+      "gambar": {
+        "ikon": "cpu"
+      },
+      "catatan": "jalan"
+    },
+    {
+      "id": "eventloop",
+      "label": "event loop",
+      "gambar": {
+        "ikon": "gir"
+      },
+      "catatan": "mutar"
+    },
+    {
+      "id": "lock",
+      "label": "lock",
+      "gambar": {
+        "ikon": "gembok"
+      },
+      "catatan": "macet"
+    },
+    {
+      "id": "lemot",
+      "label": "kenapa lemot?",
+      "gambar": {
+        "ikon": "peringatan"
+      },
+      "catatan": "tanya"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "app",
+      "ke": "thread",
+      "label": "di dalam"
+    },
+    {
+      "dari": "thread",
+      "ke": "eventloop",
+      "label": "putar"
+    },
+    {
+      "dari": "eventloop",
+      "ke": "lock",
+      "label": "sampai"
+    },
+    {
+      "dari": "lock",
+      "ke": "lemot",
+      "label": "bikin"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

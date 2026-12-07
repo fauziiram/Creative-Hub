@@ -1,0 +1,54 @@
+{
+  "id": "s01-adegan",
+  "jenis": "adegan",
+  "aktor": [
+    {
+      "id": "srv",
+      "jenis": "server",
+      "slot": "tengah",
+      "keadaan": "kewalahan",
+      "skala": 1.25
+    },
+    {
+      "id": "grb",
+      "jenis": "gerbang",
+      "slot": "kiri-bawah",
+      "keadaan": "tertutup",
+      "skala": 1.15
+    },
+    {
+      "id": "krm",
+      "jenis": "kerumunan",
+      "slot": "bawah",
+      "keadaan": "panik",
+      "jumlah": 8,
+      "skala": 1.2
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "sorot",
+      "pada_kata": 1,
+      "aktor": "srv"
+    },
+    {
+      "aksi": "getar",
+      "pada_kata": 4,
+      "aktor": "srv"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 4,
+      "aktor": "srv",
+      "keadaan": "mati"
+    },
+    {
+      "aksi": "alir",
+      "pada_kata": 6,
+      "dari": "krm",
+      "ke": "grb",
+      "deras": "banyak",
+      "sampai_kata": 7
+    }
+  ]
+}

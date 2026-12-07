@@ -1,0 +1,35 @@
+{
+  "id": "s16-compare",
+  "jenis": "compare",
+  "sisi": [
+    {
+      "id": "mini",
+      "judul": "Chat mini",
+      "gambar": {
+        "ikon": "ponsel"
+      },
+      "nada": "baik",
+      "batang": 0.85,
+      "poin": [
+        "timer 24 jam",
+        "centang real-time",
+        "jadi dalam 24 jam"
+      ]
+    },
+    {
+      "id": "wa",
+      "judul": "WhatsApp",
+      "gambar": {
+        "logo": "whatsapp"
+      },
+      "nada": "netral",
+      "batang": 0.45,
+      "poin": [
+        "gembok",
+        "grup & media",
+        "panggilan"
+      ]
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

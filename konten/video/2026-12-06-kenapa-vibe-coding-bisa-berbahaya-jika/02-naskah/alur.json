@@ -1,0 +1,49 @@
+{
+  "versi": 1,
+  "judul": "Vibe Coding Bukan Musuh — Selama Kamu Bisa Verifikasi",
+  "hook": "Semua orang bilang vibe coding bikin malas. Salah — masalahnya bukan AI-nya, tapi kamu yang nggak bisa verifikasi hasilnya.",
+  "jenis_hook_terpilih": "Contrarian Hook (Formula C: Contrarian + Explanation)",
+  "alternatif_hook": [
+    {
+      "jenis": "Problem Hook",
+      "teks": "Aplikasimu jalan sampai ada satu error, dan kamu nggak tahu harus buka file yang mana.",
+      "alasan": "Langsung menohok pengalaman nyata pemula yang pernah macet di depan error."
+    },
+    {
+      "jenis": "Storytelling Hook",
+      "teks": "Bayangkan kamu bikin aplikasi semalam pakai AI, besok paginya error dan kamu bingung total.",
+      "alasan": "Membuat penonton memposisikan diri dalam cerita, cocok untuk audiens pemula."
+    },
+    {
+      "jenis": "Question Hook + Educational Promise",
+      "teks": "Kenapa dua orang pakai AI yang sama, tapi cuma satu yang bisa benerin error-nya?",
+      "alasan": "Curiosity gap kuat lewat perbandingan, sekaligus menjanjikan penjelasan di akhir."
+    }
+  ],
+  "poin": [
+    {
+      "judul": "Vibe coding itu cepet, dan itu bukan dosa",
+      "inti": "Jelasin dulu: vibe coding = kamu ngobrol sama AI, AI nulis kodenya, aplikasi jadi dalam hitungan menit. Ini sah-sah aja, dan justru di sinilah banyak orang mulai belajar bikin aplikasi. Tapi ada satu hal yang belum ikut kebeli: pemahaman."
+    },
+    {
+      "judul": "Masalahnya mulai pas bug muncul",
+      "inti": "Prototype-nya mulus, demo lancar. Sampai suatu hari ada bug dan satu-satunya senjatamu cuma 'coba fix ini ya'. AI kasih versi baru, kamu jalanin, masih error, ulang lagi. Kayak naik mobil tanpa tahu di mana rem-nya: aman selama jalan lurus, panik pas ada rintangan."
+    },
+    {
+      "judul": "Fundamental itu alat verifikasi, bukan pajak belajar",
+      "inti": "Fundamental bukan buat gaya-gayaan — itu cara kamu cek apakah jawaban AI masuk akal. Contoh konkret: logikanya bener nggak, ada celah keamanan sederhana nggak, strukturnya bakal bisa dirawat atau nggak. Kalau nanti datanya numpuk dan latency naik, kamu tahu harus mikir soal cache, bukan asal nambah kode."
+    },
+    {
+      "judul": "Jadi yang bahaya bukan AI-nya",
+      "inti": "Buat prototype, hobi, atau sekadar eksperimen, vibe coding lebih dari cukup — nggak semua orang harus jadi engineer. Yang bikin bahaya itu saat fundamental diabaikan di proyek yang dipakai orang banyak. Bedanya bukan di tools, tapi di kemampuan verifikasi. Mulai kecil aja: baca error, pahami satu file, ulang lagi besok."
+    }
+  ],
+  "penutup": "Jadi, kamu tim vibe coding atau tim belajar fundamental dulu? Tulis alasanmu di komentar — dan ikuti akun ini kalau mau lanjut bedah kode yang sering bikin pemula macet.",
+  "perlu_dicek": [
+    "Klaim 'aplikasi jadi dalam hitungan menit' cukup umum, tapi pastikan tidak menyebut angka benchmark spesifik tanpa data.",
+    "Segmen eksperimen bug sengaja (berapa lama AI dan kamu menemukannya) wajib diisi dari hasil tesmu sendiri, jangan dikarang.",
+    "Pastikan tone kalimat 'kamu nggak bisa verifikasi' tidak terdengar merendahkan pengguna vibe coding.",
+    "Contoh teknis di poin 3 (logika, celah keamanan, struktur) sebaiknya diganti dengan case nyata dari proyekmu sendiri.",
+    "Cek ulang istilah teknis yang dipakai (cache, latency) sudah sesuai ejaan dan konteks pemula."
+  ]
+}

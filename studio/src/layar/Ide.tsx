@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
-import { minta, useData, type Beranda, type DataVideo, type Pustaka } from "../api";
+import { teksDariIdeBank } from "@creative-hub/core";
+import { minta, useData, type Beranda, type DataBankIde, type DataVideo, type Pustaka } from "../api";
 import { Bilah, Galat, StatusJob, sedangJalan } from "../komponen/umum";
 import { PanelGaya } from "../komponen/gaya";
 import { hrefTahap, parameter, pergi } from "../rute";
 
-type FormIde = { teks: string; seri: string; format: string; durasi_detik: number; penonton: string; jenis_hook: string; tema: string; karakter: string; latar: string; sensitif: boolean; catatan: string };
+type FormIde = { teks: string; format: string; durasi_detik: number; penonton: string; jenis_hook: string; tema: string; latar: string; sensitif: boolean; catatan: string; bank: string };
 
 const DURASI = [30, 45, 60, 90, 120];
 const PENONTON = [
@@ -12,7 +13,6 @@ const PENONTON = [
   ["menengah", "Sudah ngoding"],
   ["umum", "Umum"],
 ];
-const SENSITIF = ["kesehatan", "medis", "hukum", "keuangan"];
 
 const Rencana = ({ durasi, kpd }: { durasi: number; kpd: number }) => (
   <>
@@ -44,7 +44,7 @@ const Rencana = ({ durasi, kpd }: { durasi: number; kpd: number }) => (
       </div>
     </dl>
     <span className="bantuan">
-      {durasi} dtk × {String(kpd).replace(".", ",")} kata/dtk (kecepatan bicara di seri ini)
+      {durasi} dtk × {String(kpd).replace(".", ",")} kata/dtk (kecepatan bicara bawaan)
     </span>
   </>
 );
@@ -53,37 +53,74 @@ const Rencana = ({ durasi, kpd }: { durasi: number; kpd: number }) => (
 export const Ide = ({ d, muat }: { d?: DataVideo; muat?: () => void }) => {
   const { data: beranda } = useData<Beranda>("/api/beranda");
   const { data: pustaka } = useData<Pustaka>("/api/pustaka");
-  const seriAwal = parameter().get("seri") ?? "";
   const [f, setF] = useState<FormIde>(() =>
     d
       ? {
           teks: d.ide.teks,
-          seri: d.video.seri ?? "",
           format: d.ide.format,
           durasi_detik: d.ide.durasi_detik,
           penonton: String(d.ide.penonton ?? "umum"),
           jenis_hook: String((d.ide as { jenis_hook?: string }).jenis_hook ?? "auto"),
           tema: d.gaya?.tema ?? "",
-          karakter: d.gaya?.tanpa_maskot ? "tanpa" : (d.gaya?.karakter_utama ?? ""),
           latar: d.gaya?.latar ?? "",
           sensitif: Boolean(d.ide.sensitif),
           catatan: d.ide.catatan,
+          bank: String((d.ide as { bank?: string }).bank ?? ""),
         }
-      : { teks: "", seri: seriAwal, format: "", durasi_detik: 60, penonton: "pemula", jenis_hook: "auto", tema: "", karakter: "", latar: "", sensitif: false, catatan: "" },
+      : { teks: "", format: "", durasi_detik: 60, penonton: "pemula", jenis_hook: "auto", tema: "", latar: "", sensitif: false, catatan: "", bank: "" },
   );
+  const { data: dataBank } = useData<DataBankIde>("/api/bank-ide");
   const [kirim, setKirim] = useState(false);
+  const [galatBank, setGalatBank] = useState<string | null>(null);
+
+  /** Mengisi formulir dari ide bank (video baru), atau menautkan video yang sudah ada ke ide bank. */
+  const pilihBank = async (id: string) => {
+    setGalatBank(null);
+    if (d) {
+      try {
+        await minta(`/api/video/${d.video.id}/bank`, { metode: "PUT", body: { bank: id || null } });
+        setF((x) => ({ ...x, bank: id }));
+        muat?.();
+      } catch (e) {
+        setGalatBank(e instanceof Error ? e.message : String(e));
+      }
+      return;
+    }
+    const x = dataBank?.bank?.ide.find((i) => i.id === id);
+    if (!x) return setF((v) => ({ ...v, bank: "" }));
+    const { teks, catatan } = teksDariIdeBank(x);
+    setF((v) => ({
+      ...v,
+      bank: x.id,
+      teks,
+      catatan,
+      format: x.saran.format,
+      durasi_detik: DURASI.includes(x.saran.durasi_detik) ? x.saran.durasi_detik : v.durasi_detik,
+      penonton: PENONTON.some(([p]) => p === x.saran.penonton) ? x.saran.penonton : v.penonton,
+      jenis_hook: x.saran.jenis_hook,
+    }));
+  };
+
+  // #/baru?ide=<id> dari layar Bank ide: isi formulir sekali saat bank termuat.
+  const ideAwal = d ? null : parameter().get("ide");
+  const [ideTerisi, setIdeTerisi] = useState(false);
+  useEffect(() => {
+    if (!ideAwal || ideTerisi || !dataBank?.bank) return;
+    setIdeTerisi(true);
+    void pilihBank(ideAwal);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [dataBank, ideAwal, ideTerisi]);
+  const ideBank = dataBank?.bank?.ide.find((i) => i.id === f.bank);
   const [galat, setGalat] = useState<string | null>(null);
 
-  // Video baru mewarisi format bawaan seri.
+  // Video baru mewarisi format bawaan dari pengaturan.
   useEffect(() => {
-    if (d || !beranda) return;
-    const s = beranda.seri.find((x) => x.id === f.seri) ?? (f.seri ? undefined : beranda.seri[0]);
-    if (s && !f.seri) setF((x) => ({ ...x, seri: s.id }));
-    if (s && !f.format) setF((x) => ({ ...x, format: s.format.split(" · ")[0] }));
-  }, [beranda, d, f.seri, f.format]);
+    if (d || !beranda || f.format) return;
+    setF((x) => ({ ...x, format: beranda.pengaturan.format }));
+  }, [beranda, d, f.format]);
 
-  const seri = beranda?.seri.find((s) => s.id === f.seri);
-  const kpd = d?.kpd ?? 2.5;
+  const temaBawaan = beranda?.pengaturan.tema ?? "cetak-biru";
+  const kpd = d?.kpd ?? beranda?.pengaturan.kecepatan_bicara_kpd ?? 2.5;
   const format = f.format || "9:16";
   const berubah =
     d &&
@@ -107,20 +144,9 @@ export const Ide = ({ d, muat }: { d?: DataVideo; muat?: () => void }) => {
     try {
       let id = d?.video.id;
       if (!d) {
-        const gaya =
-          f.tema || f.karakter || f.latar
-            ? {
-                ...(f.tema ? { tema: f.tema } : {}),
-                ...(f.karakter === "tanpa"
-                  ? { tanpa_maskot: true }
-                  : f.karakter
-                    ? { karakter_utama: f.karakter, tanpa_maskot: false }
-                    : {}),
-                ...(f.latar ? { latar: f.latar } : {}),
-              }
-            : undefined;
+        const gaya = f.tema || f.latar ? { ...(f.tema ? { tema: f.tema } : {}), ...(f.latar ? { latar: f.latar } : {}) } : undefined;
         const r = await minta<{ id: string }>("/api/video", {
-          body: { ide: f.teks, seri: f.seri, format, durasi: f.durasi_detik, penonton: f.penonton, jenis_hook: f.jenis_hook, gaya, sensitif: f.sensitif, catatan: f.catatan },
+          body: { ide: f.teks, format, durasi: f.durasi_detik, penonton: f.penonton, jenis_hook: f.jenis_hook, gaya, sensitif: f.sensitif, catatan: f.catatan, bank: f.bank || undefined },
         });
         id = r.id;
       } else if (berubah) await simpanIde();
@@ -156,6 +182,43 @@ export const Ide = ({ d, muat }: { d?: DataVideo; muat?: () => void }) => {
               <span>Susun ulang alur supaya naskah mengikuti ide yang baru.</span>
             </div>
           )}
+          {dataBank?.bank && (
+            <label className="medan">
+              <span>Ambil dari bank ide</span>
+              <select value={f.bank} onChange={(e) => void pilihBank(e.target.value)}>
+                <option value="">{d ? "Tidak tertaut ke bank ide" : "— Tulis bebas —"}</option>
+                {dataBank.bank.kelompok.map((g) => (
+                  <optgroup key={g.id} label={g.nama}>
+                    {dataBank.bank!.ide
+                      .filter((x) => x.kelompok === g.id)
+                      .map((x) => {
+                        const st = dataBank.keadaan?.per[x.id]?.status;
+                        return (
+                          <option key={x.id} value={x.id}>
+                            {st === "selesai" ? "✓ " : st === "proses" ? "◐ " : "○ "}
+                            {x.judul}
+                          </option>
+                        );
+                      })}
+                  </optgroup>
+                ))}
+              </select>
+              <span className="bantuan">
+                {d
+                  ? "Menautkan video ini ke ide di bank supaya ceklist ikut terisi. Teks ide tidak diubah."
+                  : ideBank
+                    ? `Ide, catatan, format, durasi, penonton, dan hook diisi dari breakdown. Silakan sunting bebas. ${ideBank.saran.format} · ${ideBank.saran.durasi_detik} dtk.`
+                    : "Pilih ide dari bank untuk mengisi formulir dari breakdown-nya, atau tulis ide sendiri di bawah."}{" "}
+                <a href="#/bank-ide">Buka bank ide</a>
+              </span>
+              {!d && ideBank && (dataBank.keadaan?.per[ideBank.id]?.video.length ?? 0) > 0 && (
+                <span className="bantuan">
+                  Ide ini sudah dipakai di {dataBank.keadaan!.per[ideBank.id].video.map((v) => `“${v.judul}”`).join(", ")}. Tetap boleh dipakai lagi: video baru dibuat terpisah (mis. versi lain, rasio lain, atau sudut berbeda).
+                </span>
+              )}
+              {galatBank && <Galat pesan={galatBank} />}
+            </label>
+          )}
           <label className="medan">
             <span>Ide video</span>
             <textarea rows={5} required value={f.teks} onChange={(e) => setF({ ...f, teks: e.target.value })} placeholder="Jelaskan kenapa … Tutup dengan …" />
@@ -167,89 +230,36 @@ export const Ide = ({ d, muat }: { d?: DataVideo; muat?: () => void }) => {
             <span className="bantuan">Ikut dibaca AI saat menyusun alur dan naskah. Angka benchmark hanya dipakai kalau kamu tulis di sini.</span>
           </label>
           <fieldset>
-            <legend>Seri</legend>
+            <legend>Tema visual</legend>
             {d ? (
-              <p>{d.seri?.nama ?? "Tanpa seri"}</p>
+              <p>{d.tema.nama}</p>
             ) : (
               <>
-                <div className="pilihan">
-                  {beranda?.seri.map((s) => (
-                    <label key={s.id}>
-                      <input type="radio" name="seri" checked={f.seri === s.id} onChange={() => setF({ ...f, seri: s.id, format: s.format.split(" · ")[0] })} />
-                      <span>
-                        {s.nama}
-                        <span className="sub">
-                          {pustaka?.tema.find((t) => t.id === s.tema)?.nama ?? s.tema} · {s.format}
-                        </span>
-                      </span>
-                    </label>
-                  ))}
-                  {beranda && !beranda.seri.length && (
-                    <p className="bantuan">
-                      Belum ada seri. <a href="#/seri-baru">Buat seri</a> dulu supaya video punya tema dan glosarium.
-                    </p>
-                  )}
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12 }}>
+                  <label className="medan">
+                    <span>Tema</span>
+                    <select value={f.tema} onChange={(e) => setF({ ...f, tema: e.target.value })}>
+                      <option value="">Bawaan ({pustaka?.tema.find((t) => t.id === temaBawaan)?.nama ?? temaBawaan})</option>
+                      {(pustaka?.tema ?? []).map((t) => (
+                        <option key={t.id} value={t.id}>
+                          {t.nama}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
+                  <label className="medan">
+                    <span>Latar</span>
+                    <select value={f.latar} onChange={(e) => setF({ ...f, latar: e.target.value })}>
+                      <option value="">Bawaan tema</option>
+                      {(pustaka?.latar ?? []).map((l) => (
+                        <option key={l.id} value={l.id}>
+                          {l.nama}
+                        </option>
+                      ))}
+                    </select>
+                  </label>
                 </div>
-                <span className="bantuan">
-                  Seri menentukan tema bawaan, glosarium, lafal TTS, dan kecepatan bicara.{" "}
-                  <a href="#/seri-baru">+ Buat seri baru</a>
-                </span>
-                <details className="lipat" open={Boolean(f.tema || f.karakter || f.latar)}>
-                  <summary>
-                    <span>Sesuaikan tampilan khusus video ini</span>
-                    <span className="kecil">
-                      {f.tema || f.karakter || f.latar
-                        ? [
-                            f.tema ? pustaka?.tema.find((t) => t.id === f.tema)?.nama ?? f.tema : null,
-                            f.karakter === "tanpa"
-                              ? "Tanpa maskot"
-                              : f.karakter
-                                ? pustaka?.karakter.find((k) => k.id === f.karakter)?.nama ?? f.karakter
-                                : null,
-                            f.latar ? pustaka?.latar.find((l) => l.id === f.latar)?.nama ?? f.latar : null,
-                          ]
-                            .filter(Boolean)
-                            .join(" · ")
-                        : "Ikuti bawaan seri"}
-                    </span>
-                  </summary>
-                  <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(170px, 1fr))", gap: 12 }}>
-                    <label className="medan">
-                      <span>Tema</span>
-                      <select value={f.tema} onChange={(e) => setF({ ...f, tema: e.target.value })}>
-                        <option value="">Bawaan seri ({pustaka?.tema.find((t) => t.id === seri?.tema)?.nama ?? seri?.tema ?? "Cetak Biru"})</option>
-                        {(pustaka?.tema ?? []).map((t) => (
-                          <option key={t.id} value={t.id}>
-                            {t.nama}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="medan">
-                      <span>Maskot</span>
-                      <select value={f.karakter} onChange={(e) => setF({ ...f, karakter: e.target.value })}>
-                        <option value="">Bawaan seri/tema</option>
-                        <option value="tanpa">Tanpa maskot</option>
-                        {(pustaka?.karakter ?? []).map((k) => (
-                          <option key={k.id} value={k.id}>
-                            {k.nama}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                    <label className="medan">
-                      <span>Latar</span>
-                      <select value={f.latar} onChange={(e) => setF({ ...f, latar: e.target.value })}>
-                        <option value="">Bawaan tema</option>
-                        {(pustaka?.latar ?? []).map((l) => (
-                          <option key={l.id} value={l.id}>
-                            {l.nama}
-                          </option>
-                        ))}
-                      </select>
-                    </label>
-                  </div>
-                </details>
+                <span className="bantuan">Tema menentukan warna, font, dan gaya animasi video ini. Bisa diganti nanti di panel Gaya visual.</span>
               </>
             )}
           </fieldset>
@@ -312,7 +322,7 @@ export const Ide = ({ d, muat }: { d?: DataVideo; muat?: () => void }) => {
             </p>
           </fieldset>
           <label className="opsi">
-            <input type="checkbox" checked={f.sensitif || SENSITIF.includes(seri?.kategori ?? "")} disabled={SENSITIF.includes(seri?.kategori ?? "")} onChange={(e) => setF({ ...f, sensitif: e.target.checked })} />
+            <input type="checkbox" checked={f.sensitif} onChange={(e) => setF({ ...f, sensitif: e.target.checked })} />
             <span>
               Konten sensitif (kesehatan, hukum, keuangan)
               <span className="sub">Wajib kamu tinjau manual sebelum render.</span>

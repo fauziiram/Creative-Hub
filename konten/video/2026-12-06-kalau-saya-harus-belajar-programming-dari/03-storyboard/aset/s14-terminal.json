@@ -1,0 +1,33 @@
+{
+  "id": "s14-terminal",
+  "jenis": "terminal",
+  "prompt": "~/proyek-kecil $",
+  "baris": [
+    {
+      "tipe": "perintah",
+      "teks": "git push -u origin main",
+      "pada_kata": 151
+    },
+    {
+      "tipe": "output",
+      "teks": "Counting objects: 100% (5/5), done."
+    },
+    {
+      "tipe": "output",
+      "teks": "Writing objects: 100% (3/3), 312 bytes | 312.00 KiB/s, done."
+    },
+    {
+      "tipe": "output",
+      "teks": "To github.com:user/proyek-kecil.git"
+    },
+    {
+      "tipe": "output",
+      "teks": " * [new branch]      main -> main"
+    },
+    {
+      "tipe": "output",
+      "teks": "branch 'main' set up to track 'origin/main'."
+    }
+  ],
+  "status_cek": "dicek"
+}

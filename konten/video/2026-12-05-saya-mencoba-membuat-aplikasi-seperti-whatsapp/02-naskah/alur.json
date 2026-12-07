@@ -1,0 +1,50 @@
+{
+  "versi": 1,
+  "judul": "Bikin Aplikasi Chat ala WhatsApp dalam 24 Jam: Bagian Tersulitnya",
+  "hook": "Tantangan 24 jam: bikin aplikasi chat. Kesulitannya bukan tampilan — tapi bikin pesan sampai real-time, urut, dan nggak hilang.",
+  "jenis_hook_terpilih": "Challenge Hook — mengumumkan tantangan 24 jam beserta batasannya, lalu menantang penonton membayangkan menyelesaikannya sendiri.",
+  "alternatif_hook": [
+    {
+      "jenis": "Contrarian Hook",
+      "teks": "Kata orang aplikasi chat itu gampang. Ternyata bagian tersulitnya justru nggak kelihatan di layar.",
+      "alasan": "Mematahkan asumsi umum bahwa UI sederhana berarti backend sederhana, langsung memicu rasa ingin tahu."
+    },
+    {
+      "jenis": "Storytelling Hook (Formula D)",
+      "teks": "Bayangkan jam 3 pagi kamu kirim pesan, tapi HP penerima sedang mati. Ke mana pesan itu pergi?",
+      "alasan": "Situasi konkret dan relatable, membuka curiosity gap soal pesan offline tanpa membocorkan jawaban."
+    },
+    {
+      "jenis": "Curiosity Hook (Formula B)",
+      "teks": "Tampilan chat cuma kotak dan teks. Tapi ada tiga hal di baliknya yang bikin engineer pusing.",
+      "alasan": "Memberi info secukupnya (ada tiga hal) tapi menahan detailnya, cocok untuk audiens menengah yang penasaran."
+    }
+  ],
+  "poin": [
+    {
+      "judul": "Intro: 24 jam, satu aplikasi chat, batasan yang jujur",
+      "inti": "Umumkan tantangannya: satu hari, satu aplikasi mini chat — bukan WhatsApp, tanpa klaim enkripsi, jalan di satu server. Tampilan chat kelihatan sederhana, tapi pertanyaannya berat: gimana pesan bisa sampai real-time, urut, dan nggak hilang? Timer 24 jam langsung muncul di pojok layar."
+    },
+    {
+      "judul": "Sempitkan scope, lalu bangun jalur WebSocket",
+      "inti": "Pilih fitur minimum: chat 1-on-1, status terkirim dan terbaca, daftar percakapan. Grup, media, dan panggilan dibuang dulu. Lalu bangun WebSocket — pakai analogi surat kilat, pesan butuh jalur dua arah yang selalu terbuka, bukan request-response biasa. Tunjukkan dua ponsel berdampingan dan terminal log: pesan nongol di layar sebelah dalam hitungan milidetik."
+    },
+    {
+      "judul": "Masalah asli: penerima offline dan urutan pesan",
+      "inti": "Penerima mati koneksi, pesan tetap harus selamat. Jadi pesan disimpan dulu di database, dikasih nomor urut, lalu dikirim ulang saat penerima reconnect — pakai id sementara biar nggak dobel. Ceritakan momen koneksi diputus paksa lalu disambung lagi, dan apa yang rusak sebelum diperbaiki."
+    },
+    {
+      "judul": "Key insight: yang sulit bukan mengirim, tapi memastikan pesan sampai",
+      "inti": "Tutup dengan hasil jujur: chat jalan, status terkirim-terbaca jalan, latency sudah diukur dari kirim sampai diterima — tapi grup, media, dan skala besar belum sempat. Insight utamanya: fitur chat yang kelihatan sepele sebenarnya soal jaminan pengiriman, bukan soal tampilan. Di sinilah aplikasi mini berhenti dan sistem sungguhan baru dimulai."
+    }
+  ],
+  "penutup": "Dalam 24 jam, chat real-time-nya jadi — tapi versi ini masih jauh dari WhatsApp, dan itu bagian yang paling jujur dari eksperimen ini. Kalau kamu punya satu hari lagi, fitur apa yang harus ada di versi 2? Tulis di komentar, dan ikuti seri System Design Santai buat lanjutannya.",
+  "perlu_dicek": [
+    "Angka latency hasil pengukuran harus dari eksperimen nyata, jangan dikira-kira",
+    "Jangan klaim enkripsi, keamanan tingkat WhatsApp, atau skala sebanding",
+    "Pastikan penyebutan batasan (grup, media, panggilan, single server) sesuai yang benar-benar belum dikerjakan",
+    "Skenario uji putus-sambung koneksi sudah dijalankan sebelum direkam",
+    "Metode pemberian nomor urut pesan dan pencegahan duplikat dijelaskan sesuai implementasi asli, bukan teori",
+    "Sebutkan database yang benar-benar dipakai, jangan menyebut PostgreSQL/Redis kalau tidak dipakai"
+  ]
+}

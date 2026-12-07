@@ -1,0 +1,53 @@
+{
+  "id": "s15-diagram",
+  "jenis": "diagram",
+  "tata": "bertingkat",
+  "node": [
+    {
+      "id": "lb",
+      "label": "Sebar Trafik",
+      "gambar": {
+        "ikon": "penyeimbang"
+      }
+    },
+    {
+      "id": "app",
+      "label": "App Server",
+      "gambar": {
+        "ikon": "server"
+      }
+    },
+    {
+      "id": "kafka",
+      "label": "Antrean Kafka",
+      "gambar": {
+        "ikon": "antrean"
+      }
+    },
+    {
+      "id": "db",
+      "label": "PostgreSQL",
+      "gambar": {
+        "logo": "postgresql"
+      }
+    }
+  ],
+  "edge": [
+    {
+      "dari": "lb",
+      "ke": "app",
+      "label": "sebar"
+    },
+    {
+      "dari": "app",
+      "ke": "kafka",
+      "label": "antri"
+    },
+    {
+      "dari": "kafka",
+      "ke": "db",
+      "label": "tulis"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

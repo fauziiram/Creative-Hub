@@ -1,0 +1,50 @@
+{
+  "versi": 1,
+  "judul": "Apakah AI Bisa Gantikan Programmer? Aku Uji dengan Tugas Nyata",
+  "hook": "Aku kasih AI satu fitur nyata di repo kecil. Kira-kira berapa kali aku harus perbaiki kodenya?",
+  "jenis_hook_terpilih": "Question Hook (Formula A: Curiosity + Question + Promise)",
+  "alternatif_hook": [
+    {
+      "jenis": "Contrarian Hook",
+      "teks": "Yang bikin AI belum bisa gantiin programmer bukan kodenya salah, tapi dia nggak tahu konteks bisnismu.",
+      "alasan": "Mematahkan asumsi umum bahwa masalah AI cuma soal akurasi kode, langsung memancing penasaran."
+    },
+    {
+      "jenis": "Problem Hook",
+      "teks": "Takut karier programming habis gara-gara AI? Aku uji AI dengan tugas nyata, bukan opini.",
+      "alasan": "Menohok kecemasan utama audiens dan langsung menjanjikan bukti eksperimen, bukan sekadar pendapat."
+    },
+    {
+      "jenis": "Storytelling Hook",
+      "teks": "Bayangkan kamu serahkan satu fitur ke AI, lalu buka code review-nya besok pagi. Hasilnya?",
+      "alasan": "Membuat penonton membayangkan situasinya sendiri, cocok untuk visual diff hijau-merah di editor."
+    }
+  ],
+  "poin": [
+    {
+      "judul": "Pertanyaannya perlu diubah",
+      "inti": "Kecemasan 'AI gantiin programmer' itu nyata. Tapi pertanyaan yang lebih berguna: bagian kerja engineer mana yang sudah terbantu AI, dan mana yang belum. Aku jawab pakai eksperimen, bukan opini."
+    },
+    {
+      "judul": "Tugas nyata yang aku kasih ke AI",
+      "inti": "Aku kasih satu fitur kecil di repo kecil. Penilaiannya empat: kodenya benar atau tidak, edge case-nya kepikiran atau tidak, aman atau tidak, dan gampang dirawat atau tidak. Aku catat model, tool, dan berapa kali perlu koreksi manusia."
+    },
+    {
+      "judul": "Yang hijau dan yang merah",
+      "inti": "Di layar editor aku tandai diff-nya: hijau buat bagian yang langsung benar, merah buat yang jebol. Aku catat waktu sampai fitur benar, jumlah revisi, dan bug yang cuma ketemu lewat tes."
+    },
+    {
+      "judul": "Bukan pengganti, tapi beban kerja bergeser",
+      "inti": "AI cepat ngetik, tapi dia nggak tahu konteks bisnismu dan nggak ikut tanggung jawab saat produk rusak. Tugas junior memang berubah — dan yang makin layak diasah: baca kode, desain, testing, dan komunikasi masalah."
+    }
+  ],
+  "penutup": "Jadi buatku AI bukan pengganti, tapi asisten yang tetap harus kamu review. Kamu ada di tim 'AI menggantikan' atau 'AI membantu'? Tulis alasanmu di komentar, dan ikuti seri System Design Santai buat episode berikutnya.",
+  "perlu_dicek": [
+    "Sebutkan nama model dan tool yang benar-benar dipakai saat eksperimen",
+    "Isi angka asli dari percobaan sendiri: waktu sampai fitur benar, jumlah revisi, jumlah bug yang ketemu",
+    "Tegaskan hasil hanya berlaku untuk tugas, model, dan waktu percobaan itu, bukan prediksi masa depan",
+    "Pastikan tidak ada klaim benchmark pihak lain tanpa sumber",
+    "Siapkan repo kecil dan tes yang bisa ditampilkan sebagai visual diff hijau-merah",
+    "Cek durasi total agar tetap sekitar 60 detik setelah semua poin masuk"
+  ]
+}

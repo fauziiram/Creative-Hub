@@ -14,6 +14,7 @@ import {
   type TitikKamera,
   type VideoProps,
   type WaktuScene,
+  headingTampil,
 } from "@creative-hub/core";
 import { EdgeDiagram, NodeDiagram } from "../components/DiagramUnsur";
 import { Heading } from "../components/Heading";
@@ -57,7 +58,11 @@ export const KanvasScene: React.FC<{
   offset.forEach((o, j) => frame >= o && (kini = j));
   const fKata = (i: number) => msKeFrame(kata[i].mulai_ms, fps) - awal;
 
-  const ruangHeading = 200 * s;
+  // Ruang heading dipesan bila ada scene di blok ini yang menampilkan heading.
+  const adaHeading = blok.scene.some((x) =>
+    headingTampil(props.scenes[x.indeks]),
+  );
+  const ruangHeading = adaHeading ? 200 * s : 40 * s;
   const area: Kotak = {
     x: 0,
     y: ruangHeading,
@@ -122,10 +127,18 @@ export const KanvasScene: React.FC<{
           ? x.nodeBaru
           : idScene[j];
     const r = batasLayar(ids, 30 * s) ?? area;
+    // Kanvas dibatasi MAKS_NODE_KANVAS node per halaman (maks 3 sejajar),
+    // jadi shot lebar tidak perlu mengecil di bawah 0,75: teks tetap terbaca
+    // di HP; node scene lain di tepi boleh terpotong.
     const dasar = bingkaiKe(r, area, {
       isi: 0.9,
-      min: 0.3,
-      maks: shot === "dekat" ? gerak.fokus : shot === "lebar" ? 1 : 1.12,
+      min: 0.75,
+      maks:
+        shot === "dekat"
+          ? Math.max(gerak.fokus, 1.35)
+          : shot === "lebar"
+            ? 1.15
+            : 1.3,
     });
     return titikKetukan({
       ketukan: x.ketukan,
@@ -283,7 +296,7 @@ export const KanvasScene: React.FC<{
       >
         <Heading
           key={scene.id}
-          teks={scene.heading}
+          teks={headingTampil(scene) ? scene.heading : ""}
           tema={tema}
           ukuran={(lanskap ? 64 : 72) * s}
           s={s}

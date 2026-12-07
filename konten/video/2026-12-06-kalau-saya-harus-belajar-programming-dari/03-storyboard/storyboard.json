@@ -1,0 +1,344 @@
+{
+  "versi": 1,
+  "scenes": [
+    {
+      "id": "s01",
+      "peran": "hook",
+      "ide_visual": "Malam di meja kerja: orang duduk di depan laptop, tumpukan dokumen tutorial setinggi layar, dan jam besar menunjukkan waktu lama. Ia menyapu tumpukan dokumen ke samping, membuka laptop, lalu mulai mengetik.",
+      "shot": "sedang",
+      "template": "adegan",
+      "heading": "// jangan 40 jam",
+      "heading_tampil": false,
+      "kalimat_mulai": 0,
+      "kalimat_selesai": 1,
+      "latar": "grid",
+      "brief_aset": "Panggung gelap ber-grid. Aktor: orang (normal) di kanan, laptop (normal) di meja, dokumen (normal) menumpuk di kiri, jam (lama) di latar. Animasi: jarum jam berdetak cepat, tumpukan dokumen tumbang saat orang menyapunya, layar laptop menyala dan kursor berkedip. Kamera dekat ke laptop saat kalimat 'ini yang saya lakukan'.",
+      "ketukan": [],
+      "aset": "s01-adegan"
+    },
+    {
+      "id": "s02",
+      "peran": "isi",
+      "ide_visual": "Orang berdiri di tengah lingkaran dokumen tebal; ia memeluk dokumen sampai penuh, tetapi laptop di depannya tetap tertutup.",
+      "shot": "lebar",
+      "template": "adegan",
+      "heading": "// bukan kurang materi",
+      "heading_tampil": false,
+      "kalimat_mulai": 2,
+      "kalimat_selesai": 2,
+      "latar": "grid",
+      "brief_aset": "Aktor: orang (panik), dokumen (normal) banyak, laptop (normal). Kamera lebar memperlihatkan lingkaran dokumen. Saat narasi 'bukan kurang materi', dokumen bertambah banyak, bukan berkurang; laptop tetap tertutup.",
+      "ketukan": [],
+      "aset": "s02-adegan"
+    },
+    {
+      "id": "s03",
+      "peran": "isi",
+      "ide_visual": "Dokumen roadmap beterbangan dari dua arah dan saling bertabrakan; orang panik menumpuknya, sementara laptop galat berkedip tanpa proyek.",
+      "shot": "sedang",
+      "template": "adegan",
+      "heading": "// roadmap numpuk",
+      "heading_tampil": false,
+      "kalimat_mulai": 3,
+      "kalimat_selesai": 3,
+      "latar": "grid",
+      "brief_aset": "Aktor: orang (panik), dokumen (normal) beterbangan, laptop (galat). Animasi: dokumen jatuh dari kiri dan kanan, orang menangkap dan menumpuknya; layar laptop berkedip galat. Sorot laptop galat saat 'tanpa pernah bikin apa-apa'.",
+      "ketukan": [],
+      "aset": "s03-adegan"
+    },
+    {
+      "id": "s04",
+      "peran": "isi",
+      "ide_visual": "Orang berhenti menumpuk; ia menyusun lima dokumen menjadi satu baris rapi dari kiri ke kanan, dokumen lain disapu keluar. Laptop menyala di ujung baris.",
+      "shot": "dekat",
+      "template": "adegan",
+      "heading": "// urutan yang jalan",
+      "heading_tampil": false,
+      "kalimat_mulai": 4,
+      "kalimat_selesai": 4,
+      "latar": "grid",
+      "brief_aset": "Aktor: orang (senang), dokumen (normal) lima buah, laptop (normal). Animasi: dokumen lain tersapu, lima dokumen tersusun berurutan; laptop menyala di ujung. Kamera dekat mengikuti baris dari kiri ke kanan saat 'urutan yang bisa dijalankan'.",
+      "ketukan": [],
+      "aset": "s04-adegan"
+    },
+    {
+      "id": "s05",
+      "peran": "isi",
+      "ide_visual": "Dua kartu bahasa berdampingan: JavaScript dan Python. Satu kartu menyala dan dipilih, kartu lain meredup dan bergeser menjauh.",
+      "shot": "sedang",
+      "template": "compare",
+      "heading": "pilih satu bahasa",
+      "heading_tampil": false,
+      "kalimat_mulai": 5,
+      "kalimat_selesai": 5,
+      "latar": "titik",
+      "brief_aset": "Template compare dua panel. Kiri: label 'JavaScript' + ikon kurung kurawal; kanan: label 'Python' + ikon ular sederhana. Saat narasi 'pilih satu bahasa', sorot satu kartu; saat 'jangan pindah-pindah', kartu lain meredup dan menjauh. Tanpa paragraf pros/cons panjang.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 56,
+          "target": "javascript"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 57,
+          "target": "javascript"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 61,
+          "target": "python"
+        }
+      ],
+      "aset": "s05-compare"
+    },
+    {
+      "id": "s06",
+      "peran": "isi",
+      "ide_visual": "Orang mengambil satu kartu bahasa yang menyala, menempelkannya di samping laptop; laptop memuat program kecil lalu menampilkan keadaan sukses.",
+      "shot": "dekat",
+      "template": "adegan",
+      "heading": "// mulai dari kecil",
+      "heading_tampil": false,
+      "kalimat_mulai": 6,
+      "kalimat_selesai": 6,
+      "latar": "grid",
+      "brief_aset": "Aktor: orang (senang), dokumen (normal) dua kartu, laptop (memuat lalu sukses). Animasi: satu kartu dipilih dan ditempel, kartu lain jatuh ke belakang; laptop memuat sebentar lalu sukses. Sorot kartu pilihan saat 'paling cepat mulai bikin program kecil'.",
+      "ketukan": [],
+      "aset": "s06-adegan"
+    },
+    {
+      "id": "s07",
+      "peran": "isi",
+      "ide_visual": "Lima dokumen fundamental melayang masuk ke laptop satu per satu; setelah dokumen kelima masuk, laptop berhenti memuat dan siap.",
+      "shot": "sedang",
+      "template": "adegan",
+      "heading": "// fundamental secukupnya",
+      "heading_tampil": false,
+      "kalimat_mulai": 7,
+      "kalimat_selesai": 7,
+      "latar": "grid",
+      "brief_aset": "Aktor: orang (normal), laptop (normal), dokumen (normal) lima buah. Animasi: dokumen masuk satu per satu mengikuti urutan narasi; tiap dokumen menyentuh laptop, lampu kecil menyala. Kamera sedang ke laptop; sorot dokumen yang sedang masuk.",
+      "ketukan": [],
+      "aset": "s07-adegan"
+    },
+    {
+      "id": "s08",
+      "peran": "isi",
+      "ide_visual": "Orang menutup semua dokumen teori dengan satu gerakan, mendorong laptop ke depan, dan mulai proyek kecil; laptop berubah dari memuat ke sukses.",
+      "shot": "dekat",
+      "template": "adegan",
+      "heading": "// stop teori",
+      "heading_tampil": false,
+      "kalimat_mulai": 8,
+      "kalimat_selesai": 8,
+      "latar": "grid",
+      "brief_aset": "Aktor: orang (normal), dokumen (normal) menutup, laptop (memuat lalu sukses). Animasi: dokumen ditutup dan disingkirkan; orang mengetik cepat; laptop memuat lalu sukses. Sorot layar laptop saat 'langsung bikin proyek kecil'.",
+      "ketukan": [],
+      "aset": "s08-adegan"
+    },
+    {
+      "id": "s09",
+      "peran": "isi",
+      "ide_visual": "Laptop galat menampilkan error; orang panik. Robot mentor muncul di samping, menunjuk baris error, lalu laptop berubah sukses.",
+      "shot": "sedang",
+      "template": "adegan",
+      "heading": "// ai mentor",
+      "heading_tampil": false,
+      "kalimat_mulai": 9,
+      "kalimat_selesai": 9,
+      "latar": "sirkuit",
+      "brief_aset": "Aktor: laptop (galat), orang (panik), robot (normal). Animasi: robot masuk dari kanan, menunjuk layar error, orang membaca dan memperbaiki; laptop berubah sukses. Sorot baris error saat 'menjelaskan error', lalu sorot robot saat 'pertanyaan kenapa'.",
+      "ketukan": [],
+      "aset": "s09-adegan"
+    },
+    {
+      "id": "s10",
+      "peran": "isi",
+      "ide_visual": "Robot menyodorkan dokumen jawaban jadi; orang hampir menyalin, tetapi berhenti, menolak dokumen itu, dan menunjuk laptop sendiri untuk memahami.",
+      "shot": "sedang",
+      "template": "adegan",
+      "heading": "// jangan salin",
+      "heading_tampil": false,
+      "kalimat_mulai": 10,
+      "kalimat_selesai": 10,
+      "latar": "sirkuit",
+      "brief_aset": "Aktor: robot (normal), orang (normal), dokumen (normal), laptop (normal). Animasi: robot menyodorkan dokumen; orang menolak, mendorong dokumen kembali, lalu menunjuk laptop. Kamera dekat ke dokumen yang ditolak saat 'jangan pakai AI untuk menyalin'.",
+      "ketukan": [],
+      "aset": "s10-adegan"
+    },
+    {
+      "id": "s11",
+      "peran": "isi",
+      "ide_visual": "Terminal malam: perintah git add dan git commit diketik; output commit muncul baris demi baris, dengan hash dan jumlah file disorot.",
+      "shot": "dekat",
+      "template": "terminal",
+      "heading": "git commit -m",
+      "heading_tampil": false,
+      "kalimat_mulai": 11,
+      "kalimat_selesai": 11,
+      "latar": "grid",
+      "brief_aset": "Layar terminal 9:16, prompt `~/proyek-kecil $`. Ketik `git add .`, lalu `git commit -m \"first commit\"`. Output persis:\n[main (root-commit) 9f3c2a1] first commit\n 1 file changed, 12 insertions(+)\nSorot baris hash dan `1 file changed` saat narasi 'minimal commit dan push'.",
+      "ketukan": [
+        {
+          "aksi": "sorot",
+          "pada_kata": 126,
+          "target": "3"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 128,
+          "target": "4"
+        }
+      ],
+      "aset": "s11-terminal"
+    },
+    {
+      "id": "s12",
+      "peran": "isi",
+      "ide_visual": "Laptop galat menampilkan pesan error; orang mendekat dan membaca baris error. Bug kecil muncul di baris itu, orang menunjuk, bug mengecil lalu hilang; laptop sukses.",
+      "shot": "dekat",
+      "template": "adegan",
+      "heading": "// baca error",
+      "heading_tampil": false,
+      "kalimat_mulai": 12,
+      "kalimat_selesai": 12,
+      "latar": "grid",
+      "brief_aset": "Aktor: laptop (galat), orang (normal), bug (normal). Animasi: orang membaca fokus ke layar, bug muncul di baris error, orang menunjuk, bug mengecil dan hilang, laptop berubah sukses. Sorot baris error saat 'membaca error message'.",
+      "ketukan": [],
+      "aset": "s12-adegan"
+    },
+    {
+      "id": "s13",
+      "peran": "isi",
+      "ide_visual": "Orang mengangkat laptop berisi proyek kecil ke atas meja panggung; kerumunan kecil di depannya menoleh dan melihat.",
+      "shot": "sedang",
+      "template": "adegan",
+      "heading": "// pamerkan proyek",
+      "heading_tampil": false,
+      "kalimat_mulai": 13,
+      "kalimat_selesai": 13,
+      "latar": "grid",
+      "brief_aset": "Aktor: orang (senang), laptop (sukses), kerumunan (normal). Animasi: orang mengangkat laptop, kerumunan menoleh dan mendekat; layar laptop bersinar. Kamera sedang menyorot laptop saat 'proyek kecil itu harus dipamerkan'.",
+      "ketukan": [],
+      "aset": "s13-adegan"
+    },
+    {
+      "id": "s14",
+      "peran": "isi",
+      "ide_visual": "Terminal yang sama melanjutkan git push; output push berjalan dan baris main -> main menyala.",
+      "shot": "dekat",
+      "template": "terminal",
+      "heading": "git push origin main",
+      "heading_tampil": false,
+      "kalimat_mulai": 14,
+      "kalimat_selesai": 14,
+      "latar": "grid",
+      "brief_aset": "Layar terminal yang sama, prompt `~/proyek-kecil $`. Ketik `git push -u origin main`. Output persis:\nEnumerating objects: 5, done.\nCounting objects: 100% (5/5), done.\nWriting objects: 100% (3/3), 312 bytes | 312.00 KiB/s, done.\nTo github.com:user/proyek-kecil.git\n * [new branch]      main -> main\nbranch 'main' set up to track 'origin/main'.\nSorot baris `main -> main` saat 'push ke GitHub'.",
+      "ketukan": [
+        {
+          "aksi": "sorot",
+          "pada_kata": 153,
+          "target": "5"
+        }
+      ],
+      "aset": "s14-terminal"
+    },
+    {
+      "id": "s15",
+      "peran": "isi",
+      "ide_visual": "Kerumunan menonton laptop yang baru dipush; orang melihat layar sukses, lalu kembali mengetik untuk menyelesaikan proyek.",
+      "shot": "sedang",
+      "template": "adegan",
+      "heading": "// ada yang lihat",
+      "heading_tampil": false,
+      "kalimat_mulai": 15,
+      "kalimat_selesai": 15,
+      "latar": "grid",
+      "brief_aset": "Aktor: kerumunan (senang), orang (senang), laptop (sukses). Animasi: kerumunan melihat ke laptop, orang melihat notifikasi sukses lalu duduk dan mengetik lagi; laptop memuat lalu sukses. Sorot orang saat 'punya alasan buat menyelesaikan'.",
+      "ketukan": [],
+      "aset": "s15-adegan"
+    },
+    {
+      "id": "s16",
+      "peran": "isi",
+      "ide_visual": "Dua panel: kiri tumpukan video resep diputar terus tanpa hasil, kanan masakan sendiri di atas api hingga piring terisi.",
+      "shot": "sedang",
+      "template": "compare",
+      "heading": "// nonton vs masak",
+      "heading_tampil": false,
+      "kalimat_mulai": 16,
+      "kalimat_selesai": 17,
+      "latar": "titik",
+      "brief_aset": "Template compare dua panel. Kiri: label 'nonton resep', tumpukan video dengan tombol play berulang, tidak ada hasil. Kanan: label 'masak sendiri', panci di atas api, piring terisi. Animasi: panel kiri terus memutar video; panel kanan menyala dan piring terisi. Sorot panel kanan saat 'harus sering masak sendiri'.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 181,
+          "target": "masak"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 182,
+          "target": "masak"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 185,
+          "target": "nonton"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 186,
+          "target": "nonton"
+        }
+      ],
+      "aset": "s16-compare"
+    },
+    {
+      "id": "s17",
+      "peran": "isi",
+      "ide_visual": "Lima node berurutan menyala satu per satu saat paket bergerak: satu bahasa, fundamental, proyek kecil, AI mentor, pamerkan.",
+      "shot": "lebar",
+      "template": "alur",
+      "heading": "alur 5 langkah",
+      "heading_tampil": false,
+      "kalimat_mulai": 18,
+      "kalimat_selesai": 18,
+      "latar": "papan-tulis",
+      "brief_aset": "Alur lima node berurutan, label pendek: '1 bahasa', 'fundamental', 'proyek kecil', 'AI mentor', 'pamerkan'. Paket kecil bergerak dari node pertama ke terakhir; setiap node menyala saat disebut. Kamera lebar; sorot node 'pamerkan' di akhir.",
+      "ketukan": [],
+      "aset": "s17-alur"
+    },
+    {
+      "id": "s18",
+      "peran": "isi",
+      "ide_visual": "Orang berdiri di persimpangan tiga jalur; beberapa orang lain berjalan ke arah berbeda, sementara ia memegang laptop dan memilih jalurnya sendiri.",
+      "shot": "lebar",
+      "template": "adegan",
+      "heading": "// jalur berbeda",
+      "heading_tampil": false,
+      "kalimat_mulai": 19,
+      "kalimat_selesai": 19,
+      "latar": "sketsa",
+      "brief_aset": "Aktor: orang (normal), kerumunan (normal), laptop (normal). Panggung gelap dengan tiga jalur bercabang di lantai; orang di tengah memegang laptop, kerumunan kecil berjalan ke jalur kiri dan kanan. Kamera lebar. Sorot orang saat 'pendekatan pribadi saya'.",
+      "ketukan": [],
+      "aset": "s18-adegan"
+    },
+    {
+      "id": "s19",
+      "peran": "penutup",
+      "ide_visual": "Lima penanda langkah berjajar di latar; orang menatap penonton dan menunjuk ke arah mereka, lalu ponsel bergetar dan gelembung komentar muncul; orang tersenyum dan menunjuk salah satu langkah.",
+      "shot": "dekat",
+      "template": "adegan",
+      "heading": "// kamu di langkah mana",
+      "heading_tampil": false,
+      "kalimat_mulai": 20,
+      "kalimat_selesai": 21,
+      "latar": "grid",
+      "brief_aset": "Aktor: orang (menunggu lalu senang), ponsel (normal), dokumen (normal) lima penanda. Animasi: orang menunjuk ke arah penonton, ponsel bergetar, gelembung komentar muncul satu per satu; orang tersenyum dan menunjuk salah satu langkah. Sorot ponsel saat 'tulis di komen'.",
+      "ketukan": [],
+      "aset": "s19-adegan"
+    }
+  ]
+}

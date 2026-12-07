@@ -78,7 +78,7 @@ export const EdgeDiagram: React.FC<{
           textAnchor={lanskap ? "middle" : "start"}
           fontFamily={keluargaFont(fontLabel)}
           fontWeight={sketsa ? 700 : 500}
-          fontSize={ukuranMuat({ teks: label, font: fontLabel, berat: sketsa ? 700 : 500, ukuran: (sketsa ? 32 : 22) * s, lebarMaks: lanskap ? panjang - 12 * s : lebarLabelMaks })}
+          fontSize={ukuranMuat({ teks: label, font: fontLabel, berat: sketsa ? 700 : 500, ukuran: (sketsa ? 34 : 26) * s, lebarMaks: lanskap ? panjang - 12 * s : lebarLabelMaks })}
           fill={coretan?.aksi === "coret" ? w.bahaya : w.teksRedup}
         >
           {label}
@@ -113,10 +113,12 @@ export const NodeDiagram: React.FC<{
   const pTulis = progresTulis(frame, frameAwal, 15);
   const warnaGaris = coretan?.aksi === "coret" ? w.bahaya : disorot || coretan?.aksi === "lingkari" ? w.aksen : sketsa ? w.teks : w.garis;
   const fontLabel = sketsa ? tema.font.judul : tema.font.teks;
-  const ukuranGambar = Math.min(tinggiKotak * 0.5, 64 * s);
+  const ukuranGambar = Math.min(tinggiKotak * 0.5, 76 * s);
   const muncul = sketsa ? interpolate(pTulis, [0, 0.25], [0, 1], { extrapolateRight: "clamp" }) : sp;
   return (
     <div
+      // Penanda untuk thumbnail: kartu scene di-zoom ke node yang difokuskan.
+      data-node-label={n.label}
       style={{
         position: "absolute",
         left: pos.x - lebarKotak / 2,
@@ -165,7 +167,7 @@ export const NodeDiagram: React.FC<{
             teks: n.label,
             font: fontLabel,
             berat: sketsa ? 700 : 800,
-            ukuran: Math.min((sketsa ? 40 : 34) * s, tinggiKotak * (sketsa ? 0.36 : 0.3)),
+            ukuran: Math.min((sketsa ? 48 : 42) * s, tinggiKotak * (sketsa ? 0.36 : 0.32)),
             // Ruang label: lebar kotak dikurangi ikon dan jarak tepi.
             lebarMaks: lebarKotak * 0.86 - (adaGambar ? ukuranGambar + 14 * s : 0),
             perKata: true,

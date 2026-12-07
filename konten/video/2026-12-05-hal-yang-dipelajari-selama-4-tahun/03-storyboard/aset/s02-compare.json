@@ -1,0 +1,31 @@
+{
+  "id": "s02-compare",
+  "jenis": "compare",
+  "sisi": [
+    {
+      "id": "hafal",
+      "judul": "Hafal Syntax",
+      "gambar": {
+        "ikon": "silang"
+      },
+      "nada": "buruk",
+      "batang": 0.25,
+      "poin": [
+        "Cepat usang saat framework berubah"
+      ]
+    },
+    {
+      "id": "pikir",
+      "judul": "Cara Berpikir",
+      "gambar": {
+        "ikon": "centang"
+      },
+      "nada": "baik",
+      "batang": 0.9,
+      "poin": [
+        "Tahan perubahan teknologi dan AI"
+      ]
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

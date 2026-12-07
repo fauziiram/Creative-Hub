@@ -95,6 +95,15 @@ export type BlokScene =
   | { jenis: "tunggal"; indeks: number }
   | { jenis: "kanvas"; mulai: number; selesai: number; gabungan: Diagram; scene: SceneKanvas[] };
 
+/**
+ * Batas node satu halaman kanvas. Lebih dari ini, shot lebar harus mengecil
+ * sampai teks tidak terbaca di layar HP, jadi scene berikutnya membuka
+ * "halaman papan" baru (kanvas baru) walaupun membahas sistem yang sama.
+ */
+export const MAKS_NODE_KANVAS = 8;
+/** Node sejajar maksimal per baris kanvas; sisanya turun ke baris berikutnya. */
+export const MAKS_SEJAJAR_KANVAS = 3;
+
 const normal = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 export const kunciEdge = (dari: string, ke: string) => `${dari}->${ke}`;
 
@@ -140,7 +149,8 @@ export const rangkaiKanvas = (scenes: Scene[], aktif: boolean): BlokScene[] => {
       if (idKanvas.has(n.id)) peta.set(n.id, n.id);
       else if (menurutLabel.has(normal(n.label))) peta.set(n.id, menurutLabel.get(normal(n.label))!);
     }
-    if (peta.size === 0) {
+    const jumlahBaru = d.node.filter((n) => !peta.has(n.id)).length;
+    if (peta.size === 0 || r.gabungan.node.length + jumlahBaru > MAKS_NODE_KANVAS) {
       tutup();
       return mulaiRun(s, i, d);
     }
@@ -200,14 +210,22 @@ export const hitungTingkat = (d: Pick<Diagram, "node" | "edge">) => {
  * Posisi dihitung dari gabungan akhir, jadi node tidak pernah berpindah.
  */
 export const tataKanvas = (d: Pick<Diagram, "node" | "edge">, o: { lanskap: boolean; s: number }) => {
-  const kotak = { lebar: 330 * o.s, tinggi: 140 * o.s };
+  // Layar tegak: kotak lebih besar dan maksimal 2 sejajar, supaya satu baris
+  // muat selebar layar tanpa kamera mengecil (label tetap terbaca di HP).
+  const kotak = o.lanskap ? { lebar: 330 * o.s, tinggi: 140 * o.s } : { lebar: 400 * o.s, tinggi: 150 * o.s };
+  const sejajar = o.lanskap ? MAKS_SEJAJAR_KANVAS : 2;
   const tingkat = hitungTingkat(d);
   const jumlah = Math.max(0, ...tingkat.values()) + 1;
   const perTingkat = Array.from({ length: jumlah }, (_, t) => d.node.filter((n) => tingkat.get(n.id) === t));
+  // Tingkat yang terlalu lebar dipecah jadi beberapa baris supaya kanvas tidak
+  // memanjang ke samping (shot lebar lalu mengecil sampai tidak terbaca).
+  const baris = perTingkat.flatMap((daftar) =>
+    daftar.length ? Array.from({ length: Math.ceil(daftar.length / sejajar) }, (_, k) => daftar.slice(k * sejajar, (k + 1) * sejajar)) : [],
+  );
   const langkahUtama = o.lanskap ? kotak.lebar * 1.75 : kotak.tinggi * 2.2;
   const langkahSilang = o.lanskap ? kotak.tinggi * 1.75 : kotak.lebar * 1.18;
   const posisi = new Map<string, { x: number; y: number }>();
-  perTingkat.forEach((daftar, t) =>
+  baris.forEach((daftar, t) =>
     daftar.forEach((n, i) => {
       const u = langkahUtama * t;
       const c = langkahSilang * (i - (daftar.length - 1) / 2);

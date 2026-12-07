@@ -1,0 +1,49 @@
+{
+  "versi": 1,
+  "judul": "4 Tahun Jadi Developer: yang Kupelajari Bukan Soal Coding",
+  "hook": "Ternyata 4 tahun jadi developer, yang paling nggak kepakai itu bukan codingnya. Yang kepakai justru ini.",
+  "jenis_hook_terpilih": "Contrarian Hook (Formula C: Contrarian + Explanation)",
+  "alternatif_hook": [
+    {
+      "jenis": "Storytelling Hook (Formula D: Storytelling + Problem)",
+      "teks": "Bayangkan hari pertamamu jadi developer: kode jalan di laptop, tapi begitu online semuanya meledak. Kenapa?",
+      "alasan": "Audiens pemula gampang ikut masuk lewat situasi yang relatable, cocok untuk buka cerita pengalaman 4 tahun."
+    },
+    {
+      "jenis": "Educational Hook (Formula E: Question + Educational Promise)",
+      "teks": "Ada 4 hal yang kupelajari 4 tahun jadi developer, dan nggak satu pun soal hafalan syntax.",
+      "alasan": "Menjanjikan pengetahuan konkret dengan angka yang jelas, bikin penonton pemula ngerasa bakal dapat sesuatu."
+    },
+    {
+      "jenis": "Problem Hook (Formula B: Problem + Curiosity)",
+      "teks": "Kodenya jalan semua, tapi user tetap ngeluh lemot. Masalahnya bukan di kodingan kamu.",
+      "alasan": "Nangkep masalah nyata pemula: kode aman di lokal tapi bermasalah saat dipakai user beneran."
+    }
+  ],
+  "poin": [
+    {
+      "judul": "4 Tahun, Bukan Soal Nambah Bahasa",
+      "inti": "Empat tahun jadi developer bikin sadar: yang bikin kamu berkembang bukan hafal syntax, tapi paham kenapa kode bisa aman di laptop dan berantakan begitu dipakai banyak orang. Ini yang jarang diajarin ke pemula."
+    },
+    {
+      "judul": "Cepat di Laptop Bukan Berarti Cepat buat User",
+      "inti": "Satu request itu gampang. Yang bikin pusing justru saat request numpuk: ada antrean, thread habis, event loop kejepit. Di titik ini kamu mulai kenal load balancer dan latency, dan sadar optimasi tanpa tahu bottleneck itu cuma buang waktu."
+    },
+    {
+      "judul": "Cache: Hal Kecil yang Paling Sering Nolong",
+      "inti": "Nggak semua data perlu dihitung ulang tiap request. Simpan hasil yang sering dipakai di Redis, ambil pakai GET, isi pakai SET. Efeknya kerasa: latency turun tanpa harus buru-buru nambah server."
+    },
+    {
+      "judul": "Insight: Developer yang Tenang Itu Mikir Sistem",
+      "inti": "Skill paling mahal setelah 4 tahun bukan nulis kode paling cepat, tapi bisa nebak bagian mana yang pecah duluan. Request numpuk jadi antrean lewat Kafka, baca data berat pakai replica, data makin gede pakai sharding. Kode itu alat, cara mikir sistem yang bikin kamu kepakai."
+    }
+  ],
+  "penutup": "Jadi buat kamu yang baru mulai, jangan cuma kejar 'bisa bahasa X'. Kejar paham sistemnya. Kamu paling sering ketemu masalah apa: lambat, error, atau data dobel? Tulis di komentar, nanti kubedah di System Design Santai berikutnya.",
+  "perlu_dicek": [
+    "Hook menyebut 'codingnya nggak kepakai' — pastikan penjelasan di poin 1 dan 4 cukup jelas supaya tidak terkesan clickbait atau menyepelekan skill coding.",
+    "Penyebutan event loop dan thread perlu disesuaikan konteks: event loop khas Node.js, thread khas runtime lain. Jangan digabung seolah satu model yang sama.",
+    "Pastikan contoh Redis SET/GET dipakai sebagai ilustrasi pola cache, bukan klaim performa atau angka benchmark.",
+    "Cek durasi 60 detik: empat poin dengan dua poin teknis berpotensi kepanjangan, siapkan versi potong di poin 2 atau 3.",
+    "Jika ingin menyebut pengalaman pribadi atau portofolio spesifik, pastikan datanya faktual dari pemilik."
+  ]
+}

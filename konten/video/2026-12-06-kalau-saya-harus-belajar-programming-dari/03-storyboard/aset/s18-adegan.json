@@ -1,0 +1,81 @@
+{
+  "id": "s18-adegan",
+  "jenis": "adegan",
+  "judul": "// jalur berbeda",
+  "aktor": [
+    {
+      "id": "saya",
+      "jenis": "orang",
+      "slot": "tengah",
+      "keadaan": "normal",
+      "skala": 1.35,
+      "label": "saya"
+    },
+    {
+      "id": "lain-kiri",
+      "jenis": "kerumunan",
+      "slot": "kiri",
+      "keadaan": "normal",
+      "jumlah": 3,
+      "skala": 0.95,
+      "label": "lainnya"
+    },
+    {
+      "id": "lain-kanan",
+      "jenis": "kerumunan",
+      "slot": "kanan",
+      "keadaan": "normal",
+      "jumlah": 3,
+      "skala": 0.95,
+      "label": "lainnya"
+    },
+    {
+      "id": "laptop",
+      "jenis": "laptop",
+      "slot": "bawah",
+      "keadaan": "normal",
+      "skala": 1.15
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "teks",
+      "pada_kata": 204,
+      "teks": "// 3 jalur",
+      "dekat": "saya",
+      "nada": "netral",
+      "sampai_kata": 208
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 206,
+      "aktor": "saya"
+    },
+    {
+      "aksi": "teks",
+      "pada_kata": 208,
+      "teks": "jalur sendiri",
+      "dekat": "saya",
+      "nada": "baik",
+      "sampai_kata": 212
+    },
+    {
+      "aksi": "keluar",
+      "pada_kata": 209,
+      "aktor": "lain-kiri",
+      "ke": "kiri"
+    },
+    {
+      "aksi": "keluar",
+      "pada_kata": 210,
+      "aktor": "lain-kanan",
+      "ke": "kanan"
+    },
+    {
+      "aksi": "bicara",
+      "pada_kata": 212,
+      "aktor": "saya",
+      "ikon": "ide"
+    }
+  ]
+}

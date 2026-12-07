@@ -1,0 +1,28 @@
+{
+  "id": "s18-chat",
+  "jenis": "chat",
+  "judul": "komentar, ikuti!",
+  "subjudul": "System Design Santai",
+  "gambar": {
+    "ikon": "ponsel"
+  },
+  "pesan": [
+    {
+      "dari": "kanan",
+      "teks": "Tulis di komentar",
+      "pada_kata": 218,
+      "dibaca_pada_kata": 219
+    },
+    {
+      "dari": "kiri",
+      "teks": "fitur apa?",
+      "pada_kata": 220
+    },
+    {
+      "dari": "kanan",
+      "teks": "Ikuti seri System Design Santai",
+      "pada_kata": 222,
+      "dibaca_pada_kata": 226
+    }
+  ]
+}

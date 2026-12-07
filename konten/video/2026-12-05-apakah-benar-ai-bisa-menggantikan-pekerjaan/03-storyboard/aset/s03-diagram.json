@@ -1,0 +1,70 @@
+{
+  "id": "s03-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "ai",
+      "label": "AI",
+      "gambar": {
+        "ikon": "cpu"
+      },
+      "catatan": "lengan"
+    },
+    {
+      "id": "sudah",
+      "label": "Sudah diambil",
+      "gambar": {
+        "ikon": "centang"
+      },
+      "catatan": "kode testing"
+    },
+    {
+      "id": "belum",
+      "label": "Belum",
+      "gambar": {
+        "ikon": "peringatan"
+      },
+      "catatan": "review konteks"
+    },
+    {
+      "id": "kode",
+      "label": "Menulis kode",
+      "gambar": {
+        "ikon": "kode"
+      },
+      "catatan": "diambil"
+    },
+    {
+      "id": "konteks",
+      "label": "Konteks bisnis",
+      "gambar": {
+        "ikon": "folder"
+      },
+      "catatan": "sisa"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "ai",
+      "ke": "sudah",
+      "label": "tarik"
+    },
+    {
+      "dari": "kode",
+      "ke": "sudah",
+      "label": "masuk"
+    },
+    {
+      "dari": "konteks",
+      "ke": "belum",
+      "label": "sisa"
+    },
+    {
+      "dari": "sudah",
+      "ke": "belum",
+      "label": "tanya"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

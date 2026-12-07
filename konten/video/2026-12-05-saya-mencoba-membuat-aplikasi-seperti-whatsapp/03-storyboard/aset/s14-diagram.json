@@ -1,0 +1,70 @@
+{
+  "id": "s14-diagram",
+  "jenis": "diagram",
+  "tata": "bertingkat",
+  "node": [
+    {
+      "id": "chat",
+      "label": "UI chat",
+      "gambar": {
+        "ikon": "ponsel"
+      },
+      "catatan": "tipis"
+    },
+    {
+      "id": "kirim",
+      "label": "panah kirim",
+      "gambar": {
+        "ikon": "roket"
+      },
+      "catatan": "gampang"
+    },
+    {
+      "id": "amplop",
+      "label": "amplop pesan",
+      "gambar": {
+        "ikon": "dokumen"
+      },
+      "catatan": "isi"
+    },
+    {
+      "id": "cap",
+      "label": "cap nomor",
+      "gambar": {
+        "ikon": "commit"
+      },
+      "catatan": "urut"
+    },
+    {
+      "id": "sampai",
+      "label": "sampai",
+      "gambar": {
+        "ikon": "centang"
+      },
+      "catatan": "jamin"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "chat",
+      "ke": "kirim",
+      "label": "kirim"
+    },
+    {
+      "dari": "kirim",
+      "ke": "amplop",
+      "label": "masuk"
+    },
+    {
+      "dari": "amplop",
+      "ke": "cap",
+      "label": "dicap"
+    },
+    {
+      "dari": "cap",
+      "ke": "sampai",
+      "label": "jamin sampai"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

@@ -1,0 +1,70 @@
+{
+  "id": "s15-adegan",
+  "jenis": "adegan",
+  "judul": "Ada yang lihat",
+  "aktor": [
+    {
+      "id": "crowd",
+      "jenis": "kerumunan",
+      "slot": "kiri-bawah",
+      "keadaan": "senang",
+      "jumlah": 5,
+      "skala": 1.1
+    },
+    {
+      "id": "laptop",
+      "jenis": "laptop",
+      "slot": "tengah",
+      "keadaan": "normal",
+      "skala": 1.3,
+      "label": "deploy"
+    },
+    {
+      "id": "dev",
+      "jenis": "orang",
+      "slot": "kanan-bawah",
+      "keadaan": "senang",
+      "skala": 1.2,
+      "label": "kamu"
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "ubah",
+      "pada_kata": 163,
+      "aktor": "laptop",
+      "keadaan": "memuat"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 166,
+      "aktor": "laptop",
+      "keadaan": "sukses"
+    },
+    {
+      "aksi": "teks",
+      "pada_kata": 166,
+      "teks": "push ✔",
+      "dekat": "laptop",
+      "nada": "baik",
+      "sampai_kata": 168
+    },
+    {
+      "aksi": "bicara",
+      "pada_kata": 166,
+      "aktor": "crowd",
+      "ikon": "seru"
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 169,
+      "aktor": "dev"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 171,
+      "aktor": "dev",
+      "keadaan": "mengetik"
+    }
+  ]
+}

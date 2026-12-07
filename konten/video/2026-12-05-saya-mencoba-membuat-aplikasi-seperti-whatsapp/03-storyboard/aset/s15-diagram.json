@@ -1,0 +1,66 @@
+{
+  "id": "s15-diagram",
+  "jenis": "diagram",
+  "tata": "bertingkat",
+  "node": [
+    {
+      "id": "permukaan",
+      "label": "permukaan",
+      "gambar": {
+        "ikon": "ponsel"
+      },
+      "catatan": "tipis"
+    },
+    {
+      "id": "jaminan",
+      "label": "pipa jaminan",
+      "gambar": {
+        "ikon": "antrean"
+      },
+      "catatan": "tebal"
+    },
+    {
+      "id": "amplop",
+      "label": "amplop pesan",
+      "gambar": {
+        "ikon": "dokumen"
+      }
+    },
+    {
+      "id": "cap",
+      "label": "cap nomor",
+      "gambar": {
+        "ikon": "commit"
+      },
+      "catatan": "urut"
+    },
+    {
+      "id": "sampai",
+      "label": "sampai",
+      "gambar": {
+        "ikon": "centang"
+      }
+    }
+  ],
+  "edge": [
+    {
+      "dari": "permukaan",
+      "ke": "jaminan",
+      "label": "batas tipis"
+    },
+    {
+      "dari": "jaminan",
+      "ke": "amplop",
+      "label": "pipa"
+    },
+    {
+      "dari": "amplop",
+      "ke": "cap"
+    },
+    {
+      "dari": "cap",
+      "ke": "sampai"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

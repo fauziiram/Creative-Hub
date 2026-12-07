@@ -64,18 +64,19 @@ const tulis = (nama: string, masukan: VideoPropsMasukan) => {
   if (hasil.some((h) => h.jenis === "kaku")) gagal = true;
 };
 
-const bible = (tema: Bible["tema"], rasio: Bible["rasio_bawaan"][number], karakter_utama?: Bible["karakter_utama"], tanpa_maskot?: boolean): Bible => ({
+const bible = (tema: Bible["tema"], rasio: Bible["rasio_bawaan"][number]): Bible => ({
   bahasa: "id",
   tema,
-  karakter_utama,
-  ...(tanpa_maskot ? { tanpa_maskot } : {}),
   kecepatan_bicara_kpd: 2.5,
   rasio_bawaan: [rasio],
   transisi: "gaya",
 });
 
+/** Satu tokoh orang di tengah: ilustrasi pembuka/penutup tanpa teks. */
+const tokoh = (keadaan: "normal" | "panik" | "senang") => ({ aktor: [{ id: "tokoh", jenis: "orang" as const, slot: "tengah" as const, keadaan, skala: 1.3 }], aksi: [] });
+
 // ---------- Kenapa Redis cepat? (Cetak Biru, 16:9) ----------
-// Menguji semua template teknologi: Character, Title, Compare, Terminal, Diagram, Code, List.
+// Menguji semua template teknologi: Adegan, Title, Compare, Terminal, Diagram, Code, List.
 tulis(
   "contoh-redis",
   await buatVideo({
@@ -99,7 +100,7 @@ tulis(
       "Jadi ingat: memori, satu thread, struktur sederhana.",
     ],
     buatScene: async ({ rentang, cari, kode }) => [
-      { id: "s1", peran: "hook", template: "character", heading: "Kenapa Redis cepat?", ...rentang(0), karakter: { id: "kursor", ekspresi: "kaget" }, ketukan: [] },
+      { id: "s1", peran: "hook", template: "adegan", heading: "Kenapa Redis cepat?", ...rentang(0), adegan: tokoh("panik"), ketukan: [] },
       { id: "s2", peran: "isi", template: "title", heading: "Cache di depan database", subjudul: "supaya respons terasa instan", ...rentang(1) },
       {
         id: "s3", peran: "isi", template: "compare", heading: "Data di RAM", ...rentang(2, 3),
@@ -187,10 +188,9 @@ const nama = await klien.get("user:1");
         ],
       },
       {
-        id: "s8", peran: "isi", template: "character", heading: "Tapi hati-hati", ...rentang(11, 12), karakter: { id: "kursor", ekspresi: "sedih" },
-        ketukan: [{ pada_kata: cari(12, "hilang"), aksi: "ekspresi", nilai: "kaget" }],
+        id: "s8", peran: "isi", template: "adegan", heading: "Tapi hati-hati", ...rentang(11, 12), adegan: tokoh("panik"),
       },
-      { id: "s9", peran: "penutup", template: "character", heading: "Memori · thread · struktur", ...rentang(13), karakter: { id: "kursor", ekspresi: "senang" } },
+      { id: "s9", peran: "penutup", template: "adegan", heading: "Memori · thread · struktur", ...rentang(13), adegan: tokoh("senang") },
     ],
   }),
 );
@@ -211,7 +211,7 @@ tulis(
       "Simpan tips ini supaya tidak kena jebakan yang sama.",
     ],
     buatScene: async ({ rentang, cari, kode }) => [
-      { id: "s1", peran: "hook", template: "character", heading: "Nol jadi sepuluh?", ...rentang(0), karakter: { id: "kursor", ekspresi: "kaget" } },
+      { id: "s1", peran: "hook", template: "adegan", heading: "Nol jadi sepuluh?", ...rentang(0), adegan: tokoh("panik") },
       {
         id: "s2", peran: "isi", template: "code", heading: "Kode yang menjebak", ...rentang(1, 2),
         kode: await kode("js", `
@@ -248,7 +248,7 @@ console.log(hasil); // 0
           { pada_kata: cari(4, "tetap"), aksi: "sorot", target: "3" },
         ],
       },
-      { id: "s5", peran: "penutup", template: "character", heading: "Simpan tips ini", ...rentang(5), karakter: { id: "kursor", ekspresi: "senang" } },
+      { id: "s5", peran: "penutup", template: "adegan", heading: "Simpan tips ini", ...rentang(5), adegan: tokoh("senang") },
     ],
   }),
 );
@@ -259,7 +259,7 @@ tulis(
   await buatVideo({
     judul: "Ginjal rusak diam-diam",
     rasio: "9:16",
-    bible: bible("merah-muda", "9:16", "ginjal"),
+    bible: bible("merah-muda", "9:16"),
     kalimat: [
       "Ginjal bisa rusak diam-diam, tanpa rasa sakit sama sekali.",
       "Kenapa begitu? Karena ginjal punya cadangan kerja yang besar.",
@@ -272,14 +272,14 @@ tulis(
       "Simpan video ini dan bagikan ke orang tersayang.",
     ],
     buatScene: ({ rentang, cari }) => [
-      { id: "s1", peran: "hook", template: "character", heading: "Rusak diam-diam", ...rentang(0), karakter: { id: "ginjal", ekspresi: "kaget" }, latar: "sel-darah" },
-      { id: "s2", peran: "isi", template: "character", heading: "Kenapa bisa begitu?", ...rentang(1), karakter: { id: "ginjal", ekspresi: "bicara" }, latar: "sel-darah", ketukan: [{ pada_kata: cari(1, "Karena"), aksi: "ekspresi", nilai: "senang" }] },
+      { id: "s1", peran: "hook", template: "adegan", heading: "Rusak diam-diam", ...rentang(0), adegan: tokoh("panik"), latar: "sel-darah" },
+      { id: "s2", peran: "isi", template: "adegan", heading: "Kenapa bisa begitu?", ...rentang(1), adegan: tokoh("normal"), latar: "sel-darah" },
       { id: "s3", peran: "isi", template: "title", heading: "Gejala datang terlambat", subjudul: "saat fungsinya sudah banyak menurun", ...rentang(2), latar: "gelembung" },
       { id: "s4", peran: "isi", template: "list", heading: "Tanda yang sering diabaikan", ...rentang(3), latar: "bintik", poin: [{ teks: "Kaki bengkak", pada_kata: cari(3, "kaki") }, { teks: "Mudah lelah", pada_kata: cari(3, "mudah") }, { teks: "Urine berbusa", pada_kata: cari(3, "urine") }] },
-      { id: "s5", peran: "isi", template: "character", heading: "Siapa yang lebih berisiko?", ...rentang(4), karakter: { id: "ginjal", ekspresi: "sedih" }, latar: "sel-darah" },
+      { id: "s5", peran: "isi", template: "adegan", heading: "Siapa yang lebih berisiko?", ...rentang(4), adegan: tokoh("panik"), latar: "sel-darah" },
       { id: "s6", peran: "isi", template: "title", heading: "Bisa dideteksi lebih awal", subjudul: "cukup cek darah dan urine", ...rentang(5), latar: "gelembung" },
       { id: "s7", peran: "isi", template: "list", heading: "Jaga ginjalmu", ...rentang(6), latar: "bintik", poin: [{ teks: "Cukup minum air", pada_kata: cari(6, "cukup") }, { teks: "Batasi garam", pada_kata: cari(6, "batasi") }, { teks: "Jangan asal minum obat", pada_kata: cari(6, "jangan") }] },
-      { id: "s8", peran: "penutup", template: "character", heading: "Yuk, cek ke dokter", ...rentang(7, 8), karakter: { id: "ginjal", ekspresi: "senang" }, latar: "polos" },
+      { id: "s8", peran: "penutup", template: "adegan", heading: "Yuk, cek ke dokter", ...rentang(7, 8), adegan: tokoh("senang"), latar: "polos" },
     ],
   }),
 );
@@ -334,15 +334,15 @@ tulis(
   }),
 );
 
-// ---------- Web War Ticket (Papan Tulis, Tanpa Maskot, 9:16) ----------
+// ---------- Web War Ticket (Papan Tulis, 9:16) ----------
 // Memperagakan mode sketsa papan tulis: kotak digambar bertahap, coretan silang/lingkari
-// sesuai cerita (Diagram, Compare, List), dan tanpa maskot sama sekali.
+// sesuai cerita (Diagram, Compare, List).
 tulis(
   "contoh-papan-tulis",
   await buatVideo({
     judul: "Kenapa Web War Ticket Bisa Bertahan?",
     rasio: "9:16",
-    bible: bible("papan-tulis", "9:16", undefined, true),
+    bible: bible("papan-tulis", "9:16"),
     kalimat: [
       "Pernah lihat jutaan orang rebutan tiket konser dalam satu detik?",
       "Kalau semua request langsung masuk ke database, server pasti langsung jebol.",
@@ -549,11 +549,283 @@ const kalimatKanvas = [
 ];
 tulis(
   "contoh-kanvas",
-  await buatVideo({ judul: "War Tiket di Satu Blueprint", rasio: "16:9", bible: bible("cetak-biru", "16:9", undefined, true), kalimat: kalimatKanvas, buatScene: kanvasWarTiket }),
+  await buatVideo({ judul: "War Tiket di Satu Blueprint", rasio: "16:9", bible: bible("cetak-biru", "16:9"), kalimat: kalimatKanvas, buatScene: kanvasWarTiket }),
 );
 tulis(
   "contoh-kanvas-papan",
-  await buatVideo({ judul: "War Tiket di Papan Tulis", rasio: "9:16", bible: bible("papan-tulis", "9:16", undefined, true), kalimat: kalimatKanvas, buatScene: kanvasWarTiket }),
+  await buatVideo({ judul: "War Tiket di Papan Tulis", rasio: "9:16", bible: bible("papan-tulis", "9:16"), kalimat: kalimatKanvas, buatScene: kanvasWarTiket }),
+);
+
+// ---------- Data & Dokumen Visual Storytelling (Papan Biru, 9:16) ----------
+// Memperagakan template baru `grafik` (donut, bar) dan `dokumen` (riset/kutipan)
+// dengan validasi angka/sumber ketat serta override `efek` kamera per scene.
+tulis(
+  "contoh-data",
+  await buatVideo({
+    judul: "Kenapa Halaman Lambat Bikin User Kabur?",
+    rasio: "9:16",
+    bible: bible("papan-biru", "9:16"),
+    kalimat: [
+      "Sekitar 53 persen pengunjung mobile meninggalkan halaman jika loading lebih dari 3 detik.",
+      "Laporan riset web menunjukkan waktu muat 1 sampai 3 detik menaikkan peluang batal 32 persen.",
+      "Bandingkan halaman 1 detik versus 5 detik saat promo besar.",
+      "Solusinya pangkas ukuran gambar dan aktifkan cache.",
+    ],
+    buatScene: ({ rentang, cari }) => [
+      {
+        id: "s1",
+        peran: "hook",
+        template: "grafik",
+        shot: "dekat",
+        efek: "dorong-masuk",
+        heading: "53% user langsung kabur",
+        heading_tampil: true,
+        ...rentang(0),
+        grafik: {
+          jenis: "donut",
+          satuan: "%",
+          sumber: "Think With Google",
+          data: [
+            { id: "kabur", label: "Keluar > 3 detik", nilai: 53, nada: "buruk", pada_kata: cari(0, "53") },
+            { id: "bertahan", label: "Tetap menunggu", nilai: 47, nada: "baik", pada_kata: cari(0, "detik.") },
+          ],
+          status_cek: "lolos-otomatis",
+        },
+        ketukan: [{ aksi: "lingkari", target: "kabur", pada_kata: cari(0, "53") }],
+      },
+      {
+        id: "s2",
+        peran: "isi",
+        template: "dokumen",
+        shot: "sedang",
+        efek: "fokus-kilat",
+        heading: "temuan riset web",
+        heading_tampil: true,
+        ...rentang(1),
+        dokumen: {
+          bentuk: "riset",
+          judul_dokumen: "Mobile Page Speed Benchmarks",
+          sumber: "Think With Google",
+          paragraf: "Saat waktu muat naik dari 1 detik ke 3 detik, peluang pengunjung batal naik 32 persen.",
+          sorotan: [
+            { teks: "peluang pengunjung batal naik 32 persen", gaya: "stabilo", pada_kata: cari(1, "32") },
+          ],
+          status_cek: "lolos-otomatis",
+        },
+        ketukan: [],
+      },
+      {
+        id: "s3",
+        peran: "isi",
+        template: "grafik",
+        shot: "sedang",
+        heading: "1 detik vs 5 detik",
+        heading_tampil: true,
+        ...rentang(2),
+        grafik: {
+          jenis: "bar",
+          satuan: "detik",
+          data: [
+            { id: "cepat", label: "Halaman cepat", nilai: 1, nada: "baik", pada_kata: cari(2, "1") },
+            { id: "lambat", label: "Saat promo lambat", nilai: 5, nada: "buruk", pada_kata: cari(2, "5") },
+          ],
+          status_cek: "lolos-otomatis",
+        },
+        ketukan: [{ aksi: "coret", target: "lambat", pada_kata: cari(2, "5") }],
+      },
+      {
+        id: "s4",
+        peran: "penutup",
+        template: "title",
+        shot: "lebar",
+        heading: "Pangkas gambar & cache",
+        subjudul: "Biar user tetap bertahan",
+        ...rentang(3),
+      },
+    ],
+  }),
+);
+
+// ---------- UI Interaktif & Linimasa (UI Animasi, 9:16) ----------
+// Memperagakan template baru `antarmuka` (mockup + aksi kursor) dan `linimasa`
+// (pola keputusan dan kronologi) serta transisi per scene.
+tulis(
+  "contoh-interaktif",
+  await buatVideo({
+    judul: "Cara Pangkas Biaya Langganan SaaS",
+    rasio: "9:16",
+    bible: bible("ui-animasi", "9:16"),
+    kalimat: [
+      "Buka panel akun, klik menu billing, lalu tekan tombol jeda.",
+      "Pilih jalur terbaik: bayar penuh atau aktifkan mode hemat.",
+      "Hari 1 cek log, hari 3 pangkas kuota, hari 7 saldo aman.",
+      "Atur ulang langganan sekarang sebelum tagihan naik.",
+    ],
+    buatScene: ({ rentang, cari }) => [
+      {
+        id: "s1",
+        peran: "hook",
+        template: "antarmuka",
+        shot: "dekat",
+        efek: "dorong-masuk",
+        heading: "Jeda lewat menu billing",
+        heading_tampil: true,
+        ...rentang(0),
+        antarmuka: {
+          wadah: "browser",
+          judul_jendela: "app.contoh.id/billing — Dasbor Tagihan",
+          komponen: [
+            { id: "nav_billing", jenis: "daftar", label: "Menu Billing & Paket", nilai: "Aktif", nada: "netral" },
+            { id: "ringkas_biaya", jenis: "metrik", label: "Tagihan Bulan Ini", nilai: "Rp 490rb", nada: "buruk" },
+            { id: "btn_jeda", jenis: "tombol", label: "Jeda Langganan", nada: "baik" },
+          ],
+          aksi_kursor: [
+            { target: "nav_billing", gerakan: "klik", pada_kata: cari(0, "billing,"), catatan: "Buka billing" },
+            { target: "btn_jeda", gerakan: "klik", pada_kata: cari(0, "jeda."), catatan: "Jeda 1 klik" },
+          ],
+          status_cek: "lolos-otomatis",
+        },
+        ketukan: [],
+      },
+      {
+        id: "s2",
+        peran: "isi",
+        template: "linimasa",
+        shot: "sedang",
+        transisi: "potong",
+        heading: "Pilih jalur hemat",
+        heading_tampil: true,
+        ...rentang(1),
+        linimasa: {
+          pola: "keputusan",
+          akar: "Tagihan bulanan naik?",
+          titik: [
+            { id: "t1", penanda: "OPSI A", judul: "Tetap bayar penuh", detail: "Cocok jika semua kursi tim terpakai", nada: "buruk", pada_kata: cari(1, "bayar") },
+            { id: "t2", penanda: "OPSI B", judul: "Aktifkan mode hemat", detail: "Potong biaya hingga 40%", nada: "baik", pada_kata: cari(1, "hemat.") },
+          ],
+          status_cek: "lolos-otomatis",
+        },
+        ketukan: [{ aksi: "lingkari", target: "t2", pada_kata: cari(1, "hemat.") }],
+      },
+      {
+        id: "s3",
+        peran: "isi",
+        template: "linimasa",
+        shot: "sedang",
+        transisi: "dorong",
+        heading: "Evaluasi 7 hari",
+        heading_tampil: true,
+        ...rentang(2),
+        linimasa: {
+          pola: "kronologi",
+          titik: [
+            { id: "h1", penanda: "HARI 1", judul: "Cek log pemakaian", detail: "Catat kursi yang tidak aktif", nada: "netral", pada_kata: cari(2, "1") },
+            { id: "h3", penanda: "HARI 3", judul: "Pangkas kuota berlebih", detail: "Turunkan paket sementara", nada: "netral", pada_kata: cari(2, "3") },
+            { id: "h7", penanda: "HARI 7", judul: "Saldo lebih aman", detail: "Pengeluaran terkendali", nada: "baik", pada_kata: cari(2, "7") },
+          ],
+          status_cek: "lolos-otomatis",
+        },
+        ketukan: [{ aksi: "sorot", target: "h7", pada_kata: cari(2, "7") }],
+      },
+      {
+        id: "s4",
+        peran: "penutup",
+        template: "title",
+        shot: "lebar",
+        heading: "Atur ulang sekarang",
+        subjudul: "Cek menu billing tiap bulan",
+        ...rentang(3),
+      },
+    ],
+  }),
+);
+
+// ---------- Editorial Dokumenter & Media Anotasi (Editorial, 9:16) ----------
+// Memperagakan tema baru `editorial` dan template baru `media` (Ken Burns + anotasi)
+// bersama `grafik` (`angka`) dan `dokumen` (`koran`).
+tulis(
+  "contoh-editorial",
+  await buatVideo({
+    judul: "Kenapa Kabel Laut Bawah Samudra Jadi Rebutan?",
+    rasio: "9:16",
+    bible: bible("editorial", "9:16"),
+    kalimat: [
+      "Lebih dari 98 persen lalu lintas internet dunia melintas lewat kabel bawah laut.",
+      "Laporan industri menunjukkan panjang jaringan kabel global menembus 1,4 juta kilometer.",
+      "Satu titik putus di perairan dangkal bisa mengganggu rute finansial antar benua.",
+      "Kini perlindungan jalur laut menjadi prioritas keamanan digital.",
+    ],
+    buatScene: ({ rentang, cari }) => [
+      {
+        id: "s1",
+        peran: "hook",
+        template: "grafik",
+        shot: "dekat",
+        efek: "dorong-masuk",
+        heading: "98% internet di bawah laut",
+        heading_tampil: true,
+        ...rentang(0),
+        grafik: {
+          jenis: "angka",
+          satuan: "%",
+          sumber: "TeleGeography",
+          data: [
+            { id: "kabel", label: "Internet lewat kabel laut", nilai: 98, nada: "netral", pada_kata: cari(0, "98") },
+          ],
+          status_cek: "lolos-otomatis",
+        },
+        ketukan: [{ aksi: "lingkari", target: "kabel", pada_kata: cari(0, "laut.") }],
+      },
+      {
+        id: "s2",
+        peran: "isi",
+        template: "dokumen",
+        shot: "sedang",
+        heading: "Catatan jaringan global",
+        heading_tampil: true,
+        ...rentang(1),
+        dokumen: {
+          bentuk: "koran",
+          judul_dokumen: "Peta Infrastruktur Kabel Bawah Laut Global",
+          sumber: "TeleGeography Report",
+          tanggal: "2026",
+          paragraf: "Panjang jaringan kabel serat optik aktif telah menembus 1,4 juta kilometer di seluruh dunia.",
+          sorotan: [{ teks: "1,4 juta kilometer", gaya: "garis-bawah", pada_kata: cari(1, "1,4") }],
+          status_cek: "lolos-otomatis",
+        },
+        ketukan: [],
+      },
+      {
+        id: "s3",
+        peran: "isi",
+        template: "media",
+        shot: "sedang",
+        heading: "Titik rawan jalur dangkal",
+        heading_tampil: true,
+        ...rentang(2),
+        media: {
+          deskripsi: "Kapal perbaikan dan peta rute kabel serat optik melintasi selat perairan dangkal",
+          sumber: "Arsip Dokumentasi Kabel Laut",
+          gerak: "zoom-masuk",
+          anotasi: [
+            { id: "a1", bentuk: "lingkari", x: 52, y: 48, lebar: 30, label: "Titik rawan", pada_kata: cari(2, "putus") },
+            { id: "a2", bentuk: "panah", x: 74, y: 66, lebar: 22, label: "Rute finansial", pada_kata: cari(2, "finansial") },
+          ],
+          status_cek: "lolos-otomatis",
+        },
+        ketukan: [{ aksi: "sorot", target: "a1", pada_kata: cari(2, "putus") }],
+      },
+      {
+        id: "s4",
+        peran: "penutup",
+        template: "title",
+        shot: "lebar",
+        heading: "Infrastruktur tak terlihat",
+        subjudul: "Menjaga nadi ekonomi digital",
+        ...rentang(3),
+      },
+    ],
+  }),
 );
 
 if (gagal) {

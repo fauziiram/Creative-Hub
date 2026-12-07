@@ -1,0 +1,43 @@
+{
+  "id": "s05-alur",
+  "jenis": "alur",
+  "node": [
+    {
+      "id": "log",
+      "label": "log",
+      "gambar": {
+        "ikon": "dokumen"
+      }
+    },
+    {
+      "id": "nebak",
+      "label": "nebak penyebab",
+      "gambar": {
+        "ikon": "peringatan"
+      }
+    },
+    {
+      "id": "bukti",
+      "label": "buktiin",
+      "gambar": {
+        "ikon": "centang"
+      }
+    }
+  ],
+  "langkah": [
+    {
+      "dari": "log",
+      "ke": "nebak",
+      "label": "baca log",
+      "ikon": "dokumen",
+      "pada_kata": 62
+    },
+    {
+      "dari": "nebak",
+      "ke": "bukti",
+      "label": "buktiin",
+      "ikon": "centang",
+      "pada_kata": 66
+    }
+  ]
+}

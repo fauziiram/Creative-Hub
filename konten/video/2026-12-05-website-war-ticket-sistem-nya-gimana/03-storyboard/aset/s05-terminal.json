@@ -1,0 +1,23 @@
+{
+  "id": "s05-terminal",
+  "jenis": "terminal",
+  "prompt": "$",
+  "baris": [
+    {
+      "tipe": "perintah",
+      "teks": "redis-cli GET ticket:stock",
+      "pada_kata": 47
+    },
+    {
+      "tipe": "output",
+      "teks": "\"500\"",
+      "pada_kata": 49
+    },
+    {
+      "tipe": "output",
+      "teks": "# baca cepat dari Redis",
+      "pada_kata": 49
+    }
+  ],
+  "status_cek": "dicek"
+}

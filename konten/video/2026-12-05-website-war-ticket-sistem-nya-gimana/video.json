@@ -1,0 +1,91 @@
+{
+  "id": "2026-12-05-website-war-ticket-sistem-nya-gimana",
+  "judul": "War Ticket: Cara Handle User Rebutan Barengan",
+  "ide": {
+    "teks": "website war ticket bagaimana cara handle banyak user bersamaan",
+    "durasi_detik": 60,
+    "format": "9:16",
+    "penonton": "umum",
+    "sensitif": false,
+    "bank": "hv-08"
+  },
+  "tahap_aktif": "storyboard",
+  "gerbang": {
+    "alur": {
+      "status": "disetujui",
+      "versi": 9,
+      "pada": "2026-12-05T07:29:50.184Z"
+    },
+    "naskah": {
+      "status": "disetujui",
+      "versi": 1,
+      "terkunci": true,
+      "pada": "2026-12-05T07:30:10.873Z"
+    },
+    "storyboard": {
+      "status": "menunggu review",
+      "versi": 2
+    },
+    "render": {
+      "status": "belum"
+    }
+  },
+  "jejak": {
+    "alur": {
+      "ide": "cff7bd2598b7"
+    },
+    "naskah": {
+      "alur": "77393f0769bd"
+    },
+    "storyboard": {
+      "disetujui": false,
+      "scene": {
+        "s01": {
+          "kalimat": "4e8869ae053b"
+        },
+        "s02": {
+          "kalimat": "c9a5f9925914"
+        },
+        "s03": {
+          "kalimat": "6f644447a3df"
+        },
+        "s04": {
+          "kalimat": "ae3da71ab51b"
+        },
+        "s05": {
+          "kalimat": "e9401de602e3"
+        },
+        "s06": {
+          "kalimat": "147b5466d0fc"
+        },
+        "s07": {
+          "kalimat": "c6938dfe3436"
+        },
+        "s08": {
+          "kalimat": "29a41560b97a"
+        },
+        "s09": {
+          "kalimat": "532c34237c50"
+        },
+        "s10": {
+          "kalimat": "2e16d3a19bbe"
+        },
+        "s11": {
+          "kalimat": "1cd96786dcc2"
+        },
+        "s12": {
+          "kalimat": "7022bb0a9409"
+        },
+        "s13": {
+          "kalimat": "743d25b97507"
+        },
+        "s14": {
+          "kalimat": "a5dd7578ca10"
+        }
+      }
+    }
+  },
+  "gaya": {
+    "tema": "cetak-biru"
+  }
+}

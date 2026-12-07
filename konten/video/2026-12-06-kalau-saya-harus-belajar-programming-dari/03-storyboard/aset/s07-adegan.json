@@ -1,0 +1,66 @@
+{
+  "id": "s07-adegan",
+  "jenis": "adegan",
+  "judul": "// fundamental secukupnya",
+  "aktor": [
+    {
+      "id": "dev",
+      "jenis": "orang",
+      "slot": "kiri-bawah",
+      "keadaan": "normal",
+      "skala": 1.1
+    },
+    {
+      "id": "laptop",
+      "jenis": "laptop",
+      "slot": "kanan",
+      "keadaan": "memuat",
+      "skala": 1.3
+    },
+    {
+      "id": "docs",
+      "jenis": "dokumen",
+      "slot": "kiri",
+      "keadaan": "normal",
+      "jumlah": 5,
+      "skala": 1.1,
+      "label": "fundamental"
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "teks",
+      "pada_kata": 79,
+      "teks": "secukupnya",
+      "dekat": "docs",
+      "nada": "netral",
+      "sampai_kata": 80
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 80,
+      "aktor": "docs"
+    },
+    {
+      "aksi": "alir",
+      "pada_kata": 80,
+      "dari": "docs",
+      "ke": "laptop",
+      "deras": "sedikit",
+      "sampai_kata": 88
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 88,
+      "aktor": "laptop",
+      "keadaan": "sukses"
+    },
+    {
+      "aksi": "teks",
+      "pada_kata": 88,
+      "teks": "siap",
+      "dekat": "laptop",
+      "nada": "baik"
+    }
+  ]
+}

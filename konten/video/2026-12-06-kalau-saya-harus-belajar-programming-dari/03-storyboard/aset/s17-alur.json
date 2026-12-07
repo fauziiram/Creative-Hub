@@ -1,0 +1,57 @@
+{
+  "id": "s17-alur",
+  "jenis": "alur",
+  "node": [
+    {
+      "id": "bahasa",
+      "label": "satu bahasa",
+      "gambar": {
+        "ikon": "kode"
+      }
+    },
+    {
+      "id": "proyek",
+      "label": "proyek kecil",
+      "gambar": {
+        "ikon": "folder"
+      }
+    },
+    {
+      "id": "mentor",
+      "label": "AI mentor",
+      "gambar": {
+        "ikon": "cpu"
+      }
+    },
+    {
+      "id": "pamer",
+      "label": "pamerkan",
+      "gambar": {
+        "ikon": "roket"
+      }
+    }
+  ],
+  "langkah": [
+    {
+      "dari": "bahasa",
+      "ke": "proyek",
+      "label": "fundamental",
+      "ikon": "gir",
+      "pada_kata": 193
+    },
+    {
+      "dari": "proyek",
+      "ke": "mentor",
+      "label": "AI mentor",
+      "ikon": "cpu",
+      "pada_kata": 198
+    },
+    {
+      "dari": "mentor",
+      "ke": "pamer",
+      "label": "pamerkan",
+      "ikon": "roket",
+      "pada_kata": 202
+    }
+  ]
+}

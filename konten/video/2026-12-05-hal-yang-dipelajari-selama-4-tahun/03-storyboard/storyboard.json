@@ -1,0 +1,629 @@
+{
+  "versi": 3,
+  "scenes": [
+    {
+      "id": "s01",
+      "peran": "hook",
+      "ide_visual": "Papan tulis hijau: kapur menulis '4 tahun coding' di tengah; panah bercabang ke kotak 'nulis kode' yang dicoret dan 'cara mikir sistem' yang dilingkari tebal. Di kanan, chip 'AI' mengeluarkan potongan kode, lalu muncul tanda tanya kapur besar 'kamu?'.",
+      "shot": "lebar",
+      "template": "diagram",
+      "heading": "bukan nulis kode",
+      "kalimat_mulai": 0,
+      "kalimat_selesai": 1,
+      "latar": "papan-tulis",
+      "brief_aset": "Papan tulis hijau 9:16. Kapur menulis '4 tahun coding' di tengah; panah ke 'nulis kode' (dicoret miring) dan 'cara mikir sistem' (dilingkari tebal). Chip 'AI' di kanan mengeluarkan potongan kode, dengan tanda tanya besar 'kamu?'. Sorot lingkaran 'cara mikir sistem' saat kalimat 0; kamera dekat ke chip AI dan tanda tanya saat kalimat 1.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 0,
+          "target": "root"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 9,
+          "target": "kode"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 9,
+          "target": "root->kode"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 10,
+          "target": "kode"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 12,
+          "target": "sistem"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 12,
+          "target": "root->sistem"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 14,
+          "target": "sistem"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 15,
+          "target": "ai"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 16,
+          "target": "ai->kode"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 19,
+          "target": "kamu"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 19,
+          "target": "ai->kamu"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 19,
+          "target": "ai->kamu"
+        }
+      ],
+      "aset": "s01-diagram"
+    },
+    {
+      "id": "s02",
+      "peran": "isi",
+      "ide_visual": "Papan yang sama, area atas: garis waktu 2022→2025 dengan kotak framework berganti tiap tahun, tiap kotak lama dicoret; di sampingnya chip 'AI' memuntahkan banyak baris kode dengan cepat.",
+      "shot": "sedang",
+      "template": "diagram",
+      "heading": "framework ganti terus",
+      "kalimat_mulai": 2,
+      "kalimat_selesai": 2,
+      "latar": "papan-tulis",
+      "brief_aset": "Lanjutan papan yang sama. Gambar garis waktu 2022→2025; kotak 'framework' berganti tiap tahun dan tiap kotak lama dicoret kecil. Di sampingnya chip 'AI' mengeluarkan banyak baris kode cepat. Sorot chip AI dan coretan framework saat kalimat 2.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 20,
+          "target": "fw22"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 21,
+          "target": "fw22"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 22,
+          "target": "fw24"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 23,
+          "target": "fw25"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 24,
+          "target": "ai"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 28,
+          "target": "ai->kode"
+        }
+      ],
+      "aset": "s02-diagram"
+    },
+    {
+      "id": "s03",
+      "peran": "isi",
+      "ide_visual": "Lanjut papan: kata 'hafalan' dicoret, 'cara berpikir' dilingkari dan diberi panah ke tulisan '4 tahun' dengan centang besar, menandakan waktu belajar tidak sia-sia.",
+      "shot": "dekat",
+      "template": "diagram",
+      "heading": "yang ditanam: cara pikir",
+      "kalimat_mulai": 3,
+      "kalimat_selesai": 4,
+      "latar": "papan-tulis",
+      "brief_aset": "Lanjutkan papan: di bawah garis waktu, tulis 'hafalan' lalu coret; tulis 'cara berpikir' lalu lingkari tebal. Tarik panah ke '4 tahun' dan beri centang besar. Kamera dekat ke 'cara berpikir' saat kalimat 3, lalu geser dekat ke centang '4 tahun' saat kalimat 4.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 35,
+          "target": "hafalan"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 35,
+          "target": "root->hafalan"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 35,
+          "target": "hafalan"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 37,
+          "target": "cara"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 37,
+          "target": "cara"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 39,
+          "target": "cara->root"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 41,
+          "target": "cek"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 42,
+          "target": "root->cek"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 45,
+          "target": "cek"
+        }
+      ],
+      "aset": "s03-diagram"
+    },
+    {
+      "id": "s04",
+      "peran": "isi",
+      "ide_visual": "Papan yang sama, area kanan: chip 'AI' menyodorkan potongan kode ke kotak 'error'; di sekitarnya label kondisi 'jam?', 'user?', 'request?' dengan tanda tanya, karena AI tidak tahu error muncul di kondisi apa.",
+      "shot": "sedang",
+      "template": "diagram",
+      "heading": "AI nggak tahu konteks",
+      "kalimat_mulai": 5,
+      "kalimat_selesai": 5,
+      "latar": "papan-tulis",
+      "brief_aset": "Papan yang sama, area kanan. Gambar chip 'AI' menyodorkan potongan kode ke kotak 'error'. Di sekeliling kotak error tulis label kondisi 'jam?', 'user?', 'request?' dengan tanda tanya. Sorot tanda tanya kondisi saat kalimat 5; kamera sedang ke chip AI dan kotak error.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 48,
+          "target": "ai->err"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 53,
+          "target": "err"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 57,
+          "target": "jam"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 57,
+          "target": "user"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 57,
+          "target": "jam"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 58,
+          "target": "user"
+        }
+      ],
+      "aset": "s04-diagram"
+    },
+    {
+      "id": "s05",
+      "peran": "isi",
+      "ide_visual": "Di papan, gambar alur tiga node: 'log error' → 'nebak penyebab' → 'buktikan'. Paket kapur bergerak dari log ke bukti, sementara node 'nebak penyebab' dilingkari.",
+      "shot": "dekat",
+      "template": "alur",
+      "heading": "baca log → buktiin",
+      "kalimat_mulai": 6,
+      "kalimat_selesai": 6,
+      "latar": "papan-tulis",
+      "brief_aset": "Di papan, gambar alur tiga node berderet: 'log error' → 'nebak penyebab' → 'buktikan'. Paket kapur bergerak dari log ke bukti; node 'nebak penyebab' dilingkari. Kamera dekat ke node 'buktikan' saat kalimat 6.",
+      "ketukan": [],
+      "aset": "s05-alur"
+    },
+    {
+      "id": "s06",
+      "peran": "isi",
+      "ide_visual": "Papan yang sama, area bawah: 'request' → 'app' → dua kotak 'Redis (cache)' dan 'PostgreSQL (sumber kebenaran)'. Panah baca cepat menuju Redis, panah data asli menuju PostgreSQL; PostgreSQL dilingkari sebagai sumber kebenaran.",
+      "shot": "sedang",
+      "template": "diagram",
+      "heading": "cache vs sumber benar",
+      "kalimat_mulai": 7,
+      "kalimat_selesai": 7,
+      "latar": "papan-tulis",
+      "brief_aset": "Papan yang sama, area bawah. Gambar 'request' → 'app' → dua kotak: 'Redis (cache)' dan 'PostgreSQL (sumber kebenaran)'. Panah baca cepat ke Redis, panah data asli ke PostgreSQL. Lingkari 'PostgreSQL sumber kebenaran'. Kamera sedang menyorot Redis/PostgreSQL saat kalimat 7.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 67,
+          "target": "data"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 70,
+          "target": "app"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 70,
+          "target": "data->app"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 73,
+          "target": "redis"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 73,
+          "target": "app->redis"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 75,
+          "target": "redis"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 76,
+          "target": "pg"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 76,
+          "target": "app->pg"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 77,
+          "target": "pg"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 79,
+          "target": "pg"
+        }
+      ],
+      "aset": "s06-diagram"
+    },
+    {
+      "id": "s07",
+      "peran": "isi",
+      "ide_visual": "Lanjutkan diagram sistem: di depan 'app' tambah 'load balancer' sebagai gerbang; request numpuk masuk ke sana, lalu proses lambat dialihkan ke 'Kafka'.",
+      "shot": "lebar",
+      "template": "diagram",
+      "heading": "numpuk? load balancer",
+      "kalimat_mulai": 8,
+      "kalimat_selesai": 8,
+      "latar": "papan-tulis",
+      "brief_aset": "Lanjutkan diagram sistem: di depan 'app' tambah kotak 'load balancer' sebagai gerbang. Gambar banyak panah request numpuk masuk; cabang proses lambat diarahkan ke 'Kafka'. Kamera lebar memperlihatkan seluruh sistem sejauh ini; sorot load balancer dan Kafka saat kalimat 8.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 83,
+          "target": "lb"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 84,
+          "target": "lb->app"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 84,
+          "target": "lb"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 89,
+          "target": "kafka"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 89,
+          "target": "app->kafka"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 89,
+          "target": "kafka"
+        }
+      ],
+      "aset": "s07-diagram"
+    },
+    {
+      "id": "s08",
+      "peran": "isi",
+      "ide_visual": "Lanjutkan papan: di dalam 'app' tulis kecil 'thread', 'event loop', 'lock'; panah berputar dan lock membuat alur macet, lalu muncul tanda tanya besar 'kenapa lemot?'.",
+      "shot": "dekat",
+      "template": "diagram",
+      "heading": "kenapa lemot?",
+      "kalimat_mulai": 9,
+      "kalimat_selesai": 9,
+      "latar": "papan-tulis",
+      "brief_aset": "Lanjutkan papan: di dalam 'app' tulis 'thread', 'event loop', 'lock'. Gambar panah berputar dan ikon gembok/lock yang membuat alur macet; tulis tanda tanya besar 'kenapa lemot?'. Kamera dekat ke lock yang dilingkari kapur saat kalimat 9.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 90,
+          "target": "thread"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 91,
+          "target": "eventloop"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 94,
+          "target": "lock"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 94,
+          "target": "lock"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 98,
+          "target": "lemot"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 100,
+          "target": "lemot"
+        }
+      ],
+      "aset": "s08-diagram"
+    },
+    {
+      "id": "s09",
+      "peran": "isi",
+      "ide_visual": "Kamera melebar ke papan yang sudah penuh; di pojok bawah kapur menulis 'kode' kecil lalu dicoret, dan 'keputusan' besar dilingkari dengan simbol harga/berat.",
+      "shot": "lebar",
+      "template": "diagram",
+      "heading": "mahal: keputusan",
+      "kalimat_mulai": 10,
+      "kalimat_selesai": 10,
+      "latar": "papan-tulis",
+      "brief_aset": "Kamera lebar ke papan penuh. Di pojok bawah, tulis 'kode' kecil lalu coret; tulis 'keputusan' besar dan lingkari, beri simbol harga/berat. Tarik panah dari sistem yang penuh ke kata 'keputusan'. Sorot lingkaran 'keputusan' saat kalimat 10.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 104,
+          "target": "keputusan"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 104,
+          "target": "keputusan"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 106,
+          "target": "kode"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 106,
+          "target": "kode"
+        }
+      ],
+      "aset": "s09-diagram"
+    },
+    {
+      "id": "s10",
+      "peran": "isi",
+      "ide_visual": "Dari kata 'keputusan', tarik tiga cabang kotak: 'cache?' dengan catatan 'baca sering', 'sharding?' dengan catatan 'data membesar', 'replica?' dengan catatan 'read berat'.",
+      "shot": "sedang",
+      "template": "diagram",
+      "heading": "tiga keputusan mahal",
+      "kalimat_mulai": 11,
+      "kalimat_selesai": 11,
+      "latar": "papan-tulis",
+      "brief_aset": "Dari kata 'keputusan', tarik tiga cabang kotak: 'cache?' dengan catatan 'baca sering', 'sharding?' dengan catatan 'data membesar', 'replica?' dengan catatan 'read berat'. Kamera sedang menyorot tiga cabang saat kalimat 11; tiap cabang muncul berurutan.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 109,
+          "target": "cache"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 109,
+          "target": "keputusan->cache"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 109,
+          "target": "cache"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 112,
+          "target": "sharding"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 112,
+          "target": "keputusan->sharding"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 112,
+          "target": "sharding"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 115,
+          "target": "replica"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 115,
+          "target": "keputusan->replica"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 115,
+          "target": "replica"
+        }
+      ],
+      "aset": "s10-diagram"
+    },
+    {
+      "id": "s11",
+      "peran": "isi",
+      "ide_visual": "Papan yang sama, area kanan bawah: dua kolom 'AI' dan 'KAMU'. Kolom AI punya chip dan kode tetapi 'trade-off' dicoret; kolom KAMU punya timbangan keputusan yang dilingkari dan centang.",
+      "shot": "dekat",
+      "template": "compare",
+      "heading": "AI vs trade-off",
+      "kalimat_mulai": 12,
+      "kalimat_selesai": 12,
+      "latar": "papan-tulis",
+      "brief_aset": "Papan yang sama, area kanan bawah: dua kolom 'AI' dan 'KAMU'. Di kolom AI ada chip dan kode, tetapi 'trade-off' dicoret. Di kolom KAMU ada timbangan keputusan dilingkari dan centang. Kamera dekat ke timbangan 'trade-off' saat kalimat 12.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 116,
+          "target": "ai"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 120,
+          "target": "ai"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 123,
+          "target": "kamu"
+        }
+      ],
+      "aset": "s11-compare"
+    },
+    {
+      "id": "s12",
+      "peran": "penutup",
+      "ide_visual": "Kamera lebar ke seluruh papan: panah dari '4 tahun' menuju 'pilih trade-off' yang dilingkari; kata 'hafal syntax' dicoret. Papan penuh menjadi ringkasan visual.",
+      "shot": "lebar",
+      "template": "diagram",
+      "heading": "4 tahun = trade-off",
+      "kalimat_mulai": 13,
+      "kalimat_selesai": 13,
+      "latar": "papan-tulis",
+      "brief_aset": "Kamera lebar ke seluruh papan. Di tengah, tarik panah dari '4 tahun' ke 'pilih trade-off' yang dilingkari; coret 'hafal syntax'. Papan penuh berfungsi sebagai ringkasan visual. Sorot lingkaran 'trade-off' saat kalimat 13.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 125,
+          "target": "4tahun"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 129,
+          "target": "tradeoff"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 130,
+          "target": "4tahun->tradeoff"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 130,
+          "target": "tradeoff"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 132,
+          "target": "hafal"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 132,
+          "target": "4tahun->hafal"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 133,
+          "target": "hafal"
+        }
+      ],
+      "aset": "s12-diagram"
+    },
+    {
+      "id": "s13",
+      "peran": "penutup",
+      "ide_visual": "Di bagian bawah papan, tiga kotak 'Redis', 'Kafka', 'PostgreSQL' berjajar; panah dari ketiganya menuju balon komentar kapur 'komen', lalu panah ke banner 'System Design Santai'.",
+      "shot": "sedang",
+      "template": "diagram",
+      "heading": "paling sering mana?",
+      "kalimat_mulai": 14,
+      "kalimat_selesai": 15,
+      "latar": "papan-tulis",
+      "brief_aset": "Di bagian bawah papan, gambar tiga kotak 'Redis', 'Kafka', 'PostgreSQL' berjajar. Tarik panah dari ketiganya ke balon komentar kapur bertulis 'komen', lalu panah ke banner 'System Design Santai'. Kamera sedang menyorot tiga kotak dan balon komentar saat kalimat 14-15.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 138,
+          "target": "stack"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 142,
+          "target": "komen"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 142,
+          "target": "stack->komen"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 144,
+          "target": "komen"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 149,
+          "target": "banner"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 149,
+          "target": "komen->banner"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 151,
+          "target": "banner"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 151,
+          "target": "banner->tradeoff"
+        }
+      ],
+      "aset": "s13-diagram"
+    }
+  ]
+}

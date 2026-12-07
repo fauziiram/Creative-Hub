@@ -1,0 +1,70 @@
+{
+  "id": "s19-adegan",
+  "jenis": "adegan",
+  "judul": "Langkah yang mana?",
+  "aktor": [
+    {
+      "id": "orang",
+      "jenis": "orang",
+      "slot": "kiri-bawah",
+      "keadaan": "menunggu",
+      "skala": 1.3,
+      "label": "kamu"
+    },
+    {
+      "id": "ponsel",
+      "jenis": "ponsel",
+      "slot": "kanan-bawah",
+      "keadaan": "normal",
+      "skala": 1.2,
+      "label": "komen"
+    },
+    {
+      "id": "dokumen",
+      "jenis": "dokumen",
+      "slot": "atas",
+      "keadaan": "normal",
+      "jumlah": 5,
+      "skala": 0.9,
+      "label": "5 langkah"
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "ubah",
+      "pada_kata": 219,
+      "aktor": "orang",
+      "keadaan": "menunjuk"
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 220,
+      "aktor": "ponsel"
+    },
+    {
+      "aksi": "getar",
+      "pada_kata": 221,
+      "aktor": "ponsel"
+    },
+    {
+      "aksi": "bicara",
+      "pada_kata": 222,
+      "aktor": "ponsel",
+      "teks": "langkah?",
+      "ikon": "tanya"
+    },
+    {
+      "aksi": "bicara",
+      "pada_kata": 224,
+      "aktor": "ponsel",
+      "teks": "langkah 3",
+      "ikon": "centang"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 226,
+      "aktor": "orang",
+      "keadaan": "senang"
+    }
+  ]
+}

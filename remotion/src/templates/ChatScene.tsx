@@ -4,7 +4,7 @@ import { Gambar } from "../components/Gambar";
 import { Heading } from "../components/Heading";
 import { keluargaFont } from "../fonts";
 import { Ikon } from "../ikon";
-import { msKeFrame } from "@creative-hub/core";
+import { headingTampil, msKeFrame } from "@creative-hub/core";
 import type { TemplateProps } from "./types";
 
 /**
@@ -25,7 +25,7 @@ export const ChatScene: React.FC<TemplateProps> = ({ scene, waktu, tema, kata, t
   const masuk = spring({ frame, fps, config: { damping: 14 }, durationInFrames: Math.round(fps * 0.6) });
 
   const lanskap = konten.lebar > konten.tinggi;
-  const ruangHeading = lanskap ? 0 : 250 * s;
+  const ruangHeading = headingTampil(scene) ? lanskap ? 0 : 250 * s : lanskap ? 0 : 40 * s;
   // Rasio ponsel dibuat sedikit lebih lebar dari aslinya supaya teks pesan terbaca.
   const tinggiPonsel = Math.min(konten.tinggi - ruangHeading - 20 * s, (lanskap ? konten.lebar * 0.4 : konten.lebar * 0.84) * 1.6);
   const lebarPonsel = tinggiPonsel / 1.6;
@@ -108,7 +108,7 @@ export const ChatScene: React.FC<TemplateProps> = ({ scene, waktu, tema, kata, t
   return (
     <div style={{ position: "absolute", left: konten.x, top: konten.y, width: konten.lebar, height: konten.tinggi, display: "flex", flexDirection: lanskap ? "row" : "column", alignItems: "center", justifyContent: lanskap ? "center" : "flex-start", gap: lanskap ? 80 * s : 0 }}>
       <div style={{ height: lanskap ? "auto" : ruangHeading, display: "flex", alignItems: "center", opacity: judul, maxWidth: lanskap ? konten.lebar * 0.42 : "100%" }}>
-        <Heading teks={scene.heading} tema={tema} ukuran={(lanskap ? 64 : 72) * s} s={s} varian="kecil" lebarMaks={lanskap ? konten.lebar * 0.42 : konten.lebar * 0.94} />
+        <Heading teks={headingTampil(scene) ? scene.heading : ""} tema={tema} ukuran={(lanskap ? 64 : 72) * s} s={s} varian="kecil" lebarMaks={lanskap ? konten.lebar * 0.42 : konten.lebar * 0.94} />
       </div>
       {ponsel}
     </div>

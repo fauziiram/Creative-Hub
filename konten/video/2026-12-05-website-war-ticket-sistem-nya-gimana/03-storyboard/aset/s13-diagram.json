@@ -1,0 +1,57 @@
+{
+  "id": "s13-diagram",
+  "jenis": "diagram",
+  "tata": "bertingkat",
+  "node": [
+    {
+      "id": "lb",
+      "label": "Penyeimbang",
+      "gambar": {
+        "ikon": "penyeimbang"
+      },
+      "catatan": "sebar trafik"
+    },
+    {
+      "id": "app",
+      "label": "Instance App",
+      "gambar": {
+        "ikon": "server"
+      },
+      "catatan": "instance"
+    },
+    {
+      "id": "kafka",
+      "label": "Kafka",
+      "gambar": {
+        "ikon": "antrean"
+      },
+      "catatan": "antrean pesanan"
+    },
+    {
+      "id": "pg",
+      "label": "PostgreSQL",
+      "gambar": {
+        "logo": "postgresql"
+      },
+      "catatan": "replica shard"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "lb",
+      "ke": "app",
+      "label": "sebar trafik"
+    },
+    {
+      "dari": "app",
+      "ke": "kafka",
+      "label": "antrikan pesanan"
+    },
+    {
+      "dari": "kafka",
+      "ke": "pg",
+      "label": "tulis aman"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

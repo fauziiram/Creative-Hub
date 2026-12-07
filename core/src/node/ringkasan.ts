@@ -172,7 +172,7 @@ export const buatReadme = (k: Keadaan) => {
   for (const a of k.aset) if (a.status !== "siap") tindakan.push(`Lengkapi aset \`${a.berkas ?? a.id}\` (${a.status})`);
   if (k.galat) tindakan.push(`Perbaiki bahan video: ${k.galat}`);
 
-  const tema = k.seri ? TEMA[k.seri.bible.tema]?.nama ?? k.seri.bible.tema : null;
+  const idTema = v.gaya?.tema ?? k.pengaturan.tema;
   return [
     `# ${v.judul}`,
     "",
@@ -180,7 +180,7 @@ export const buatReadme = (k: Keadaan) => {
     "",
     "| | |",
     "| --- | --- |",
-    `| Seri | ${k.seri ? `${k.seri.nama} (tema ${tema})` : "tanpa seri"} |`,
+    `| Tema | ${TEMA[idTema]?.nama ?? idTema} |`,
     `| Format | ${v.ide.format} · target ${menitDetik(v.ide.durasi_detik)}${k.sensitif ? " · sensitif (wajib tinjauan manual)" : ""} |`,
     `| Tahap | ${l.tahap} · ${l.keterangan.toLowerCase()} |`,
     "",

@@ -1,0 +1,58 @@
+{
+  "id": "s1-adegan",
+  "jenis": "adegan",
+  "aktor": [
+    {
+      "id": "orang",
+      "jenis": "orang",
+      "slot": "kiri",
+      "keadaan": "normal",
+      "skala": 1.2,
+      "pada_kata": 0
+    },
+    {
+      "id": "laptop",
+      "jenis": "laptop",
+      "slot": "bawah",
+      "keadaan": "memuat",
+      "skala": 1.3,
+      "pada_kata": 0
+    },
+    {
+      "id": "cache",
+      "jenis": "cache",
+      "slot": "kanan",
+      "keadaan": "normal",
+      "skala": 1.3,
+      "label": "Redis",
+      "pada_kata": 1
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "alir",
+      "pada_kata": 3,
+      "dari": "cache",
+      "ke": "laptop",
+      "deras": "banyak",
+      "sampai_kata": 4
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 3,
+      "aktor": "laptop",
+      "keadaan": "sukses"
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 4,
+      "aktor": "cache"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 4,
+      "aktor": "orang",
+      "keadaan": "senang"
+    }
+  ]
+}

@@ -129,3 +129,28 @@ export const ukuranMuat = (o: { teks: string; font: FontId; berat: number; ukura
   const terlebar = Math.max(...bagian.map((b) => measureText({ text: b, fontFamily: keluargaFont(o.font), fontWeight: o.berat, fontSize: o.ukuran }).width));
   return terlebar > o.lebarMaks ? (o.ukuran * o.lebarMaks) / terlebar : o.ukuran;
 };
+
+/**
+ * Ukuran font supaya teks (dibungkus per kata) muat dalam `maksBaris` baris
+ * selebar `lebarMaks`. Mengecil bertahap, paling kecil `min` × ukuran awal.
+ */
+export const ukuranMuatBaris = (o: { teks: string; font: FontId; berat: number; ukuran: number; lebarMaks: number; maksBaris: number; huruf_besar?: boolean; min?: number }) => {
+  const kata = (o.huruf_besar ? o.teks.toUpperCase() : o.teks).split(/\s+/).filter(Boolean);
+  const jumlahBaris = (ukuran: number) => {
+    const lebar = (t: string) => measureText({ text: t, fontFamily: keluargaFont(o.font), fontWeight: o.berat, fontSize: ukuran }).width;
+    let baris = 1;
+    let kini = "";
+    for (const k of kata) {
+      const coba = kini ? `${kini} ${k}` : k;
+      if (kini && lebar(coba) > o.lebarMaks) {
+        baris++;
+        kini = k;
+      } else kini = coba;
+    }
+    return baris;
+  };
+  const batas = o.ukuran * (o.min ?? 0.6);
+  let u = o.ukuran;
+  while (u > batas && jumlahBaris(u) > o.maksBaris) u *= 0.92;
+  return Math.max(u, batas);
+};

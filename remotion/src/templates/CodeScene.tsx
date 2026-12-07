@@ -1,6 +1,6 @@
 import React from "react";
 import { interpolate, spring } from "remotion";
-import { GERAK } from "@creative-hub/core";
+import { headingTampil, GERAK } from "@creative-hub/core";
 import { Heading } from "../components/Heading";
 import { kameraKetukan } from "../lib/fokus";
 import { Panel } from "../components/Panel";
@@ -20,7 +20,7 @@ export const CodeScene: React.FC<TemplateProps> = ({ scene, waktu, bible, tema, 
   const w = tema.warna;
   const lanskap = konten.lebar > konten.tinggi;
 
-  const ruangHeading = 200 * s;
+  const ruangHeading = headingTampil(scene) ? 200 * s : 40 * s;
   const lebarPanel = lanskap ? konten.lebar * 0.86 : konten.lebar;
   const terpanjang = Math.max(...kode.baris.map((b) => b.length), 12);
   const padding = 32 * s;
@@ -57,7 +57,7 @@ export const CodeScene: React.FC<TemplateProps> = ({ scene, waktu, bible, tema, 
   return (
     <div style={{ position: "absolute", left: konten.x, top: konten.y, width: konten.lebar, height: konten.tinggi, display: "flex", flexDirection: "column", alignItems: "center" }}>
       <div style={{ height: ruangHeading, display: "flex", alignItems: "center", opacity: judul }}>
-        <Heading teks={scene.heading} tema={tema} ukuran={(lanskap ? 64 : 72) * s} s={s} varian="kecil" lebarMaks={konten.lebar * 0.94} />
+        <Heading teks={headingTampil(scene) ? scene.heading : ""} tema={tema} ukuran={(lanskap ? 64 : 72) * s} s={s} varian="kecil" lebarMaks={konten.lebar * 0.94} />
       </div>
       <div style={{ flex: 1, display: "flex", alignItems: "center", transform: `translate(${kamera.x}px, ${kamera.y}px) scale(${kamera.skala})` }}>
         <Panel tema={tema} s={s} label={kode.bahasa} lebar={lebarPanel} style={{ opacity: masuk, transform: `translateY(${interpolate(masuk, [0, 1], [60 * s, 0])}px)` }}>

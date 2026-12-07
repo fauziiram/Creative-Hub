@@ -1,0 +1,31 @@
+{
+  "id": "s13-compare",
+  "jenis": "compare",
+  "sisi": [
+    {
+      "id": "event",
+      "judul": "Sharding by Event",
+      "gambar": {
+        "ikon": "antrean"
+      },
+      "nada": "netral",
+      "poin": [
+        "query event lokal",
+        "event populer hotspot"
+      ]
+    },
+    {
+      "id": "region",
+      "judul": "Sharding by Region",
+      "gambar": {
+        "ikon": "jaringan"
+      },
+      "nada": "netral",
+      "poin": [
+        "data dekat user",
+        "region ramai"
+      ]
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

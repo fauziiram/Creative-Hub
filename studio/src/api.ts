@@ -4,19 +4,22 @@
  */
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { dataVideo } from "../server/api";
-import type { BarisJob, BarisSeri, BarisVideo } from "../server/indeks";
+import type { BarisJob, BarisVideo } from "../server/indeks";
 
 export type DataVideo = ReturnType<typeof dataVideo>;
 export type Job = BarisJob;
-export type Tema = NonNullable<NonNullable<DataVideo["seri"]>["tema"]>;
-export type Beranda = { video: BarisVideo[]; seri: BarisSeri[]; antrean: BarisJob[] };
+export type Tema = DataVideo["tema"];
+export type Pengaturan = DataVideo["pengaturan"];
+export type Beranda = { video: BarisVideo[]; pengaturan: Pengaturan; antrean: BarisJob[] };
 export type Pustaka = {
   tema: Tema[];
   rasio: string[];
   template: string[];
-  karakter: { id: string; nama: string }[];
   latar: { id: string; nama: string }[];
   hook: { id: string; nama: string; keterangan: string }[];
+  shot?: string[];
+  efek?: string[];
+  transisi?: string[];
 };
 export type HasilQc = { aturan: string; jenis: "kaku" | "saran"; artefak: string; pesan: string };
 
@@ -102,6 +105,9 @@ export const unggahRekaman = (video: string, berkas: File, progres: (x: number) 
 export const unggahMusik = (video: string, berkas: File, progres: (x: number) => void) =>
   unggahBerkas(`/api/video/${video}/musik-unggah?nama=${encodeURIComponent(berkas.name)}`, berkas, progres);
 
+export const unggahGambar = (video: string, berkas: File, scene?: string, progres: (x: number) => void = () => {}) =>
+  unggahBerkas(`/api/video/${video}/gambar-unggah?nama=${encodeURIComponent(berkas.name)}${scene ? `&scene=${encodeURIComponent(scene)}` : ""}`, berkas, progres);
+
 export const NAMA_JOB: Record<string, string> = {
   alur: "Menyusun alur",
   naskah: "Menulis naskah",
@@ -116,6 +122,7 @@ export const NAMA_JOB: Record<string, string> = {
   "thumbnail-desain": "Mendesain thumbnail",
   "aset-turunan": "Menyusun aset untuk rasio turunan",
   tts: "Membuat suara AI",
+  perbaiki: "AI memperbaiki isu",
 };
 
 export const formatDurasi = (ms: number) => {
@@ -124,3 +131,8 @@ export const formatDurasi = (ms: number) => {
 };
 export const formatDetik = (ms: number) => `${(ms / 1000).toFixed(1).replace(".", ",")} dtk`;
 export const formatUkuran = (b: number) => (b > 1e6 ? `${(b / 1e6).toFixed(1)} MB` : `${Math.ceil(b / 1e3)} KB`);
+
+export type DataBankIde = {
+  bank: import("@creative-hub/core").BankIde | null;
+  keadaan: import("@creative-hub/core/node").KeadaanBankIde | null;
+};

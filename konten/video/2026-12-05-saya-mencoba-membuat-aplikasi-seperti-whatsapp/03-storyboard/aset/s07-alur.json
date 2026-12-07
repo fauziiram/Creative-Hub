@@ -1,0 +1,50 @@
+{
+  "id": "s07-alur",
+  "jenis": "alur",
+  "node": [
+    {
+      "id": "ponsel_a",
+      "label": "surat",
+      "gambar": {
+        "ikon": "ponsel"
+      }
+    },
+    {
+      "id": "jalur",
+      "label": "jalur",
+      "gambar": {
+        "ikon": "jaringan"
+      }
+    },
+    {
+      "id": "ponsel_b",
+      "label": "diterima",
+      "gambar": {
+        "ikon": "ponsel"
+      }
+    }
+  ],
+  "langkah": [
+    {
+      "dari": "ponsel_a",
+      "ke": "jalur",
+      "label": "jalur kilat",
+      "ikon": "roket",
+      "pada_kata": 91
+    },
+    {
+      "dari": "jalur",
+      "ke": "ponsel_b",
+      "label": "nomor urut",
+      "ikon": "antrean",
+      "pada_kata": 92
+    },
+    {
+      "dari": "jalur",
+      "ke": "ponsel_b",
+      "label": "bukti diterima",
+      "ikon": "centang",
+      "pada_kata": 96
+    }
+  ]
+}

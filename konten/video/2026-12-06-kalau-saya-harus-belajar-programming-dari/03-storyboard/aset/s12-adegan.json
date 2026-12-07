@@ -1,0 +1,70 @@
+{
+  "id": "s12-adegan",
+  "jenis": "adegan",
+  "judul": "// baca error",
+  "aktor": [
+    {
+      "id": "laptop",
+      "jenis": "laptop",
+      "slot": "tengah",
+      "keadaan": "galat",
+      "skala": 1.3
+    },
+    {
+      "id": "orang",
+      "jenis": "orang",
+      "slot": "kiri",
+      "keadaan": "normal",
+      "skala": 1.2,
+      "pada_kata": 130,
+      "masuk_dari": "kiri"
+    },
+    {
+      "id": "bug",
+      "jenis": "bug",
+      "slot": "kanan-atas",
+      "keadaan": "normal",
+      "skala": 0.9,
+      "pada_kata": 132,
+      "masuk_dari": "kanan"
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "sorot",
+      "pada_kata": 131,
+      "aktor": "laptop"
+    },
+    {
+      "aksi": "teks",
+      "pada_kata": 132,
+      "teks": "TypeError",
+      "dekat": "laptop",
+      "nada": "buruk"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 134,
+      "aktor": "orang",
+      "keadaan": "menunjuk"
+    },
+    {
+      "aksi": "keluar",
+      "pada_kata": 136,
+      "aktor": "bug",
+      "ke": "kanan"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 138,
+      "aktor": "laptop",
+      "keadaan": "sukses"
+    },
+    {
+      "aksi": "bicara",
+      "pada_kata": 142,
+      "aktor": "orang",
+      "ikon": "centang"
+    }
+  ]
+}

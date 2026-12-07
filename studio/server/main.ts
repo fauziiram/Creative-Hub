@@ -20,7 +20,8 @@ const PORT = Number(process.env.CH_PORT ?? 4310);
 const produksi = process.argv.includes("--produksi");
 
 muatEnv();
-const indeks = bukaIndeks();
+// CH_INDEKS: berkas indeks lain, supaya server uji tidak berbagi SQLite dengan Studio yang sedang jalan.
+const indeks = bukaIndeks(process.env.CH_INDEKS || undefined);
 indeks.bangunUlang();
 const antrean = buatAntrean(indeks);
 void antrean.bangunkan();

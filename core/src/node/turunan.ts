@@ -17,7 +17,7 @@ import { bacaVideo, jalankanLlm, type Konteks } from "./produksi";
 import { bacaProyek, berkasTurunan, buatProps } from "./proyek";
 
 /** Bagian scene yang boleh diganti untuk rasio turunan. */
-export const KUNCI_TIMPA = ["heading", "poin", "kode", "terminal", "diagram", "compare", "chat", "alur", "ketukan"] as const;
+export const KUNCI_TIMPA = ["heading", "poin", "kode", "terminal", "diagram", "compare", "chat", "alur", "adegan", "grafik", "dokumen", "linimasa", "antarmuka", "media", "ketukan", "efek", "transisi"] as const;
 
 export type SceneTurunanJson = {
   timpa?: Record<string, unknown>;
@@ -80,6 +80,12 @@ const periksaSempit = (s: Scene, rasio: RasioId): MasalahTurunan[] => {
     if (s.compare.sisi.some((x) => x.poin.some((p) => panjang(p) > 22))) saran("F29-compare", "Poin compare lebih dari 22 karakter; terbungkus di kolom sempit");
   }
   if (s.diagram && s.diagram.node.length > 4) saran("F29-diagram", `${s.diagram.node.length} node; periksa susunannya di ${rasio}`);
+  if (s.grafik && s.grafik.data.length > 4) saran("F29-grafik", `${s.grafik.data.length} item grafik; periksa keterbacaannya di ${rasio}`);
+  if (s.dokumen && panjang(s.dokumen.paragraf) > 190) saran("F29-dokumen", `Teks dokumen ${panjang(s.dokumen.paragraf)} karakter; pertimbangkan ringkasan lebih pendek di ${rasio}`);
+  if (s.adegan && s.adegan.aktor.length > 4) saran("F29-adegan", `${s.adegan.aktor.length} aktor; periksa kepadatan panggung di ${rasio}`);
+  if (s.linimasa && s.linimasa.titik.length > 4) saran("F29-linimasa", `${s.linimasa.titik.length} titik; periksa susunan linimasa di ${rasio}`);
+  if (s.antarmuka && s.antarmuka.komponen.length > 4) saran("F29-antarmuka", `${s.antarmuka.komponen.length} komponen UI; periksa tata letak di ${rasio}`);
+  if (s.media && s.media.anotasi.length > 3) saran("F29-media", `${s.media.anotasi.length} anotasi media; periksa keterbacaannya di ${rasio}`);
   return m;
 };
 

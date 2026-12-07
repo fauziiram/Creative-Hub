@@ -1,0 +1,320 @@
+{
+  "versi": 2,
+  "scenes": [
+    {
+      "id": "s01",
+      "peran": "hook",
+      "ide_visual": "Kanvas blueprint masih kosong; satu server bergetar hebat dan mengeluarkan percikan, sementara kerumunan panik mendorong gerbang tertutup di depannya.",
+      "shot": "dekat",
+      "template": "adegan",
+      "heading": "gerbang tertutup → panik",
+      "heading_tampil": true,
+      "kalimat_mulai": 0,
+      "kalimat_selesai": 0,
+      "latar": "sketsa",
+      "brief_aset": "Panggung bergaris blueprint. Aktor: server (kewalahan) di tengah bergetar dan berpijar, gerbang (tertutup) di kiri depan, kerumunan (panik) menekan gerbang. Kamera dekat ke server; getaran memuncak tepat saat narasi 'tumbang'.",
+      "ketukan": [],
+      "aset": "s01-adegan"
+    },
+    {
+      "id": "s02",
+      "peran": "isi",
+      "ide_visual": "Kerumunan panik menekan satu server yang kewalahan hingga bergoyang, lalu penyeimbang muncul di depan dan membelah kerumunan menjadi tiga aliran menuju tiga server yang tenang.",
+      "shot": "sedang",
+      "template": "adegan",
+      "heading": "satu server → penyeimbang",
+      "kalimat_mulai": 1,
+      "kalimat_selesai": 2,
+      "latar": "grid",
+      "brief_aset": "Aktor: kerumunan (panik), server (kewalahan) tunggal di kanan, lalu penyeimbang (normal) muncul di kiri pada kalimat 1 dan tiga server (normal) berjajar di kanan pada kalimat 2. Kerumunan terbelah tiga aliran. Kamera sedang, sorot penyeimbang saat kalimat 2.",
+      "heading_tampil": false,
+      "ketukan": [],
+      "aset": "s02-adegan"
+    },
+    {
+      "id": "s03",
+      "peran": "isi",
+      "ide_visual": "Satu server tumbang dan rebah ditandai silang merah; slotnya langsung diisi server baru yang meluncur masuk, sementara penyeimbang mengalihkan aliran kerumunan ke server pengganti.",
+      "shot": "lebar",
+      "template": "adegan",
+      "heading": "instance mati → diganti",
+      "kalimat_mulai": 3,
+      "kalimat_selesai": 3,
+      "latar": "grid",
+      "brief_aset": "Aktor: tiga server berjajar, satu server (mati) rebah dengan silang merah, penyeimbang (normal) di kiri, kerumunan (normal) mengalir. Server (normal) baru meluncur mengisi slot kosong. Kamera lebar memperlihatkan ketiga slot dan penggantian; sorot slot kosong saat narasi 'tahan instance mati'.",
+      "heading_tampil": false,
+      "ketukan": [],
+      "aset": "s03-adegan"
+    },
+    {
+      "id": "s04",
+      "peran": "isi",
+      "ide_visual": "Panah dari instance aplikasi langsung ke PostgreSQL dicoret merah, kotak Redis menyisip di tengah, lalu panah GET menyala menuju Redis saat user mengecek sisa tiket.",
+      "shot": "dekat",
+      "template": "diagram",
+      "heading": "redis di depan db",
+      "kalimat_mulai": 4,
+      "kalimat_selesai": 5,
+      "latar": "grid",
+      "brief_aset": "Blueprint: tiga node 'App' di atas, node 'PostgreSQL' kanan bawah. Kalimat 4: panah App→PostgreSQL dicoret merah. Kalimat 5: node 'Redis' muncul di antaranya dan panah berlabel 'GET' App→Redis menyala. Kamera dekat ke Redis yang baru muncul.",
+      "heading_tampil": false,
+      "ketukan": [
+        {
+          "aksi": "coret",
+          "pada_kata": 36,
+          "target": "app->postgres"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 45,
+          "target": "redis"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 47,
+          "target": "app->redis"
+        }
+      ],
+      "aset": "s04-diagram"
+    },
+    {
+      "id": "s05",
+      "peran": "isi",
+      "ide_visual": "Dua orang meraih satu tiket yang sama pada saat bersamaan hingga tiket terbelah dobel dan diberi silang merah; lalu gembok menutup terkunci dan hanya satu tiket yang turun.",
+      "shot": "sedang",
+      "template": "adegan",
+      "heading": "get→set × atomik",
+      "kalimat_mulai": 6,
+      "kalimat_selesai": 6,
+      "latar": "gelembung",
+      "brief_aset": "Aktor: dua orang (normal) di kiri dan kanan meraih tiket (normal) di tengah; tiket terbelah jadi dua dan muncul silang merah. Gembok (terkunci) turun menutup, satu tiket turun satu langkah dengan centang. Kamera sedang, sorot gembok saat narasi 'operasi atomik atau lock'.",
+      "heading_tampil": false,
+      "ketukan": [],
+      "aset": "s05-adegan"
+    },
+    {
+      "id": "s06",
+      "peran": "isi",
+      "ide_visual": "Kerumunan panik menyerbu tumpukan tiket yang sudah habis dan memudar, sementara gembok di atas panggung terbuka bergoyang tanpa mengunci apa pun.",
+      "shot": "dekat",
+      "template": "adegan",
+      "heading": "tanpa lock → minus",
+      "kalimat_mulai": 7,
+      "kalimat_selesai": 7,
+      "latar": "gelembung",
+      "brief_aset": "Aktor: tiket (habis) di tengah memudar, kerumunan (panik) menyerbu dari kanan, gembok (terbuka) bergoyang di atas. Kamera dekat ke gembok terbuka lalu ke tiket habis saat narasi 'stok bisa minus'.",
+      "heading_tampil": false,
+      "ketukan": [],
+      "aset": "s06-adegan"
+    },
+    {
+      "id": "s07",
+      "peran": "isi",
+      "ide_visual": "Paket pesanan dari ponsel user melesat ke PostgreSQL lalu memantul ditolak, jalurnya dibelokkan ke kotak Kafka, dan paket keluar satu per satu menuju worker sesuai kapasitas.",
+      "shot": "sedang",
+      "template": "alur",
+      "heading": "kafka menahan pesanan",
+      "kalimat_mulai": 8,
+      "kalimat_selesai": 9,
+      "latar": "grid",
+      "brief_aset": "Alur 4 node: ponsel user → Kafka → worker → PostgreSQL. Kalimat 8: paket pesanan memantul di depan PostgreSQL. Kalimat 9: jalur dibelokkan ke 'Kafka', paket mengalir bertahap ke worker. Kamera sedang mengikuti paket.",
+      "heading_tampil": false,
+      "ketukan": [],
+      "aset": "s07-alur"
+    },
+    {
+      "id": "s08",
+      "peran": "isi",
+      "ide_visual": "Orang menunggu menatap ponselnya; layar ponsel berubah galat dan tiket di tangannya memudar menjadi tiket habis.",
+      "shot": "dekat",
+      "template": "adegan",
+      "heading": "kalah war → habis",
+      "kalimat_mulai": 10,
+      "kalimat_selesai": 10,
+      "latar": "gelembung",
+      "brief_aset": "Aktor: orang (menunggu) memegang ponsel (galat) dan tiket (habis). Ponsel bergetar lalu layar memerah galat, tiket memudar. Kamera dekat ke tangan dan ponsel saat narasi 'dapat notifikasi habis'.",
+      "heading_tampil": false,
+      "ketukan": [],
+      "aset": "s08-adegan"
+    },
+    {
+      "id": "s09",
+      "peran": "transisi",
+      "ide_visual": "Kamera menarik lebar: rangkaian penyeimbang → instance → Redis → Kafka → PostgreSQL terlihat utuh, gelombang request besar berhenti di Kafka dan PostgreSQL tetap tenang bergembok hijau.",
+      "shot": "lebar",
+      "template": "diagram",
+      "heading": "db aman di belakang",
+      "kalimat_mulai": 11,
+      "kalimat_selesai": 11,
+      "latar": "grid",
+      "brief_aset": "Kanvas penuh: LB, tiga instance App, Redis, Kafka, PostgreSQL. Gelombang request besar berhenti di Kafka; PostgreSQL diberi ikon gembok hijau dan garis stabil. Kamera lebar, sorot PostgreSQL saat narasi 'database tetap aman'.",
+      "heading_tampil": false,
+      "ketukan": [
+        {
+          "aksi": "sorot",
+          "pada_kata": 93,
+          "target": "pg"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 95,
+          "target": "pg"
+        }
+      ],
+      "aset": "s09-diagram"
+    },
+    {
+      "id": "s10",
+      "peran": "isi",
+      "ide_visual": "Dari kotak PostgreSQL, dua kotak replica muncul di kanan; panah baca dari instance membelok ke replica, sementara panah tulis tetap masuk ke PostgreSQL utama.",
+      "shot": "sedang",
+      "template": "diagram",
+      "heading": "baca → replica",
+      "kalimat_mulai": 12,
+      "kalimat_selesai": 12,
+      "latar": "grid",
+      "brief_aset": "Node 'PostgreSQL' utama di tengah, dua node 'replica' muncul di kanan. Panah terang berlabel 'baca' membelok dari App ke replica; panah gelap 'tulis' tetap ke utama. Kamera sedang, sorot panah baca saat kalimatnya.",
+      "heading_tampil": false,
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 99,
+          "target": "app->rep1"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 99,
+          "target": "app->rep1"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 100,
+          "target": "app->rep2"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 102,
+          "target": "rep1"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 102,
+          "target": "rep2"
+        }
+      ],
+      "aset": "s10-diagram"
+    },
+    {
+      "id": "s11",
+      "peran": "isi",
+      "ide_visual": "Kotak PostgreSQL terbelah tegas menjadi dua shard, satu untuk event dan satu untuk region, dan panah tulis dari Kafka masuk ke shard sesuai kuncinya.",
+      "shot": "dekat",
+      "template": "diagram",
+      "heading": "tulis → shard",
+      "kalimat_mulai": 13,
+      "kalimat_selesai": 13,
+      "latar": "grid",
+      "brief_aset": "Node PostgreSQL pecah jadi 'shard-event' dan 'shard-region', garis belah berkilat. Panah tulis dari Kafka bercabang ke masing-masing shard. Kamera dekat ke garis belah saat narasi 'lakukan sharding'.",
+      "heading_tampil": false,
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 108,
+          "target": "shard-event"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 108,
+          "target": "shard-region"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 108,
+          "target": "kafka->shard-event"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 108,
+          "target": "kafka->shard-region"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 108,
+          "target": "shard-event"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 111,
+          "target": "kafka->shard-event"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 113,
+          "target": "kafka->shard-region"
+        }
+      ],
+      "aset": "s11-diagram"
+    },
+    {
+      "id": "s12",
+      "peran": "isi",
+      "ide_visual": "Kerumunan senang mengalir deras melewati gerbang terbuka tanpa berhenti, sementara jam besar di sudut tetap tenang dan jarumnya tidak berputar cepat.",
+      "shot": "lebar",
+      "template": "adegan",
+      "heading": "gerbang lancar, jam tenang",
+      "kalimat_mulai": 14,
+      "kalimat_selesai": 14,
+      "latar": "gelembung",
+      "brief_aset": "Aktor: kerumunan (senang) mengalir deras lewat gerbang (terbuka), jam (normal) di sudut kanan tetap datar. Kamera lebar memperlihatkan arus deras dan jam tenang saat narasi 'latency tetap rendah dan throughput tetap naik'.",
+      "heading_tampil": false,
+      "ketukan": [],
+      "aset": "s12-adegan"
+    },
+    {
+      "id": "s13",
+      "peran": "isi",
+      "ide_visual": "Seluruh blueprint utuh dalam satu tarikan jauh; tiga bagian dilingkari sorot berurutan: penyeimbang dengan instance, Kafka, lalu PostgreSQL dengan replica dan shard.",
+      "shot": "lebar",
+      "template": "diagram",
+      "heading": "tiga lapis utuh",
+      "kalimat_mulai": 15,
+      "kalimat_selesai": 15,
+      "latar": "grid",
+      "brief_aset": "Kanvas lengkap: LB→instance App (lingkar sorot 1), Kafka (lingkar sorot 2), PostgreSQL+replica+shard (lingkar sorot 3). Ketiga lingkaran menyala berurutan mengikuti narasi 'sebar trafik, antrikan pesanan, tulis dengan aman'. Kamera lebar tanpa zoom.",
+      "heading_tampil": false,
+      "ketukan": [
+        {
+          "aksi": "lingkari",
+          "pada_kata": 126,
+          "target": "lb->app"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 128,
+          "target": "kafka"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 130,
+          "target": "pg"
+        }
+      ],
+      "aset": "s13-diagram"
+    },
+    {
+      "id": "s14",
+      "peran": "penutup",
+      "ide_visual": "Tokoh menunjuk jam besar sambil mengukur; tanda tanya tebakan dicoret.",
+      "shot": "dekat",
+      "template": "adegan",
+      "heading": "ukur, bukan tebak",
+      "kalimat_mulai": 16,
+      "kalimat_selesai": 16,
+      "latar": "grid",
+      "brief_aset": "Aktor: orang (normal) di kiri menunjuk, jam besar di kanan. Sorot jam saat narasi 'diukur', getar kecil pada jam lalu tokoh senang.",
+      "heading_tampil": false,
+      "ketukan": [],
+      "aset": "s14-adegan"
+    }
+  ]
+}

@@ -1,5 +1,6 @@
 import React from "react";
-import { keluargaFont, koreksiFont } from "../fonts";
+import { interpolate, spring } from "remotion";
+import { keluargaFont, koreksiFont, ukuranMuatBaris } from "../fonts";
 import type { Tema } from "@creative-hub/core";
 import { GarisBawahSketsa } from "./Sketsa";
 
@@ -13,17 +14,34 @@ type Props = {
   /** Lebar maksimal dalam px (rotasi stiker tidak boleh keluar safe zone). */
   lebarMaks: number;
   style?: React.CSSProperties;
+  /** Baris maksimal; font mengecil supaya muat (bawaan 2 untuk "kecil"). */
+  maksBaris?: number;
+  /** Jika diisi pada varian "besar", kata muncul bertahap (kinetic typography). */
+  kinetik?: { frame: number; fps: number };
 };
 
 /**
  * Heading mengikuti gaya tema: "stiker" (kartu putih miring, ramah) atau
  * "teknis" (tegas, garis aksen, cocok untuk kode).
  */
-export const Heading: React.FC<Props> = ({ teks, tema, ukuran, s, varian, lebarMaks, style }) => {
+export const Heading: React.FC<Props> = ({ teks, tema, ukuran, s, varian, lebarMaks, style, maksBaris, kinetik }) => {
+  // Heading disembunyikan (heading_tampil: false): tidak ada yang digambar.
+  if (!teks.trim()) return null;
   const { warna } = tema;
   const stiker = tema.gayaHeading === "stiker";
   const sketsa = tema.gayaHeading === "sketsa";
-  const ukuranEfektif = ukuran * koreksiFont(tema.font.judul);
+  // Heading kecil dibatasi 2 baris supaya tidak menabrak isi scene di bawahnya.
+  const baris = maksBaris ?? (varian === "kecil" ? 2 : 4);
+  const ukuranEfektif = ukuranMuatBaris({
+    teks,
+    font: tema.font.judul,
+    berat: 700,
+    ukuran: ukuran * koreksiFont(tema.font.judul),
+    // Ruang padding kartu/garis aksen di dalam lebar maksimal.
+    lebarMaks: lebarMaks - (sketsa ? 36 : 48) * s,
+    maksBaris: baris,
+    huruf_besar: stiker,
+  });
   const dasar: React.CSSProperties = {
     fontFamily: keluargaFont(tema.font.judul),
     fontWeight: 700,
@@ -39,10 +57,32 @@ export const Heading: React.FC<Props> = ({ teks, tema, ukuran, s, varian, lebarM
   };
 
   if (varian === "besar") {
+    const kata = teks.trim().split(/\s+/);
+    const isi = kinetik
+      ? kata.map((k, i) => {
+          const p = spring({ frame: kinetik.frame - i * 3, fps: kinetik.fps, config: { damping: 13, stiffness: 170 } });
+          const kunci = !stiker && kata.length >= 2 && (/\d/.test(k) || i === kata.length - 1);
+          return (
+            <span
+              key={i}
+              style={{
+                display: "inline-block",
+                marginRight: i < kata.length - 1 ? "0.26em" : 0,
+                opacity: p,
+                transform: `translateY(${interpolate(p, [0, 1], [18 * s, 0])}px)`,
+                color: kunci ? warna.aksen : undefined,
+              }}
+            >
+              {k}
+            </span>
+          );
+        })
+      : teks;
+
     if (sketsa) {
       return (
         <div style={{ ...dasar, display: "flex", flexDirection: "column", alignItems: "center", gap: 10 * s, ...style }}>
-          <span>{teks}</span>
+          <span>{isi}</span>
           <GarisBawahSketsa lebar={Math.min(lebarMaks * 0.72, 480 * s)} tinggi={24 * s} warna={warna.aksen} tebal={7 * s} seed={`hb-${teks}`} />
         </div>
       );
@@ -57,7 +97,7 @@ export const Heading: React.FC<Props> = ({ teks, tema, ukuran, s, varian, lebarM
           ...style,
         }}
       >
-        {teks}
+        {isi}
       </div>
     );
   }

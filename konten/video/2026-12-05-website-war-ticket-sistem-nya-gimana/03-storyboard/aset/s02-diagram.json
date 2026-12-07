@@ -1,0 +1,65 @@
+{
+  "id": "s02-diagram",
+  "jenis": "diagram",
+  "tata": "bertingkat",
+  "node": [
+    {
+      "id": "users",
+      "label": "3 Pengguna",
+      "gambar": {
+        "ikon": "pengguna"
+      }
+    },
+    {
+      "id": "lb",
+      "label": "Load Balancer",
+      "gambar": {
+        "ikon": "penyeimbang"
+      }
+    },
+    {
+      "id": "app1",
+      "label": "App Instance 1",
+      "gambar": {
+        "ikon": "kontainer"
+      }
+    },
+    {
+      "id": "app2",
+      "label": "App Instance 2",
+      "gambar": {
+        "ikon": "kontainer"
+      }
+    },
+    {
+      "id": "app3",
+      "label": "App Instance 3",
+      "gambar": {
+        "ikon": "kontainer"
+      }
+    }
+  ],
+  "edge": [
+    {
+      "dari": "users",
+      "ke": "lb",
+      "label": "request"
+    },
+    {
+      "dari": "lb",
+      "ke": "app1",
+      "label": "bagi rata"
+    },
+    {
+      "dari": "lb",
+      "ke": "app2",
+      "label": "bagi rata"
+    },
+    {
+      "dari": "lb",
+      "ke": "app3",
+      "label": "bagi rata"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

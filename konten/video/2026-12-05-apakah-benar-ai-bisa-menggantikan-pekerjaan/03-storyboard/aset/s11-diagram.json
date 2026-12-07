@@ -1,0 +1,42 @@
+{
+  "id": "s11-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "ai",
+      "label": "Asisten cepat",
+      "gambar": {
+        "ikon": "laptop"
+      },
+      "catatan": "AI"
+    },
+    {
+      "id": "konteks",
+      "label": "Konteks bisnis",
+      "gambar": {
+        "ikon": "dokumen"
+      }
+    },
+    {
+      "id": "tanggung",
+      "label": "Tanggung jawab",
+      "gambar": {
+        "ikon": "centang"
+      }
+    }
+  ],
+  "edge": [
+    {
+      "dari": "ai",
+      "ke": "konteks",
+      "label": "terputus"
+    },
+    {
+      "dari": "ai",
+      "ke": "tanggung",
+      "label": "terputus"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

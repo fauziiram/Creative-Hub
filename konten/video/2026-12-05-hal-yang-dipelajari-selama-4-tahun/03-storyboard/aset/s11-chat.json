@@ -1,0 +1,30 @@
+{
+  "id": "s11-chat",
+  "jenis": "chat",
+  "judul": "Stack Andalanmu",
+  "pesan": [
+    {
+      "dari": "kiri",
+      "teks": "Paling sering ketemu apa?",
+      "pada_kata": 135
+    },
+    {
+      "dari": "kanan",
+      "teks": "Redis",
+      "pada_kata": 138,
+      "dibaca_pada_kata": 138
+    },
+    {
+      "dari": "kanan",
+      "teks": "Kafka",
+      "pada_kata": 139,
+      "dibaca_pada_kata": 139
+    },
+    {
+      "dari": "kanan",
+      "teks": "PostgreSQL",
+      "pada_kata": 141,
+      "dibaca_pada_kata": 141
+    }
+  ]
+}

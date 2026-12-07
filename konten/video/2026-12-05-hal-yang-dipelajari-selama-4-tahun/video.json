@@ -1,0 +1,112 @@
+{
+  "id": "2026-12-05-hal-yang-dipelajari-selama-4-tahun",
+  "judul": "4 Tahun Belajar Coding, Ternyata Ini yang Paling Kepake di Era AI",
+  "ide": {
+    "teks": "hal yang dipelajari selama 4 tahun menjadi software developer apalagi di era ai yang semua nya suda serba AI",
+    "durasi_detik": 60,
+    "format": "9:16",
+    "penonton": "pemula",
+    "jenis_hook": "auto",
+    "sensitif": false,
+    "bank": "pj-01"
+  },
+  "tahap_aktif": "render",
+  "gerbang": {
+    "alur": {
+      "status": "disetujui",
+      "versi": 2,
+      "pada": "2026-12-05T07:54:16.276Z"
+    },
+    "naskah": {
+      "status": "disetujui",
+      "versi": 1,
+      "terkunci": true,
+      "pada": "2026-12-05T08:44:35.899Z"
+    },
+    "storyboard": {
+      "status": "disetujui",
+      "versi": 3,
+      "pada": "2026-12-05T13:03:43.291Z"
+    },
+    "render": {
+      "status": "belum"
+    },
+    "suara": {
+      "status": "lolos",
+      "kecocokan": 0.961,
+      "pada": "2026-12-05T13:20:22.129Z"
+    }
+  },
+  "jejak": {
+    "alur": {
+      "ide": "083ece097999"
+    },
+    "naskah": {
+      "alur": "f5e66f467f47"
+    },
+    "storyboard": {
+      "disetujui": true,
+      "scene": {
+        "s01": {
+          "kalimat": "7fb4677cc270",
+          "isi": "a36c8af38839"
+        },
+        "s02": {
+          "kalimat": "267cb0b32344",
+          "isi": "30cccfdadc9d"
+        },
+        "s03": {
+          "kalimat": "6b2d71045638",
+          "isi": "cf2598b41a2a"
+        },
+        "s04": {
+          "kalimat": "2fe3f496c1b3",
+          "isi": "08ceb4387b86"
+        },
+        "s05": {
+          "kalimat": "30024256b723",
+          "isi": "2083577596ef"
+        },
+        "s06": {
+          "kalimat": "9643a7658daf",
+          "isi": "631facbaa71c"
+        },
+        "s07": {
+          "kalimat": "2243393fc71c",
+          "isi": "b7302df00d30"
+        },
+        "s08": {
+          "kalimat": "fa55659c3e2d",
+          "isi": "7ce2a8507627"
+        },
+        "s09": {
+          "kalimat": "4655eb32b2e9",
+          "isi": "6d8097f67941"
+        },
+        "s10": {
+          "kalimat": "ea440c534b9c",
+          "isi": "88a32b02f55a"
+        },
+        "s11": {
+          "kalimat": "e3deee28f7d6",
+          "isi": "d8eb1e19763a"
+        },
+        "s12": {
+          "kalimat": "c35c10a4fcee",
+          "isi": "63bf3ea0a803"
+        },
+        "s13": {
+          "kalimat": "4fba46e2faf5",
+          "isi": "c569b9007f93"
+        }
+      }
+    },
+    "suara": {
+      "naskah": "0b860c19cddb"
+    }
+  },
+  "gaya": {
+    "tema": "papan-tulis",
+    "latar": "papan-tulis"
+  }
+}

@@ -1,0 +1,457 @@
+{
+  "versi": 3,
+  "scenes": [
+    {
+      "id": "s01",
+      "peran": "hook",
+      "ide_visual": "Layar aplikasi chat: bubble pengguna 'Bisa ganti programmer?' terkirim, tiga titik mengetik dari AI berdenyut, lalu bubble jawaban muncul. Kursor menekan tombol kirim.",
+      "shot": "dekat",
+      "template": "chat",
+      "heading": "Satu tugas nyata",
+      "subjudul": "Percobaan langsung, bukan teori",
+      "kalimat_mulai": 0,
+      "kalimat_selesai": 1,
+      "latar": "ui-kanvas",
+      "brief_aset": "Layar chat 9:16 bergaya aplikasi pesan: header tipis, bubble kanan abu 'Bisa ganti programmer?' dengan centang terkirim, bubble kiri putih berisi indikator tiga titik mengetik, lalu berubah jadi bubble jawaban pendek 'Kasih tugasnya'. Kursor panah terlihat menekan tombol kirim bulat di kanan bawah. Kamera dekat pada pasangan bubble dan indikator mengetik.",
+      "ketukan": [],
+      "aset": "s01-chat"
+    },
+    {
+      "id": "s02",
+      "peran": "isi",
+      "ide_visual": "Dua kartu berdampingan: kiri kartu abu 'Takut' dengan ikon peringatan dan grafik turun; kanan kartu terang 'Bukti' dengan ikon centang. Sorotan bergeser dari kartu kiri ke kartu kanan.",
+      "shot": "sedang",
+      "template": "compare",
+      "heading": "Pisahkan takut dari bukti",
+      "kalimat_mulai": 2,
+      "kalimat_selesai": 3,
+      "latar": "polos",
+      "brief_aset": "Dua kartu sejajar dalam frame 9:16: kartu kiri bernuansa redup berlabel 'Takut' berisi ikon peringatan segitiga dan garis grafik menurun; kartu kanan bernuansa terang berlabel 'Bukti' berisi ikon centang hijau dan tiga baris data kosong yang siap diisi. Garis pemisah vertikal tipis di tengah. Kamera menggeser fokus dari kartu 'Takut' ke kartu 'Bukti' saat kata bukti diucapkan.",
+      "ketukan": [
+        {
+          "aksi": "sorot",
+          "pada_kata": 27,
+          "target": "takut"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 29,
+          "target": "bukti"
+        }
+      ],
+      "aset": "s02-compare"
+    },
+    {
+      "id": "s03",
+      "peran": "isi",
+      "ide_visual": "Tumpukan kartu pekerjaan (Menulis kode, Testing, Review, Konteks bisnis) di atas meja; lengan kotak berlabel 'AI' menyambar dua kartu masuk ke baki 'Sudah diambil', sisa kartu tetap di baki 'Belum' dengan tanda tanya.",
+      "shot": "sedang",
+      "template": "diagram",
+      "heading": "Bagian mana yang diambil?",
+      "kalimat_mulai": 4,
+      "kalimat_selesai": 4,
+      "latar": "grid",
+      "brief_aset": "Frame 9:16 dengan dua baki berlabel di kiri dan kanan: 'Sudah diambil' dan 'Belum'. Di tengah, empat kartu pekerjaan kecil berlabel pendek: 'Menulis kode', 'Testing', 'Review', 'Konteks bisnis'. Sebuah kotak berlabel 'AI' dengan panah/lengan menjangkau dua kartu dan menariknya ke baki 'Sudah diambil'; dua kartu lain tetap di baki 'Belum' dengan tanda tanya besar. Kamera mendekat ke baki 'Belum' saat kata belum diucapkan.",
+      "ketukan": [
+        {
+          "aksi": "sorot",
+          "pada_kata": 34,
+          "target": "sudah"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 37,
+          "target": "ai->sudah"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 41,
+          "target": "belum"
+        }
+      ],
+      "aset": "s03-diagram"
+    },
+    {
+      "id": "s04",
+      "peran": "isi",
+      "ide_visual": "Alur tiga node vertikal: folder repo 'repo-sederhana' di atas, kartu tugas 'Tambah fitur' di tengah, kotak AI di bawah. Paket data kecil meluncur dari node ke node.",
+      "shot": "lebar",
+      "template": "alur",
+      "heading": "Fitur kecil, repo sederhana",
+      "kalimat_mulai": 5,
+      "kalimat_selesai": 5,
+      "latar": "ui-kanvas",
+      "brief_aset": "Tiga node bertumpuk vertikal dalam frame 9:16: node atas ikon folder berlabel 'repo-sederhana', node tengah kartu dokumen berlabel 'Tambah fitur', node bawah kotak berlabel 'AI'. Paket data kecil berbentuk kotak bergerak dari node atas ke tengah lalu ke bawah, garis penghubung menyala saat dilewati. Kamera lebar menampilkan ketiga node, lalu sedikit mendekat mengikuti paket data.",
+      "ketukan": [],
+      "aset": "s04-alur"
+    },
+    {
+      "id": "s05",
+      "peran": "isi",
+      "ide_visual": "Kolom prompt chat dengan dua chip di bawahnya berlabel 'Model' dan 'Tool'; kursor mengetuk tiap chip lalu menekan kirim.",
+      "shot": "dekat",
+      "template": "chat",
+      "heading": "Model dan tool",
+      "kalimat_mulai": 6,
+      "kalimat_selesai": 6,
+      "latar": "ui-kanvas",
+      "brief_aset": "Layar chat 9:16 fokus pada area input: kotak teks berisi prompt pendek, di bawahnya dua chip kecil berlabel 'Model' dan 'Tool' menyala satu per satu saat disebut, lalu tombol kirim bulat menyala. Kursor panah mengetuk chip kiri, lalu chip kanan, lalu tombol kirim. Kamera dekat pada dua chip.",
+      "ketukan": [],
+      "aset": "s05-chat"
+    },
+    {
+      "id": "s06",
+      "peran": "isi",
+      "ide_visual": "Panel penilaian lima baris dengan centang muncul berurutan: Correctness, Edge case, Security, Maintainability, Review manusia.",
+      "shot": "sedang",
+      "template": "list",
+      "heading": "Lima kriteria nilai",
+      "kalimat_mulai": 7,
+      "kalimat_selesai": 7,
+      "latar": "polos",
+      "brief_aset": "Panel daftar 9:16 berisi lima baris pendek dengan kotak centang di kiri: 'Correctness', 'Edge case', 'Security', 'Maintainability', 'Review manusia'. Baris menyala hijau satu per satu mengikuti urutan ucapan, baris lain meredup. Kamera dekat pada baris yang sedang menyala.",
+      "ketukan": [
+        {
+          "aksi": "sorot",
+          "pada_kata": 60,
+          "target": "1"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 61,
+          "target": "2"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 63,
+          "target": "3"
+        }
+      ],
+      "poin": [
+        {
+          "teks": "Correctness",
+          "pada_kata": 60
+        },
+        {
+          "teks": "Edge case",
+          "pada_kata": 61
+        },
+        {
+          "teks": "Security",
+          "pada_kata": 63
+        },
+        {
+          "teks": "Maintainability",
+          "pada_kata": 64
+        },
+        {
+          "teks": "Koreksi manusia",
+          "pada_kata": 66
+        }
+      ]
+    },
+    {
+      "id": "s07",
+      "peran": "isi",
+      "ide_visual": "Editor diff dua kolom: baris hijau bertanda plus berisi logika benar, baris merah bertanda minus berisi bug. Kursor menyorot baris merah.",
+      "shot": "dekat",
+      "template": "code",
+      "heading": "Hijau benar, merah bug",
+      "kalimat_mulai": 8,
+      "kalimat_selesai": 8,
+      "latar": "sketsa",
+      "brief_aset": "Potongan diff editor 9:16 dengan nomor baris di kiri: tiga baris hijau bertanda plus berisi kode fungsi pendek, dua baris merah bertanda minus berisi kondisi batas yang salah. Kursor menyorot baris merah, baris itu sedikit membesar dan diberi kotak merah. Kamera dekat pada baris merah.",
+      "ketukan": [
+        {
+          "aksi": "sorot",
+          "pada_kata": 72,
+          "target": "2"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 76,
+          "target": "4"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 77,
+          "target": "4"
+        }
+      ],
+      "aset": "s07-code"
+    },
+    {
+      "id": "s08",
+      "peran": "isi",
+      "ide_visual": "Dua kolom: kiri 'Cepat' dengan ikon roket dan blok kerangka kode muncul instan; kanan tiga celah bertanda silang: Edge case, Security, Konteks bisnis.",
+      "shot": "sedang",
+      "template": "compare",
+      "heading": "Cepat, tapi meleset",
+      "kalimat_mulai": 9,
+      "kalimat_selesai": 9,
+      "latar": "polos",
+      "brief_aset": "Dua panel berdampingan 9:16: panel kiri terang berlabel 'Cepat' dengan ikon roket dan blok kerangka kode yang langsung terisi penuh; panel kanan berlabel 'Meleset' dengan tiga baris pendek bertanda silang merah: 'Edge case', 'Security', 'Konteks bisnis'. Kamera menggeser fokus dari panel kiri ke panel kanan saat kata meleset diucapkan.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 79,
+          "target": "cepat"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 84,
+          "target": "meleset"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 88,
+          "target": "meleset"
+        }
+      ],
+      "aset": "s08-compare"
+    },
+    {
+      "id": "s09",
+      "peran": "isi",
+      "ide_visual": "Pipeline ringkas: kotak 'Output AI' → kotak 'Review manusia' berlensa pembesar → kotak 'Merge' bercentang hijau; satu baris kode ditolak dan berbalik ke AI.",
+      "shot": "lebar",
+      "template": "alur",
+      "heading": "Manusia tetap review",
+      "kalimat_mulai": 10,
+      "kalimat_selesai": 10,
+      "latar": "grid",
+      "brief_aset": "Tiga node sejajar dalam frame 9:16: 'Output AI' (kotak kode), 'Review manusia' (ikon pengguna dengan kaca pembesar), 'Merge' (kotak bercentang hijau). Paket data berjalan dari kiri ke kanan; satu paket kecil berbalik arah dari node review kembali ke node AI dengan tanda silang. Kamera lebar menampilkan seluruh pipeline, lalu sedikit mendekat ke node review.",
+      "ketukan": [],
+      "aset": "s09-alur"
+    },
+    {
+      "id": "s10",
+      "peran": "isi",
+      "ide_visual": "Dua kartu berdampingan berlabel 'AI' dan 'Engineer'; di antara keduanya label 'menggantikan' dicoret garis merah tebal, kedua kartu tetap berdiri sejajar.",
+      "shot": "dekat",
+      "template": "compare",
+      "heading": "Belum menggantikan",
+      "kalimat_mulai": 11,
+      "kalimat_selesai": 11,
+      "latar": "polos",
+      "brief_aset": "Dua kartu sejajar dalam frame 9:16: kartu kiri berlabel 'AI' dengan ikon laptop, kartu kanan berlabel 'Engineer' dengan ikon pengguna. Di antara keduanya panah tebal berlabel 'menggantikan' yang dicoret garis merah menyilang. Kedua kartu tetap tegak sejajar, tidak ada yang menghilang. Kamera mendekat ke coretan merah pada panah.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 98,
+          "target": "ai"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 99,
+          "target": "engineer"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 100,
+          "target": "ai"
+        }
+      ],
+      "aset": "s10-compare"
+    },
+    {
+      "id": "s11",
+      "peran": "isi",
+      "ide_visual": "Kartu 'AI' dengan ikon jari mengetik cepat di atas keyboard, lalu dua garis penghubung ke kotak 'Konteks bisnis' dan 'Tanggung jawab' terputus dengan ujung patah.",
+      "shot": "sedang",
+      "template": "diagram",
+      "heading": "Asisten cepat mengetik",
+      "kalimat_mulai": 12,
+      "kalimat_selesai": 12,
+      "latar": "grid",
+      "brief_aset": "Frame 9:16: kartu kiri berlabel 'AI' dengan ikon jari mengetik di atas keyboard dan efek gerak cepat; dua garis menuju kotak kanan berlabel 'Konteks bisnis' dan 'Tanggung jawab'. Kedua garis terputus di tengah dengan ujung patah dan tanda silang merah kecil. Kamera mendekat ke garis yang putus saat kalimat konteks bisnis diucapkan.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 103,
+          "target": "ai"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 109,
+          "target": "konteks"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 110,
+          "target": "ai->konteks"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 113,
+          "target": "tanggung"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 114,
+          "target": "ai->tanggung"
+        }
+      ],
+      "aset": "s11-diagram"
+    },
+    {
+      "id": "s12",
+      "peran": "isi",
+      "ide_visual": "Kartu 'Tugas junior lama' bergeser keluar ke kiri dan kartu 'Tugas junior baru' masuk dari kanan lewat panah, isinya berubah dari tulis boilerplate jadi review dan testing.",
+      "shot": "dekat",
+      "template": "alur",
+      "heading": "Tugas junior berubah",
+      "kalimat_mulai": 13,
+      "kalimat_selesai": 13,
+      "latar": "ui-kanvas",
+      "brief_aset": "Dua kartu bertumpuk di tengah frame 9:16 dengan panah tebal di antaranya: kartu kiri abu berlabel 'Tugas junior lama' berisi teks 'tulis boilerplate', kartu kanan terang berlabel 'Tugas junior baru' berisi 'review' dan 'testing'. Kartu lama bergeser keluar frame ke kiri, kartu baru masuk dari kanan. Kamera dekat pada pergeseran kartu.",
+      "ketukan": [],
+      "aset": "s12-alur"
+    },
+    {
+      "id": "s13",
+      "peran": "isi",
+      "ide_visual": "Lima chip skill menyala berurutan dengan ikon kecil: Membaca kode, Testing, Debugging, Security, Komunikasi.",
+      "shot": "sedang",
+      "template": "list",
+      "heading": "Skill yang diasah",
+      "kalimat_mulai": 14,
+      "kalimat_selesai": 14,
+      "latar": "bintik",
+      "brief_aset": "Lima chip berbentuk pil tersusun vertikal dalam frame 9:16, masing-masing dengan ikon kecil di kiri: 'Membaca kode' (dokumen), 'Testing' (centang), 'Debugging' (bug), 'Security' (gembok), 'Komunikasi' (gelembung bicara). Chip menyala satu per satu mengikuti ucapan. Kamera dekat pada chip yang menyala.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 125,
+          "target": "1"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 126,
+          "target": "1"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 128,
+          "target": "2"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 129,
+          "target": "3"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 130,
+          "target": "4"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 132,
+          "target": "5"
+        }
+      ],
+      "poin": [
+        {
+          "teks": "Membaca kode",
+          "pada_kata": 125
+        },
+        {
+          "teks": "Testing",
+          "pada_kata": 128
+        },
+        {
+          "teks": "Debugging",
+          "pada_kata": 129
+        },
+        {
+          "teks": "Security",
+          "pada_kata": 130
+        },
+        {
+          "teks": "Komunikasi",
+          "pada_kata": 132
+        }
+      ]
+    },
+    {
+      "id": "s14",
+      "peran": "isi",
+      "ide_visual": "Rangkaian node 'Cara kerja' berubah bentuk: gir berputar dan panah menyusun ulang urutan draft→review→merge, sementara node 'Engineer' tetap berdiri dengan centang dan label 'digantikan' dicoret merah.",
+      "shot": "lebar",
+      "template": "diagram",
+      "heading": "Cara kerja berubah",
+      "kalimat_mulai": 15,
+      "kalimat_selesai": 15,
+      "latar": "grid",
+      "brief_aset": "Frame 9:16 dua bagian: kiri rangkaian node berlabel 'Cara kerja' (ikon gir berputar, panah menyusun ulang urutan 'draft', 'review', 'merge'); kanan satu node kokoh berlabel 'Engineer' dengan ikon pengguna dan centang hijau, ditempeli label kecil 'digantikan' yang dicoret garis merah. Kamera lebar lalu mendekat ke label 'digantikan' yang dicoret.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 138,
+          "target": "cara"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 142,
+          "target": "eng"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 143,
+          "target": "eng"
+        }
+      ],
+      "aset": "s14-diagram"
+    },
+    {
+      "id": "s15",
+      "peran": "isi",
+      "ide_visual": "Dua tombol besar di layar: 'AI menggantikan' yang redup dan 'AI membantu' yang terang; kursor melayang di antara keduanya.",
+      "shot": "dekat",
+      "template": "compare",
+      "heading": "Menggantikan atau membantu?",
+      "kalimat_mulai": 16,
+      "kalimat_selesai": 16,
+      "latar": "polos",
+      "brief_aset": "Dua tombol besar bertumpuk dalam frame 9:16: tombol atas abu berlabel 'AI menggantikan' dengan ikon silang samar, tombol bawah terang berlabel 'AI membantu' dengan ikon centang. Kursor panah melayang di antara kedua tombol, bergerak bolak-balik pelan. Kamera dekat pada kedua tombol.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 146,
+          "target": "ganti"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 147,
+          "target": "ganti"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 149,
+          "target": "bantu"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 150,
+          "target": "bantu"
+        }
+      ],
+      "aset": "s15-compare"
+    },
+    {
+      "id": "s16",
+      "peran": "penutup",
+      "ide_visual": "Kolom komentar dengan placeholder 'Tulis alasanmu…'; kursor berkedip lalu mengetik, tombol kirim menyala hijau.",
+      "shot": "dekat",
+      "template": "chat",
+      "heading": "Tulis alasanmu",
+      "kalimat_mulai": 17,
+      "kalimat_selesai": 17,
+      "latar": "ui-kanvas",
+      "brief_aset": "Bagian bawah layar komentar 9:16: kolom input dengan placeholder 'Tulis alasanmu…', kursor teks berkedip lalu mengetik beberapa kata singkat, tombol kirim bulat di kanan menyala hijau dan berdenyut sekali. Kamera dekat pada kolom input dan tombol kirim.",
+      "ketukan": [],
+      "aset": "s16-chat"
+    }
+  ]
+}

@@ -1,37 +1,22 @@
 import { useEffect, useState } from "react";
-import { minta, useData, type Beranda, type DataVideo, type Pustaka } from "../api";
+import { minta, useData, type DataVideo, type Pustaka } from "../api";
 
-const nilaiMaskot = (g?: { karakter_utama?: string; tanpa_maskot?: boolean } | null) =>
-  g?.tanpa_maskot ? "tanpa" : (g?.karakter_utama ?? "");
-
-/** Panel pengubah gaya visual per video (seri, tema, maskot, latar) di tahap mana pun. */
-export const PanelGaya = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
+/** Panel pengubah gaya visual per video (tema, latar) di tahap mana pun. */
+export const PanelGaya = ({ d, muat, terbuka = false }: { d: DataVideo; muat: () => void; terbuka?: boolean }) => {
   const { data: pustaka } = useData<Pustaka>("/api/pustaka");
-  const { data: beranda } = useData<Beranda>("/api/beranda");
-  const [seri, setSeri] = useState(d.video.seri ?? "");
   const [tema, setTema] = useState(d.gaya?.tema ?? "");
-  const [karakter, setKarakter] = useState(() => nilaiMaskot(d.gaya));
   const [latar, setLatar] = useState(d.gaya?.latar ?? "");
   const [simpan, setSimpan] = useState(false);
   const [galat, setGalat] = useState<string | null>(null);
 
   useEffect(() => {
-    setSeri(d.video.seri ?? "");
     setTema(d.gaya?.tema ?? "");
-    setKarakter(nilaiMaskot(d.gaya));
     setLatar(d.gaya?.latar ?? "");
-  }, [d.video.seri, d.gaya]);
+  }, [d.gaya]);
 
-  const berubah =
-    seri !== (d.video.seri ?? "") ||
-    tema !== (d.gaya?.tema ?? "") ||
-    karakter !== nilaiMaskot(d.gaya) ||
-    latar !== (d.gaya?.latar ?? "");
-
-  const temaAktif = tema || d.seri?.bible.tema || "cetak-biru";
-  const maskotBawaan = d.seri?.bible.tanpa_maskot
-    ? "tanpa maskot"
-    : (pustaka?.tema.find((t) => t.id === temaAktif)?.maskot.id ?? "kursor");
+  const berubah = tema !== (d.gaya?.tema ?? "") || latar !== (d.gaya?.latar ?? "");
+  const namaTema = (id: string) => pustaka?.tema.find((t) => t.id === id)?.nama ?? id;
+  const bawaan = d.pengaturan.tema;
 
   const terapkan = async (reset = false) => {
     setSimpan(true);
@@ -39,15 +24,7 @@ export const PanelGaya = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
     try {
       await minta(`/api/video/${d.video.id}/gaya`, {
         metode: "PUT",
-        body: reset
-          ? { reset: true }
-          : {
-              seri: seri || null,
-              tema: tema || null,
-              karakter_utama: karakter && karakter !== "tanpa" ? karakter : null,
-              tanpa_maskot: karakter === "tanpa" ? true : karakter ? false : null,
-              latar: latar || null,
-            },
+        body: reset ? { reset: true } : { tema: tema || null, latar: latar || null },
       });
       muat();
     } catch (e) {
@@ -57,52 +34,27 @@ export const PanelGaya = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
     }
   };
 
+  // Ringkasan di judul: gaya yang sedang dipakai, supaya panel tidak perlu dibuka hanya untuk melihatnya.
+  const nLatar = d.gaya?.latar ? pustaka?.latar.find((l) => l.id === d.gaya?.latar)?.nama ?? d.gaya.latar : "latar bawaan tema";
+  const ringkas = [d.tema.nama, nLatar].join(" · ");
+
   return (
-    <div className="panel">
-      <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-        <h2>Seri & gaya visual</h2>
-        <span className="kecil">{d.gaya ? "Khusus video ini" : "Ikuti seri"}</span>
-      </div>
-      <label className="medan">
-        <span style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8 }}>
-          <span>Seri (preset & glosarium)</span>
-          {seri && (
-            <a className="kecil" href={`#/seri/${seri}`}>
-              Edit seri ↗
-            </a>
-          )}
+    <details className="panel-gaya" open={terbuka || berubah || undefined}>
+      <summary>
+        <span style={{ display: "flex", flexDirection: "column", gap: 2, minWidth: 0 }}>
+          <h2>Gaya visual</h2>
+          <span className="ringkas">{ringkas}</span>
         </span>
-        <select value={seri} onChange={(e) => setSeri(e.target.value)}>
-          <option value="">Tanpa seri</option>
-          {(beranda?.seri ?? []).map((s) => (
-            <option key={s.id} value={s.id}>
-              {s.nama}
-            </option>
-          ))}
-        </select>
-      </label>
-      <div className="gaya-batas">
-        <span className="bantuan">Timpa visual khusus video ini tanpa mengubah naskah atau video lain di seri yang sama.</span>
-        <label className="medan">
-          <span>Tema</span>
-          <select value={tema} onChange={(e) => setTema(e.target.value)}>
-            <option value="">Bawaan seri ({pustaka?.tema.find((t) => t.id === (d.seri?.bible.tema ?? "cetak-biru"))?.nama ?? d.seri?.bible.tema ?? "Cetak Biru"})</option>
-            {(pustaka?.tema ?? []).map((t) => (
-              <option key={t.id} value={t.id}>
-                {t.nama}
-              </option>
-            ))}
-          </select>
-        </label>
+      </summary>
+      <div className="isi-gaya">
         <div className="gaya-grid">
           <label className="medan">
-            <span>Maskot</span>
-            <select value={karakter} onChange={(e) => setKarakter(e.target.value)}>
-              <option value="">Bawaan ({maskotBawaan})</option>
-              <option value="tanpa">Tanpa maskot</option>
-              {(pustaka?.karakter ?? []).map((k) => (
-                <option key={k.id} value={k.id}>
-                  {k.nama}
+            <span>Tema</span>
+            <select value={tema} onChange={(e) => setTema(e.target.value)}>
+              <option value="">Bawaan ({namaTema(bawaan)})</option>
+              {(pustaka?.tema ?? []).map((t) => (
+                <option key={t.id} value={t.id}>
+                  {t.nama}
                 </option>
               ))}
             </select>
@@ -119,19 +71,14 @@ export const PanelGaya = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
             </select>
           </label>
         </div>
-      </div>
-      {galat && <span className="bantuan" style={{ color: "var(--galat, #B42318)" }}>{galat}</span>}
-      <div className="aksi">
-        <button type="button" className="tombol utama" disabled={simpan || !berubah} onClick={() => void terapkan(false)}>
-          {simpan ? "Menyimpan…" : "Terapkan gaya"}
-        </button>
-        {d.gaya && (
-          <button type="button" className="tombol kecil" disabled={simpan} onClick={() => void terapkan(true)}>
-            Reset
+        <span className="bantuan">Hanya mengubah visual video ini; naskah dan video lain tidak tersentuh.</span>
+        {galat && <span className="bantuan" style={{ color: "var(--merah)" }}>{galat}</span>}
+        <div className="aksi">
+          <button type="button" className="tombol utama" disabled={simpan || !berubah} onClick={() => void terapkan(false)}>
+            {simpan ? "Menyimpan…" : "Terapkan gaya"}
           </button>
-        )}
+        </div>
       </div>
-    </div>
+    </details>
   );
 };
-

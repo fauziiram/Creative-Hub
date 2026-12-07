@@ -1,0 +1,186 @@
+{
+  "id": "s06-code",
+  "jenis": "kode",
+  "bahasa": "lua",
+  "baris": [
+    "local s=tonumber(",
+    "redis.call('GET',KEYS[1]))",
+    "if s and s>0 then",
+    "  redis.call('DECR',KEYS[1])",
+    "  return s-1",
+    "end",
+    "return -1",
+    "-- atomik, bukan GET lalu SET"
+  ],
+  "token": [
+    [
+      [
+        "local",
+        "kunci"
+      ],
+      [
+        " s",
+        "teks"
+      ],
+      [
+        "=",
+        "kunci"
+      ],
+      [
+        "tonumber",
+        "fungsi"
+      ],
+      [
+        "(",
+        "teks"
+      ]
+    ],
+    [
+      [
+        "redis.",
+        "teks"
+      ],
+      [
+        "call",
+        "fungsi"
+      ],
+      [
+        "(",
+        "teks"
+      ],
+      [
+        "'GET'",
+        "string"
+      ],
+      [
+        ",KEYS[",
+        "teks"
+      ],
+      [
+        "1",
+        "angka"
+      ],
+      [
+        "]))",
+        "teks"
+      ]
+    ],
+    [
+      [
+        "if",
+        "kunci"
+      ],
+      [
+        " s ",
+        "teks"
+      ],
+      [
+        "and",
+        "kunci"
+      ],
+      [
+        " s",
+        "teks"
+      ],
+      [
+        ">",
+        "kunci"
+      ],
+      [
+        "0",
+        "angka"
+      ],
+      [
+        " ",
+        "teks"
+      ],
+      [
+        "then",
+        "kunci"
+      ]
+    ],
+    [
+      [
+        "  redis.",
+        "teks"
+      ],
+      [
+        "call",
+        "fungsi"
+      ],
+      [
+        "(",
+        "teks"
+      ],
+      [
+        "'DECR'",
+        "string"
+      ],
+      [
+        ",KEYS[",
+        "teks"
+      ],
+      [
+        "1",
+        "angka"
+      ],
+      [
+        "])",
+        "teks"
+      ]
+    ],
+    [
+      [
+        "  ",
+        "teks"
+      ],
+      [
+        "return",
+        "kunci"
+      ],
+      [
+        " s",
+        "teks"
+      ],
+      [
+        "-",
+        "kunci"
+      ],
+      [
+        "1",
+        "angka"
+      ]
+    ],
+    [
+      [
+        "end",
+        "kunci"
+      ]
+    ],
+    [
+      [
+        "return",
+        "kunci"
+      ],
+      [
+        " ",
+        "teks"
+      ],
+      [
+        "-",
+        "kunci"
+      ],
+      [
+        "1",
+        "angka"
+      ]
+    ],
+    [
+      [
+        "-- atomik, bukan GET lalu SET",
+        "komentar"
+      ]
+    ]
+  ],
+  "status_cek": "dicek"
+}

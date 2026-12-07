@@ -9,9 +9,9 @@ const node = await import("../src/node");
 const { SampulPropsSchema } = await import("../src");
 
 const varianBaik = [
-  { teks: "Server kuat, app lambat?", sorot: "lambat", visual: { jenis: "maskot", ekspresi: "kaget", ikon: "server" }, tata: "teks-kiri", ide: "Kontras yang dirasakan penonton." },
-  { teks: "Satu baris, 10x cepat", sorot: "10x", label: "cache-aside", visual: { jenis: "scene", scene: "s03" }, tata: "teks-kanan" },
-  { teks: "Jangan ke database terus", sorot: "database", visual: { jenis: "ikon", ikon: ["cache", "database"], relasi: "lawan" } },
+  { teks: "Server kuat, app lambat?", sorot: "lambat", visual: { jenis: "scene", scene: "s04" }, tata: "teks-kiri", ide: "Kontras yang dirasakan penonton.", nilai: { terbaca: 5, penasaran: 4, pelengkap: 4 } },
+  { teks: "Satu baris, 10x cepat", sorot: "10x", label: "cache-aside", visual: { jenis: "scene", scene: "s03" }, tata: "teks-kanan", nilai: { terbaca: 3, penasaran: 4, pelengkap: 3 } },
+  { teks: "Jangan ke database terus", sorot: "database", visual: { jenis: "ikon", ikon: ["cache", "database"], relasi: "lawan" }, nilai: { terbaca: 4, penasaran: 3, pelengkap: 3 } },
 ];
 
 describe("thumbnail desain", async () => {
@@ -29,7 +29,7 @@ describe("thumbnail desain", async () => {
           varian: [
             { ...varianBaik[0], teks: "Kenapa aplikasi kamu terasa lambat sekali padahal servernya kuat" },
             { ...varianBaik[1], visual: { jenis: "scene", scene: "s02" } },
-            { ...varianBaik[2], visual: { jenis: "maskot", ekspresi: "sedih" }, sorot: "redis" },
+            { ...varianBaik[2], visual: { jenis: "ikon", ikon: ["server"] }, sorot: "redis" },
           ],
         });
       },
@@ -38,6 +38,20 @@ describe("thumbnail desain", async () => {
         expect(umpan).toMatch(/Varian 1: teks \d+ kata/);
         expect(umpan).toMatch(/s02 berbasis teks/);
         expect(umpan).toMatch(/sorot "redis" harus bagian dari teks/);
+        // Percobaan kedua: teks operator saja, angka karangan, fokus tanpa node.
+        return JSON.stringify({
+          varian: [
+            { ...varianBaik[0], teks: "?? bukan ||", sorot: undefined },
+            { ...varianBaik[1], visual: { jenis: "scene", scene: "s03", fokus: ["cache"] } },
+            { ...varianBaik[2], visual: { jenis: "angka", sebelum: "3 detik", sesudah: "50ms" } },
+          ],
+        });
+      },
+      (p) => {
+        const umpan = p.pesan.at(-1)!.isi;
+        expect(umpan).toMatch(/Varian 1: teks "\?\? bukan \|\|" hanya punya 1 kata berhuruf/);
+        expect(umpan).toMatch(/fokus "cache" bukan id node scene s03/);
+        expect(umpan).toMatch(/angka 3 detik tidak ada di naskah/);
         return JSON.stringify({ varian: varianBaik });
       },
     ]);

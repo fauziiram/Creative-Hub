@@ -1,0 +1,52 @@
+{
+  "id": "s13-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "tradeoff",
+      "label": "milih trade-off"
+    },
+    {
+      "id": "stack",
+      "label": "Redis Kafka PostgreSQL",
+      "gambar": {
+        "ikon": "kontainer"
+      },
+      "catatan": "3 kotak"
+    },
+    {
+      "id": "komen",
+      "label": "komen",
+      "gambar": {
+        "ikon": "pengguna"
+      },
+      "catatan": "tulis"
+    },
+    {
+      "id": "banner",
+      "label": "System Design Santai",
+      "gambar": {
+        "ikon": "roket"
+      },
+      "catatan": "next"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "stack",
+      "ke": "komen"
+    },
+    {
+      "dari": "komen",
+      "ke": "banner",
+      "label": "next"
+    },
+    {
+      "dari": "banner",
+      "ke": "tradeoff",
+      "label": "bedah"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

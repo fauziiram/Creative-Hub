@@ -1,6 +1,6 @@
 import React from "react";
 import { interpolate, spring, useCurrentFrame, useVideoConfig } from "remotion";
-import { modeSketsa, msKeFrame } from "@creative-hub/core";
+import { headingTampil, modeSketsa, msKeFrame } from "@creative-hub/core";
 import { Gambar } from "../components/Gambar";
 import { Heading } from "../components/Heading";
 import { KotakSketsa, PanahSketsa } from "../components/Sketsa";
@@ -30,7 +30,7 @@ export const AlurScene: React.FC<TemplateProps> = ({ scene, waktu, tema, kata, t
 
   const n = alur.node.length;
   const lanskap = konten.lebar > konten.tinggi;
-  const ruangHeading = lanskap ? 200 * s : 290 * s;
+  const ruangHeading = headingTampil(scene) ? lanskap ? 200 * s : 290 * s : 40 * s;
   const labelH = 56 * s;
   const ruangBawah = 48 * s;
   // Lanskap: node berjajar mendatar. Portrait: node bersusun ke bawah supaya
@@ -56,7 +56,7 @@ export const AlurScene: React.FC<TemplateProps> = ({ scene, waktu, tema, kata, t
   return (
     <div style={{ position: "absolute", left: konten.x, top: konten.y, width: konten.lebar, height: konten.tinggi }}>
       <div style={{ position: "absolute", top: 0, left: 0, right: 0, height: ruangHeading, display: "flex", justifyContent: "center", alignItems: "center", opacity: judul }}>
-        <Heading teks={scene.heading} tema={tema} ukuran={72 * s} s={s} varian="kecil" lebarMaks={konten.lebar * 0.94} />
+        <Heading teks={headingTampil(scene) ? scene.heading : ""} tema={tema} ukuran={72 * s} s={s} varian="kecil" lebarMaks={konten.lebar * 0.94} />
       </div>
 
       {/* garis penghubung antar node yang bersebelahan */}

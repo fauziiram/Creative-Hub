@@ -1,0 +1,48 @@
+{
+  "versi": 2,
+  "judul": "4 Tahun Belajar Coding, Ternyata Ini yang Paling Kepake di Era AI",
+  "hook": "Empat tahun belajar coding, yang paling kepake ternyata bukan nulis kode, tapi cara mikir sistem. AI bisa nulis kode, kamu?",
+  "jenis_hook_terpilih": "Contrarian Hook (Formula C: Contrarian + Explanation)",
+  "alternatif_hook": [
+    {
+      "jenis": "Curiosity Hook (Formula A: Curiosity + Question + Promise)",
+      "teks": "Pernah nggak kepikiran, dari 4 tahun belajar coding, ilmu mana yang beneran kepake pas kerja? Sini aku spill.",
+      "alasan": "Rasa penasaran soal 'ilmu mana yang kepake' bikin penonton pemula nunggu jawabannya sampai akhir."
+    },
+    {
+      "jenis": "Problem Hook (Formula B: Problem + Curiosity)",
+      "teks": "AI sekarang bisa nulis kode dalam hitungan detik. Terus skill kamu yang 4 tahun itu buat apa?",
+      "alasan": "Nabrak kekhawatiran nyata pemula soal AI, tapi belum kasih jawaban jadi penonton bertahan."
+    },
+    {
+      "jenis": "Educational Hook (Formula E: Question + Educational Promise)",
+      "teks": "Kalau AI bisa nulis kode, apa yang beneran bikin developer mahal? Ternyata bukan codingnya.",
+      "alasan": "Janji insight yang jelas plus bantahan singkat, cocok untuk audiens pemula yang cari arah belajar."
+    }
+  ],
+  "poin": [
+    {
+      "judul": "4 tahun itu bukan soal hafal syntax",
+      "inti": "Syntax dan framework ganti tiap tahun, apalagi sekarang AI bisa generate kode cepat. Jadi yang perlu kamu tanam sejak awal bukan hafalan, tapi cara berpikir. Ini yang bikin 4 tahun belajar nggak sia-sia."
+    },
+    {
+      "judul": "Skill yang nggak bisa di-AI-in: baca masalah",
+      "inti": "Debugging, baca log, dan reproduksi bug. AI bisa nyodorin kode, tapi dia nggak tahu error kamu muncul di kondisi apa. Kamu yang harus bisa baca gejala, nebak penyebab, lalu buktiin."
+    },
+    {
+      "judul": "Ngerasain sendiri gimana sistem bekerja",
+      "inti": "Contoh simpel: data yang sering dibaca (GET) taruh di cache kayak Redis, sumber kebenarannya tetap PostgreSQL. Request numpuk? Ada load balancer. Proses lambat dipindah ke queue Kafka biar user nggak nunggu. Urusan thread, event loop, sampai lock itu yang bikin kamu paham kenapa sistem bisa lemot."
+    },
+    {
+      "judul": "Yang mahal itu keputusan, bukan kodenya",
+      "inti": "Kapan pakai cache, kapan mulai sharding, kapan nambah replica, kapan throughput-nya udah nggak worth ngejar latency. Semua itu trade-off, dan AI nggak bisa nanggung risikonya buat kamu. Di sinilah nilai 4 tahun itu kelihatan."
+    }
+  ],
+  "penutup": "Jadi 4 tahun belajar coding itu bukan soal hafal syntax, tapi soal bisa milih trade-off. Kamu paling sering ketemu Redis, Kafka, atau PostgreSQL? Tulis di komen, next kita bedah satu-satu di System Design Santai.",
+  "perlu_dicek": [
+    "Sesuaikan frasa '4 tahun' dengan pengalaman nyata pemilik (kuliah, bootcamp, atau kerja)",
+    "Tidak ada angka benchmark atau statistik yang diklaim — jaga tetap konseptual saat rekaman",
+    "Pastikan contoh Redis/PostgreSQL/Kafka dijelaskan sebagai ilustrasi umum, bukan klaim performa spesifik",
+    "Cek ulang istilah teknis (event loop, lock, sharding, replica) agar penyebutan di video tetap akurat"
+  ]
+}

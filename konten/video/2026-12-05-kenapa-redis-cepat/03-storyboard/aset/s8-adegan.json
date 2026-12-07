@@ -1,0 +1,74 @@
+{
+  "id": "s8-adegan",
+  "jenis": "adegan",
+  "aktor": [
+    {
+      "id": "orang",
+      "jenis": "orang",
+      "slot": "kiri",
+      "keadaan": "panik",
+      "skala": 1.1
+    },
+    {
+      "id": "cache",
+      "jenis": "cache",
+      "slot": "tengah",
+      "keadaan": "sibuk",
+      "skala": 1.2,
+      "label": "Redis"
+    },
+    {
+      "id": "db",
+      "jenis": "database",
+      "slot": "kanan",
+      "keadaan": "normal"
+    },
+    {
+      "id": "srv",
+      "jenis": "server",
+      "slot": "bawah",
+      "keadaan": "normal",
+      "skala": 1.35
+    },
+    {
+      "id": "data",
+      "jenis": "dokumen",
+      "slot": "kanan-atas",
+      "keadaan": "normal",
+      "jumlah": 6,
+      "skala": 0.9,
+      "pada_kata": 102
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "sorot",
+      "pada_kata": 99,
+      "aktor": "cache"
+    },
+    {
+      "aksi": "getar",
+      "pada_kata": 105,
+      "aktor": "cache"
+    },
+    {
+      "aksi": "alir",
+      "pada_kata": 109,
+      "dari": "cache",
+      "ke": "data",
+      "deras": "banyak",
+      "sampai_kata": 111
+    },
+    {
+      "aksi": "keluar",
+      "pada_kata": 111,
+      "aktor": "data"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 114,
+      "aktor": "srv",
+      "keadaan": "mati"
+    }
+  ]
+}

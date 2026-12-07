@@ -8,20 +8,19 @@ import { readFileSync, existsSync } from "node:fs";
 import { RASIO, RASIO_IDS, idKomposisi, type RasioId } from "../config/rasio";
 import { formatHasil, periksaVideo } from "../schema/validasi";
 import { formatLaporanSelaras } from "../suara/selaras";
-import { ROOT, bacaProyek, buatProps, cariFolderVideo, type Proyek } from "../node/proyek";
+import { ROOT, bacaPengaturan, bacaProyek, berkasPengaturan, buatProps, cariFolderVideo, ubahPengaturan, type Proyek } from "../node/proyek";
 import { WHISPER_BAWAAN } from "../node/suara";
 import { aturKunci, buatVideo, konteksBawaan, revisiNaskah, tahapAlur, tahapAset, tahapNaskah, tahapStoryboard, type Konteks } from "../node/produksi";
 import { buatStill, buatThumbnail, jalankanRemotion, prosesSuara, renderVideo, RenderDitolak, tulisProps, type Pelapor } from "../node/pipeline";
 import type { CatatanPanggilan } from "../llm/skill";
 import type { JenisHookId } from "../llm/skills";
 import { ATURAN } from "../config/aturan";
-import type { KarakterId, LatarId } from "../library";
+import type { LatarId } from "../library";
 import type { TemaId } from "../tema";
 import {
   aturGaya,
   aturMusik,
   bacaVideo,
-  buatSeri,
   cekChapter,
   eksporSrt,
   formatWaktu,
@@ -63,7 +62,6 @@ const { positionals, values } = parseArgs({
     model: { type: "string" },
     safezone: { type: "boolean", default: false },
     paksa: { type: "boolean", default: false },
-    seri: { type: "string" },
     format: { type: "string" },
     durasi: { type: "string" },
     penonton: { type: "string" },
@@ -76,7 +74,6 @@ const { positionals, values } = parseArgs({
     "terima-usang": { type: "boolean", default: false },
     nama: { type: "string" },
     tema: { type: "string" },
-    kategori: { type: "string" },
     posisi: { type: "string" },
     desain: { type: "boolean", default: false },
     varian: { type: "string" },
@@ -92,7 +89,6 @@ const { positionals, values } = parseArgs({
     hook: { type: "string" },
     tujuan: { type: "string" },
     gaya: { type: "string" },
-    karakter: { type: "string" },
     latar: { type: "string" },
     reset: { type: "boolean", default: false },
   },
@@ -133,7 +129,7 @@ const suara = async (p: Proyek) => {
   });
   log("");
   log(formatLaporanSelaras(laporan, BATAS_COCOK));
-  log(`Kecepatan bicara ${laporan.kpd.toFixed(2)} kata/detik (seri: ${laporan.kpd_seri})`);
+  log(`Kecepatan bicara ${laporan.kpd.toFixed(2)} kata/detik (bawaan: ${laporan.kpd_seri})`);
   if (!tersimpan) return gagal(`Transkrip tidak disimpan. Rekaman terlalu berbeda dari naskah. Lihat 04-suara/laporan.md, atau pakai --paksa.`);
   log(`\n✓ 04-suara/transkrip.json dan laporan.md ditulis.`);
 };
@@ -441,19 +437,17 @@ const biaya = () => {
 
 const gaya = (p: Proyek) => {
   const g = aturGaya(p.folder, {
-    seri: values.seri,
     tema: values.tema as TemaId | undefined,
-    karakter_utama: values.karakter as KarakterId | "tanpa" | undefined,
     latar: values.latar as LatarId | undefined,
     reset: values.reset,
   });
-  log(g ? `✓ Gaya video diperbarui: ${JSON.stringify(g)}` : "✓ Gaya video dikembalikan ke bawaan seri.");
+  log(g ? `✓ Gaya video diperbarui: ${JSON.stringify(g)}` : "✓ Gaya video dikembalikan ke pengaturan bawaan.");
 };
 
 const BANTUAN = `Pemakaian: npm run hub -- <perintah> <video> [opsi]
 
-  baru "<ide>" --seri <id> [--format 9:16|16:9] --durasi <detik> [--penonton ..] [--hook auto|curiosity|...] [--judul ..] [--sensitif]
-  gaya       <video>        ubah tema/maskot/latar/seri kapan saja [--tema ..] [--karakter ..|tanpa] [--latar ..] [--seri ..] [--reset]
+  baru "<ide>" [--tema cetak-biru] [--format 9:16|16:9] --durasi <detik> [--penonton ..] [--hook auto|curiosity|...] [--judul ..] [--sensitif]
+  gaya       <video>        ubah tema/latar kapan saja [--tema ..] [--latar ..] [--reset]
   alur       <video>        ide → 02-naskah/alur.json
   naskah     <video>        alur → 02-naskah/naskah.md (+ catatan-naskah.md)
   revisi     <video> <n> "instruksi"   tulis ulang satu bagian naskah
@@ -472,7 +466,7 @@ const BANTUAN = `Pemakaian: npm run hub -- <perintah> <video> [opsi]
   setujui    <video> <alur|naskah|storyboard|tinjauan|render>   setujui gerbang
          --terima-usang     terima scene usang apa adanya (storyboard)
   cek-aset   <video> [scene ...]   tanpa scene: tampilkan aset yang perlu dicek; dengan scene: tandai sudah dicek
-  seri-baru  <id> [--nama ..] [--tema cetak-biru] [--format 9:16] [--kategori teknologi]
+  pengaturan                lihat/ubah bawaan semua video [--tema ..] [--format 9:16] [--kecepatan 2.5]
 
   suara  <video> [rekaman]  rekaman → 04-suara/transkrip.json (Whisper + penyelarasan)
          --model <nama>     model Whisper (bawaan ${WHISPER_BAWAAN.model}): small, medium, large-v3-turbo
@@ -505,28 +499,26 @@ try {
   }
   if (perintah === "daftar") {
     const xs = daftarVideo();
-    if (!xs.length) log('Belum ada video. Mulai: npm run hub -- baru "<ide>" --seri <id>');
+    if (!xs.length) log('Belum ada video. Mulai: npm run hub -- baru "<ide>" --tema cetak-biru');
     for (const x of xs) log(`${x.id}\n  ${x.langkah.tahap} · ${x.langkah.keterangan}${x.usang ? ` · ${x.usang} usang` : ""}${x.langkah.perintah ? `\n  → ${x.langkah.perintah}` : ""}`);
     process.exit(0);
   }
-  if (perintah === "seri-baru") {
-    if (!kunci) gagal("Pemakaian: hub seri-baru <id> [--nama ..] [--tema ..] [--format 9:16] [--kategori teknologi]");
-    const folder = buatSeri({
-      id: kunci,
-      nama: values.nama,
-      tema: values.tema,
-      format: values.format as RasioId | undefined,
-      kategori: values.kategori,
-      ...(values.karakter === "tanpa" ? { tanpa_maskot: true } : values.karakter ? { karakter_utama: values.karakter as KarakterId } : {}),
-    });
-    log(`✓ ${path.relative(ROOT, folder)}/seri.json. Isi glosarium dan bahasa_aman di sana, lalu: npm run hub -- baru "<ide>" --seri ${kunci}`);
+  if (perintah === "pengaturan") {
+    const ubah = {
+      ...(values.tema ? { tema: values.tema as TemaId } : {}),
+      ...(values.format ? { format: values.format as RasioId } : {}),
+      ...(values.kecepatan ? { kecepatan_bicara_kpd: Number(values.kecepatan) } : {}),
+    };
+    const p = Object.keys(ubah).length ? ubahPengaturan(ubah) : bacaPengaturan();
+    const { bible: _b, ...isi } = p;
+    log(`${path.relative(ROOT, berkasPengaturan())}\n${JSON.stringify(isi, null, 2)}`);
     process.exit(0);
   }
   if (perintah === "baru") {
-    if (!kunci) gagal('Pemakaian: hub baru "<ide>" --seri <id> --format 9:16 --durasi 60');
+    if (!kunci) gagal('Pemakaian: hub baru "<ide>" --tema cetak-biru --format 9:16 --durasi 60');
     const folder = buatVideo({
       ide: kunci,
-      seri: values.seri,
+      ...(values.tema ? { gaya: { tema: values.tema as TemaId } } : {}),
       format: values.format as RasioId | undefined,
       durasi: values.durasi ? Number(values.durasi) : undefined,
       penonton: values.penonton,
@@ -564,7 +556,7 @@ try {
     "terima-transkrip": terimaTranskrip,
   };
   // Tahap awal belum punya naskah/storyboard lengkap, jadi tidak lewat bacaProyek penuh.
-  const proyekRingan = (): Proyek => ({ folder: folderVideo, video: JSON.parse(readFileSync(path.join(folderVideo, "video.json"), "utf8")), seri: null, naskah: null as never, scenes: null, transkrip: null });
+  const proyekRingan = (): Proyek => ({ folder: folderVideo, video: JSON.parse(readFileSync(path.join(folderVideo, "video.json"), "utf8")), pengaturan: bacaPengaturan(), naskah: null as never, scenes: null, transkrip: null });
   /** README.md dan langkah berikutnya selalu mengikuti isi folder, juga saat perintah gagal. */
   const ringkas = (tampil: boolean) => {
     try {

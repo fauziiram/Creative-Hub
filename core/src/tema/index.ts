@@ -1,11 +1,11 @@
 /**
- * Paket tema: satu sumber untuk semua keputusan visual sebuah seri.
- * Bible seri memilih satu tema; template, caption, latar, kode, dan maskot
- * membaca warnanya dari sini, jadi semua video di seri itu konsisten.
+ * Paket tema: satu sumber untuk semua keputusan visual sebuah video.
+ * Video memilih satu tema; template, caption, latar, kode, dan aktor adegan
+ * membaca warnanya dari sini.
  *
  * File ini tanpa React supaya bisa dipakai juga oleh core/ dan Studio web.
  */
-import type { FontId, KarakterId, LatarId } from "../library";
+import type { FontId, LatarId } from "../library";
 
 /**
  * Gaya caption:
@@ -41,6 +41,7 @@ export const TEMA_IDS = [
   "doodle-sketsa",
   "ui-animasi",
   "stickman",
+  "editorial",
 ] as const;
 export type TemaId = (typeof TEMA_IDS)[number];
 
@@ -96,13 +97,6 @@ export type Tema = {
   gayaHeading: "stiker" | "teknis" | "sketsa";
   /** Radius sudut pada sisi pendek 1080 px. */
   sudut: number;
-  maskot: {
-    id: KarakterId;
-    /** Warna untuk karakter yang mendukung pewarnaan (Kursor). */
-    badan: string;
-    badanGelap: string;
-    layar: string;
-  };
 };
 
 const KODE_GELAP_DASAR = {
@@ -146,7 +140,6 @@ export const TEMA: Record<TemaId, Tema> = {
     latar: "grid",
     gayaHeading: "teknis",
     sudut: 10,
-    maskot: { id: "kursor", badan: "#FFC247", badanGelap: "#C98A12", layar: "#121820" },
   },
   "terminal-malam": {
     id: "terminal-malam",
@@ -184,7 +177,6 @@ export const TEMA: Record<TemaId, Tema> = {
     latar: "titik",
     gayaHeading: "teknis",
     sudut: 10,
-    maskot: { id: "kursor", badan: "#FF7A45", badanGelap: "#C4521F", layar: "#0B0E12" },
   },
   cabang: {
     id: "cabang",
@@ -222,7 +214,6 @@ export const TEMA: Record<TemaId, Tema> = {
     latar: "sirkuit",
     gayaHeading: "teknis",
     sudut: 10,
-    maskot: { id: "kursor", badan: "#7EE0B5", badanGelap: "#3FA67A", layar: "#120C19" },
   },
   "log-debug": {
     id: "log-debug",
@@ -260,7 +251,6 @@ export const TEMA: Record<TemaId, Tema> = {
     latar: "titik",
     gayaHeading: "teknis",
     sudut: 10,
-    maskot: { id: "kursor", badan: "#8EC3FF", badanGelap: "#4F86C6", layar: "#100B08" },
   },
   "langit-pagi": {
     id: "langit-pagi",
@@ -298,7 +288,6 @@ export const TEMA: Record<TemaId, Tema> = {
     latar: "gelembung",
     gayaHeading: "stiker",
     sudut: 14,
-    maskot: { id: "kursor", badan: "#FFD84D", badanGelap: "#D4A91C", layar: "#12305C" },
   },
   "merah-muda": {
     id: "merah-muda",
@@ -336,7 +325,6 @@ export const TEMA: Record<TemaId, Tema> = {
     latar: "sel-darah",
     gayaHeading: "stiker",
     sudut: 14,
-    maskot: { id: "ginjal", badan: "#E0525F", badanGelap: "#B8323F", layar: "#14171C" },
   },
   "papan-tulis": {
     id: "papan-tulis",
@@ -374,7 +362,6 @@ export const TEMA: Record<TemaId, Tema> = {
     latar: "papan-tulis",
     gayaHeading: "sketsa",
     sudut: 12,
-    maskot: { id: "stickman", badan: "#F7F5EE", badanGelap: "#FFD66B", layar: "#13241D" },
   },
   "papan-biru": {
     id: "papan-biru",
@@ -412,7 +399,6 @@ export const TEMA: Record<TemaId, Tema> = {
     latar: "papan-tulis",
     gayaHeading: "sketsa",
     sudut: 12,
-    maskot: { id: "stickman", badan: "#FFFFFF", badanGelap: "#7CE7FF", layar: "#0E3361" },
   },
   "doodle-sketsa": {
     id: "doodle-sketsa",
@@ -450,7 +436,6 @@ export const TEMA: Record<TemaId, Tema> = {
     latar: "sketsa",
     gayaHeading: "sketsa",
     sudut: 14,
-    maskot: { id: "stickman", badan: "#1E2430", badanGelap: "#FF6B4A", layar: "#FCF7EC" },
   },
   "ui-animasi": {
     id: "ui-animasi",
@@ -488,7 +473,6 @@ export const TEMA: Record<TemaId, Tema> = {
     latar: "ui-kanvas",
     gayaHeading: "teknis",
     sudut: 16,
-    maskot: { id: "kursor", badan: "#4F46E5", badanGelap: "#312E81", layar: "#0F172A" },
   },
   stickman: {
     id: "stickman",
@@ -526,7 +510,43 @@ export const TEMA: Record<TemaId, Tema> = {
     latar: "sketsa",
     gayaHeading: "sketsa",
     sudut: 12,
-    maskot: { id: "stickman", badan: "#111318", badanGelap: "#E63946", layar: "#FFFFFF" },
+  },
+  editorial: {
+    id: "editorial",
+    nama: "Editorial",
+    untuk: "Riset fakta, berita, jurnalisme data & dokumenter",
+    gelap: false,
+    warna: {
+      latar: ["#FBF8F1", "#EFE8D8"],
+      panel: "#FFFFFF",
+      garis: "#D6CEC0",
+      teks: "#18181B",
+      teksRedup: "#57534E",
+      aksen: "#B91C1C",
+      aksen2: "#1D4ED8",
+      sukses: "#15803D",
+      bahaya: "#DC2626",
+      caption: "#FFFFFF",
+      captionAktif: "#FDE047",
+      captionGaris: "#18181B",
+    },
+    kode: {
+      latar: "#1C1917",
+      teks: "#F5F5F4",
+      kunci: "#FCA5A5",
+      string: "#86EFAC",
+      angka: "#FDE047",
+      komentar: "#A8A29E",
+      fungsi: "#93C5FD",
+      prompt: "#86EFAC",
+    },
+    font: { judul: "space-grotesk", teks: "plus-jakarta-sans", kode: "ibm-plex-mono" },
+    beratCaption: 700,
+    caption: { gaya: "kotak" },
+    ikon: "garis",
+    latar: "bintik",
+    gayaHeading: "teknis",
+    sudut: 8,
   },
 };
 

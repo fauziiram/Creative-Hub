@@ -1,12 +1,10 @@
 import { useState } from "react";
-import { msKeFrame, RASIO, type Scene } from "@creative-hub/core";
-import { formatDetik, GalatPermintaan, minta, type DataVideo, type HasilQc } from "../api";
+import { msKeFrame, RASIO, TEMPLATE_BERASET, type Scene } from "@creative-hub/core";
+import { formatDetik, GalatPermintaan, minta, unggahGambar, useData, type DataVideo, type HasilQc, type Pustaka } from "../api";
 import { GambarScene } from "../komponen/pratinjau";
 import { PanelGaya } from "../komponen/gaya";
 import { DaftarQc, Galat, StatusJob, Usang, sedangJalan } from "../komponen/umum";
 import { hrefTahap } from "../rute";
-
-const TEMPLATE_BERASET = ["list", "code", "terminal", "diagram", "compare", "chat", "alur"];
 
 /** Isi aset scene sebagai teks, supaya bisa dicek tanpa membuka berkas. */
 const IsiAset = ({ s }: { s: Scene }) => {
@@ -35,10 +33,62 @@ const IsiAset = ({ s }: { s: Scene }) => {
   if (s.poin) return <pre className="isi-aset">{s.poin.map((p, i) => `${i + 1}. ${p.teks}`).join("\n")}</pre>;
   if (s.chat) return <pre className="isi-aset">{s.chat.pesan.map((p) => `${p.dari === "kanan" ? "→" : "←"} ${p.teks}`).join("\n")}</pre>;
   if (s.alur) return <pre className="isi-aset">{s.alur.langkah.map((l) => `${l.dari}${l.ke ? ` → ${l.ke}` : ""}: ${l.label}`).join("\n")}</pre>;
+  if (s.adegan)
+    return (
+      <pre className="isi-aset">
+        {s.adegan.judul ? `[${s.adegan.judul}]\n` : ""}
+        {s.adegan.aktor.map((a) => `${a.id}(${a.jenis}@${a.slot}${a.keadaan ? `:${a.keadaan}` : ""})`).join("  ")}
+        {s.adegan.aksi.length ? `\n${s.adegan.aksi.map((x) => `${x.aksi}@k${x.pada_kata}`).join(", ")}` : ""}
+      </pre>
+    );
+  if (s.grafik)
+    return (
+      <pre className="isi-aset">
+        [{s.grafik.jenis}
+        {s.grafik.satuan ? ` · ${s.grafik.satuan}` : ""}]{"\n"}
+        {s.grafik.data.map((d) => `${d.label}: ${d.tampil ?? d.nilai}`).join("\n")}
+        {s.grafik.sumber ? `\nSumber: ${s.grafik.sumber}` : ""}
+      </pre>
+    );
+  if (s.dokumen)
+    return (
+      <pre className="isi-aset">
+        [{s.dokumen.bentuk}] {s.dokumen.judul_dokumen} ({s.dokumen.sumber}){"\n"}
+        {s.dokumen.paragraf}
+        {"\nSorot: "}
+        {s.dokumen.sorotan.map((sr) => `"${sr.teks}"`).join(", ")}
+      </pre>
+    );
+  if (s.linimasa)
+    return (
+      <pre className="isi-aset">
+        [{s.linimasa.pola}] {s.linimasa.akar ?? ""}{"\n"}
+        {s.linimasa.titik.map((t) => `${t.penanda}: ${t.judul}${t.detail ? ` — ${t.detail}` : ""}`).join("\n")}
+      </pre>
+    );
+  if (s.antarmuka)
+    return (
+      <pre className="isi-aset">
+        [{s.antarmuka.wadah}] {s.antarmuka.judul_jendela}{"\n"}
+        {s.antarmuka.komponen.map((k) => `${k.id} (${k.jenis}): ${k.label}${k.nilai ? ` = ${k.nilai}` : ""}`).join("\n")}
+        {s.antarmuka.aksi_kursor.length ? `\nKursor: ${s.antarmuka.aksi_kursor.map((a) => `${a.gerakan}@${a.target}`).join(" → ")}` : ""}
+        {s.antarmuka.gambar_latar ? `\nGambar latar: ${s.antarmuka.gambar_latar}` : ""}
+      </pre>
+    );
+  if (s.media)
+    return (
+      <pre className="isi-aset">
+        [{s.media.gerak}] {s.media.deskripsi}
+        {s.media.berkas ? `\nBerkas: ${s.media.berkas}` : "\nBerkas: (belum diunggah, pakai kartu visual)"}
+        {s.media.sumber ? `\nSumber: ${s.media.sumber}` : ""}
+        {s.media.anotasi.length ? `\nAnotasi: ${s.media.anotasi.map((a) => `${a.bentuk}@${a.x},${a.y}`).join(", ")}` : ""}
+      </pre>
+    );
   return null;
 };
 
 export const Storyboard = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
+  const { data: pustaka } = useData<Pustaka>("/api/pustaka");
   const [galat, setGalat] = useState<{ pesan: string; hasil?: HasilQc[] } | null>(null);
   const [buka, setBuka] = useState<Record<string, boolean>>({});
   const id = d.video.id;
@@ -170,6 +220,9 @@ export const Storyboard = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
               const beraset = TEMPLATE_BERASET.includes(s.template);
               const narasi = d.naskah?.kalimat.slice(s.kalimat_mulai, s.kalimat_selesai + 1).join(" ");
               const frame = w ? msKeFrame(w.mulai_ms + (w.rekaman_ms ?? w.rencana_ms) * 0.6, fps) : 0;
+              const berkasGambar = s.media?.berkas ?? s.antarmuka?.gambar_latar;
+              const entriGambar = berkasGambar ? d.keadaan.aset.find((a) => a.berkas && berkasGambar.endsWith(a.berkas)) : undefined;
+              const perluLisensiGambar = Boolean(berkasGambar && (!entriGambar?.lisensi || entriGambar.status !== "siap"));
               return (
                 <article key={s.id} className={`scene${usang.length ? " usang" : ""}`}>
                   <div className="gambar">
@@ -180,7 +233,12 @@ export const Storyboard = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
                         {butuh ? "Aset belum dibuat" : "Tanpa pratinjau"}
                       </div>
                     )}
-                    <span className="tpl">{s.template.toUpperCase()}</span>
+                    <span className="tpl">
+                      {s.template.toUpperCase()}
+                      {s.shot ? ` · ${s.shot.toUpperCase()}` : ""}
+                      {s.efek && s.efek !== "bawaan" ? ` · ${s.efek.toUpperCase()}` : ""}
+                      {s.transisi ? ` · ${s.transisi.toUpperCase()}` : ""}
+                    </span>
                   </div>
                   <div className="badan">
                     <div className="meta">
@@ -199,9 +257,15 @@ export const Storyboard = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
                     ))}
                     {beraset && (
                       <div className="status-aset">
-                        <span className={`titik ${butuh ? "" : cek.length ? "oranye" : "hijau"}`} />
+                        <span className={`titik ${butuh ? "" : cek.length || perluLisensiGambar ? "oranye" : "hijau"}`} />
                         <span>
-                          {butuh ? `Aset ${s.template} belum dibuat` : cek.length ? cek.map((c) => c.alasan).join("; ") : `Aset ${s.template} siap`}
+                          {butuh
+                            ? `Aset ${s.template} belum dibuat`
+                            : perluLisensiGambar
+                              ? "Gambar belum punya keterangan lisensi (butuh sebelum render)"
+                              : cek.length
+                                ? cek.map((c) => c.alasan).join("; ")
+                                : `Aset ${s.template} siap`}
                         </span>
                       </div>
                     )}
@@ -222,22 +286,89 @@ export const Storyboard = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
                           {butuh ? "Buat aset" : "Buat ulang aset"}
                         </button>
                       )}
+                      {(s.template === "media" || (s.template === "antarmuka" && !butuh)) && (
+                        <label className="tombol kecil" style={{ cursor: "pointer" }}>
+                          {berkasGambar ? "Ganti gambar" : "Unggah gambar"}
+                          <input
+                            type="file"
+                            accept="image/png,image/jpeg,image/webp,image/gif,image/svg+xml"
+                            hidden
+                            onChange={(e) => {
+                              const f = e.target.files?.[0];
+                              if (f) void aksi(() => unggahGambar(id, f, s.id));
+                              e.target.value = "";
+                            }}
+                          />
+                        </label>
+                      )}
+                      {perluLisensiGambar && berkasGambar && (
+                        <button
+                          type="button"
+                          className="tombol kecil utama"
+                          onClick={() => aksi(() => minta(`/api/video/${id}/aset-lisensi`, { metode: "PUT", body: { kunci: berkasGambar, lisensi: "milik sendiri" } }))}
+                        >
+                          Tandai milik sendiri
+                        </button>
+                      )}
                     </div>
+                    {pustaka && (
+                      <details className="lipat kamera-lipat">
+                        <summary>
+                          <span>Kamera &amp; transisi</span>
+                          <span className="kecil">
+                            {s.shot ?? "bawaan"} · {s.efek ?? "bawaan"} · {s.transisi ?? "bawaan"}
+                          </span>
+                        </summary>
+                        <div className="kamera-grid">
+                          <label>
+                            <span>Shot</span>
+                            <select
+                              value={s.shot ?? ""}
+                              onChange={(e) => aksi(() => minta(`/api/video/${id}/scene/${s.id}`, { metode: "PUT", body: { shot: e.target.value || null } }))}
+                            >
+                              <option value="">bawaan</option>
+                              {(pustaka.shot ?? []).map((x) => (
+                                <option key={x} value={x}>
+                                  {x}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label>
+                            <span>Efek</span>
+                            <select
+                              value={s.efek ?? ""}
+                              onChange={(e) => aksi(() => minta(`/api/video/${id}/scene/${s.id}`, { metode: "PUT", body: { efek: e.target.value || null } }))}
+                            >
+                              <option value="">bawaan</option>
+                              {(pustaka.efek ?? []).map((x) => (
+                                <option key={x} value={x}>
+                                  {x}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                          <label>
+                            <span>Transisi</span>
+                            <select
+                              value={s.transisi ?? ""}
+                              onChange={(e) => aksi(() => minta(`/api/video/${id}/scene/${s.id}`, { metode: "PUT", body: { transisi: e.target.value || null } }))}
+                            >
+                              <option value="">bawaan</option>
+                              {(pustaka.transisi ?? []).map((x) => (
+                                <option key={x} value={x}>
+                                  {x}
+                                </option>
+                              ))}
+                            </select>
+                          </label>
+                        </div>
+                      </details>
+                    )}
                   </div>
                 </article>
               );
             })}
-          </section>
-
-          <section className="blok">
-            <h2 style={{ fontSize: 16 }}>Template di seri ini</h2>
-            <div className="chip-grup">
-              {(d.seri?.template_aktif ?? []).map((t) => (
-                <span key={t} className="chip">
-                  {t}
-                </span>
-              ))}
-            </div>
           </section>
         </>
       ) : (

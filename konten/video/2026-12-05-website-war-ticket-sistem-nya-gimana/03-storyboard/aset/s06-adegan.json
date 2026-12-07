@@ -1,0 +1,53 @@
+{
+  "id": "s06-adegan",
+  "jenis": "adegan",
+  "aktor": [
+    {
+      "id": "tiket",
+      "jenis": "tiket",
+      "slot": "tengah",
+      "keadaan": "habis",
+      "skala": 1.1
+    },
+    {
+      "id": "kerumunan",
+      "jenis": "kerumunan",
+      "slot": "kanan-bawah",
+      "keadaan": "panik",
+      "jumlah": 8,
+      "skala": 1.3
+    },
+    {
+      "id": "gembok",
+      "jenis": "gembok",
+      "slot": "atas",
+      "keadaan": "terbuka",
+      "skala": 1.2
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "alir",
+      "pada_kata": 63,
+      "dari": "kerumunan",
+      "ke": "tiket",
+      "deras": "banyak",
+      "sampai_kata": 65
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 65,
+      "aktor": "tiket"
+    },
+    {
+      "aksi": "getar",
+      "pada_kata": 68,
+      "aktor": "gembok"
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 68,
+      "aktor": "gembok"
+    }
+  ]
+}

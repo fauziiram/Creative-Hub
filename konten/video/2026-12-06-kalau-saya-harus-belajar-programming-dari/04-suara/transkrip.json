@@ -1,0 +1,1937 @@
+{
+ "audio": {
+  "berkas": "04-suara/narasi.wav",
+  "durasi_ms": 97280
+ },
+ "perkiraan": false,
+ "kata": [
+  {
+   "i": 0,
+   "teks": "Kalau",
+   "mulai_ms": 60,
+   "selesai_ms": 320,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 1,
+   "teks": "besok",
+   "mulai_ms": 320,
+   "selesai_ms": 650,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 2,
+   "teks": "saya",
+   "mulai_ms": 650,
+   "selesai_ms": 880,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 3,
+   "teks": "mulai",
+   "mulai_ms": 880,
+   "selesai_ms": 1190,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 4,
+   "teks": "belajar",
+   "mulai_ms": 1190,
+   "selesai_ms": 1620,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 5,
+   "teks": "programming",
+   "mulai_ms": 1620,
+   "selesai_ms": 2320,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 6,
+   "teks": "dari",
+   "mulai_ms": 2320,
+   "selesai_ms": 2570,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 7,
+   "teks": "nol,",
+   "mulai_ms": 2570,
+   "selesai_ms": 3000,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 8,
+   "teks": "saya",
+   "mulai_ms": 3000,
+   "selesai_ms": 3260,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 9,
+   "teks": "nggak",
+   "mulai_ms": 3260,
+   "selesai_ms": 3610,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 10,
+   "teks": "akan",
+   "mulai_ms": 3610,
+   "selesai_ms": 3890,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 11,
+   "teks": "buka",
+   "mulai_ms": 3890,
+   "selesai_ms": 4170,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 12,
+   "teks": "tutorial",
+   "mulai_ms": 4170,
+   "selesai_ms": 4740,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 13,
+   "teks": "40",
+   "mulai_ms": 4740,
+   "selesai_ms": 5150,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 14,
+   "teks": "jam.",
+   "mulai_ms": 5150,
+   "selesai_ms": 5440,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 15,
+   "teks": "Ini",
+   "mulai_ms": 5440,
+   "selesai_ms": 5690,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 16,
+   "teks": "yang",
+   "mulai_ms": 5690,
+   "selesai_ms": 6080,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 17,
+   "teks": "saya",
+   "mulai_ms": 6080,
+   "selesai_ms": 6350,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 18,
+   "teks": "lakukan.",
+   "mulai_ms": 6350,
+   "selesai_ms": 6960,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 19,
+   "teks": "Masalah",
+   "mulai_ms": 6960,
+   "selesai_ms": 7470,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 20,
+   "teks": "pemula",
+   "mulai_ms": 7470,
+   "selesai_ms": 7910,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 21,
+   "teks": "biasanya",
+   "mulai_ms": 7910,
+   "selesai_ms": 8490,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 22,
+   "teks": "bukan",
+   "mulai_ms": 8490,
+   "selesai_ms": 8860,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 23,
+   "teks": "kurang",
+   "mulai_ms": 8860,
+   "selesai_ms": 9300,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 24,
+   "teks": "materi.",
+   "mulai_ms": 9300,
+   "selesai_ms": 10000,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 25,
+   "teks": "Roadmap",
+   "mulai_ms": 10000,
+   "selesai_ms": 10410,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 26,
+   "teks": "di",
+   "mulai_ms": 10410,
+   "selesai_ms": 10540,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 27,
+   "teks": "internet",
+   "mulai_ms": 10540,
+   "selesai_ms": 11030,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 28,
+   "teks": "terlalu",
+   "mulai_ms": 11030,
+   "selesai_ms": 11510,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 29,
+   "teks": "banyak",
+   "mulai_ms": 11510,
+   "selesai_ms": 11820,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 30,
+   "teks": "dan",
+   "mulai_ms": 11820,
+   "selesai_ms": 12000,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 31,
+   "teks": "saling",
+   "mulai_ms": 12000,
+   "selesai_ms": 12360,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 32,
+   "teks": "bertentangan,",
+   "mulai_ms": 12360,
+   "selesai_ms": 13360,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 33,
+   "teks": "jadi",
+   "mulai_ms": 13360,
+   "selesai_ms": 13640,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 34,
+   "teks": "kamu",
+   "mulai_ms": 13640,
+   "selesai_ms": 14000,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 35,
+   "teks": "cuma",
+   "mulai_ms": 14000,
+   "selesai_ms": 14200,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 36,
+   "teks": "numpuk",
+   "mulai_ms": 14200,
+   "selesai_ms": 14620,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 37,
+   "teks": "tutorial",
+   "mulai_ms": 14620,
+   "selesai_ms": 15190,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 38,
+   "teks": "tanpa",
+   "mulai_ms": 15190,
+   "selesai_ms": 15540,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 39,
+   "teks": "pernah",
+   "mulai_ms": 15540,
+   "selesai_ms": 15970,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 40,
+   "teks": "bikin",
+   "mulai_ms": 15970,
+   "selesai_ms": 16360,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 41,
+   "teks": "apa-apa.",
+   "mulai_ms": 16360,
+   "selesai_ms": 17120,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 42,
+   "teks": "Yang",
+   "mulai_ms": 17120,
+   "selesai_ms": 17360,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 43,
+   "teks": "kamu",
+   "mulai_ms": 17360,
+   "selesai_ms": 17600,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 44,
+   "teks": "butuh",
+   "mulai_ms": 17600,
+   "selesai_ms": 17900,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 45,
+   "teks": "bukan",
+   "mulai_ms": 17900,
+   "selesai_ms": 18210,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 46,
+   "teks": "roadmap",
+   "mulai_ms": 18210,
+   "selesai_ms": 18640,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 47,
+   "teks": "paling",
+   "mulai_ms": 18640,
+   "selesai_ms": 19010,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 48,
+   "teks": "lengkap,",
+   "mulai_ms": 19010,
+   "selesai_ms": 19600,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 49,
+   "teks": "tapi",
+   "mulai_ms": 19600,
+   "selesai_ms": 20060,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 50,
+   "teks": "urutan",
+   "mulai_ms": 20060,
+   "selesai_ms": 20410,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 51,
+   "teks": "yang",
+   "mulai_ms": 20410,
+   "selesai_ms": 20740,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 52,
+   "teks": "bisa",
+   "mulai_ms": 20740,
+   "selesai_ms": 21070,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 53,
+   "teks": "dijalankan.",
+   "mulai_ms": 21070,
+   "selesai_ms": 22160,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 54,
+   "teks": "Langkah",
+   "mulai_ms": 22160,
+   "selesai_ms": 22600,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 55,
+   "teks": "pertama,",
+   "mulai_ms": 22600,
+   "selesai_ms": 23200,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 56,
+   "teks": "pilih",
+   "mulai_ms": 23200,
+   "selesai_ms": 23510,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 57,
+   "teks": "satu",
+   "mulai_ms": 23510,
+   "selesai_ms": 23770,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 58,
+   "teks": "bahasa",
+   "mulai_ms": 23770,
+   "selesai_ms": 24160,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 59,
+   "teks": "dan",
+   "mulai_ms": 24160,
+   "selesai_ms": 24360,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 60,
+   "teks": "jangan",
+   "mulai_ms": 24360,
+   "selesai_ms": 24760,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 61,
+   "teks": "pindah-pindah",
+   "mulai_ms": 24760,
+   "selesai_ms": 25580,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 62,
+   "teks": "dulu.",
+   "mulai_ms": 25580,
+   "selesai_ms": 26160,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 63,
+   "teks": "Misalnya",
+   "mulai_ms": 26220,
+   "selesai_ms": 26690,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 64,
+   "teks": "JavaScript",
+   "mulai_ms": 26690,
+   "selesai_ms": 27350,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 65,
+   "teks": "atau",
+   "mulai_ms": 27350,
+   "selesai_ms": 27670,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 66,
+   "teks": "Python,",
+   "mulai_ms": 27670,
+   "selesai_ms": 28140,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 67,
+   "teks": "pilih",
+   "mulai_ms": 28140,
+   "selesai_ms": 28460,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 68,
+   "teks": "yang",
+   "mulai_ms": 28460,
+   "selesai_ms": 28720,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 69,
+   "teks": "membuat",
+   "mulai_ms": 28720,
+   "selesai_ms": 29180,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 70,
+   "teks": "kamu",
+   "mulai_ms": 29180,
+   "selesai_ms": 29440,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 71,
+   "teks": "paling",
+   "mulai_ms": 29440,
+   "selesai_ms": 29840,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 72,
+   "teks": "cepat",
+   "mulai_ms": 29840,
+   "selesai_ms": 30190,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 73,
+   "teks": "mulai",
+   "mulai_ms": 30190,
+   "selesai_ms": 30500,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 74,
+   "teks": "bikin",
+   "mulai_ms": 30500,
+   "selesai_ms": 30900,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 75,
+   "teks": "program",
+   "mulai_ms": 30900,
+   "selesai_ms": 31290,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 76,
+   "teks": "kecil.",
+   "mulai_ms": 31290,
+   "selesai_ms": 31920,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 77,
+   "teks": "Pelajari",
+   "mulai_ms": 31920,
+   "selesai_ms": 32420,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 78,
+   "teks": "fundamental",
+   "mulai_ms": 32420,
+   "selesai_ms": 33120,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 79,
+   "teks": "secukupnya:",
+   "mulai_ms": 33120,
+   "selesai_ms": 33920,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 80,
+   "teks": "variabel,",
+   "mulai_ms": 33920,
+   "selesai_ms": 34880,
+   "interpolasi": false,
+   "cocok": 0.83
+  },
+  {
+   "i": 81,
+   "teks": "fungsi,",
+   "mulai_ms": 34880,
+   "selesai_ms": 35420,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 82,
+   "teks": "struktur",
+   "mulai_ms": 35420,
+   "selesai_ms": 36010,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 83,
+   "teks": "data",
+   "mulai_ms": 36010,
+   "selesai_ms": 36330,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 84,
+   "teks": "dasar,",
+   "mulai_ms": 36330,
+   "selesai_ms": 36880,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 85,
+   "teks": "HTTP,",
+   "mulai_ms": 36880,
+   "selesai_ms": 37540,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 86,
+   "teks": "dan",
+   "mulai_ms": 37540,
+   "selesai_ms": 37610,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 87,
+   "teks": "database",
+   "mulai_ms": 37610,
+   "selesai_ms": 38260,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 88,
+   "teks": "dasar.",
+   "mulai_ms": 38260,
+   "selesai_ms": 38960,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 89,
+   "teks": "Setelah",
+   "mulai_ms": 38960,
+   "selesai_ms": 39400,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 90,
+   "teks": "itu",
+   "mulai_ms": 39400,
+   "selesai_ms": 39600,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 91,
+   "teks": "berhenti",
+   "mulai_ms": 39600,
+   "selesai_ms": 40110,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 92,
+   "teks": "belajar",
+   "mulai_ms": 40110,
+   "selesai_ms": 40560,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 93,
+   "teks": "teori,",
+   "mulai_ms": 40560,
+   "selesai_ms": 41010,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 94,
+   "teks": "langsung",
+   "mulai_ms": 41010,
+   "selesai_ms": 41530,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 95,
+   "teks": "bikin",
+   "mulai_ms": 41530,
+   "selesai_ms": 41920,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 96,
+   "teks": "proyek",
+   "mulai_ms": 41920,
+   "selesai_ms": 42230,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 97,
+   "teks": "kecil.",
+   "mulai_ms": 42230,
+   "selesai_ms": 42880,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 98,
+   "teks": "Pakai",
+   "mulai_ms": 42880,
+   "selesai_ms": 43240,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 99,
+   "teks": "AI",
+   "mulai_ms": 43240,
+   "selesai_ms": 43380,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 100,
+   "teks": "untuk",
+   "mulai_ms": 43380,
+   "selesai_ms": 43750,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 101,
+   "teks": "menjelaskan",
+   "mulai_ms": 43750,
+   "selesai_ms": 44580,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 102,
+   "teks": "error",
+   "mulai_ms": 44580,
+   "selesai_ms": 44910,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 103,
+   "teks": "dan",
+   "mulai_ms": 44910,
+   "selesai_ms": 45150,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 104,
+   "teks": "menjawab",
+   "mulai_ms": 45150,
+   "selesai_ms": 45850,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 105,
+   "teks": "pertanyaan",
+   "mulai_ms": 45850,
+   "selesai_ms": 46430,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 106,
+   "teks": "kenapa",
+   "mulai_ms": 46430,
+   "selesai_ms": 46910,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 107,
+   "teks": "kode",
+   "mulai_ms": 46910,
+   "selesai_ms": 47160,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 108,
+   "teks": "ini",
+   "mulai_ms": 47160,
+   "selesai_ms": 47380,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 109,
+   "teks": "jalan.",
+   "mulai_ms": 47380,
+   "selesai_ms": 48080,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 110,
+   "teks": "Jangan",
+   "mulai_ms": 48080,
+   "selesai_ms": 48520,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 111,
+   "teks": "pakai",
+   "mulai_ms": 48520,
+   "selesai_ms": 48890,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 112,
+   "teks": "AI",
+   "mulai_ms": 48890,
+   "selesai_ms": 49040,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 113,
+   "teks": "untuk",
+   "mulai_ms": 49040,
+   "selesai_ms": 49410,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 114,
+   "teks": "menyalin",
+   "mulai_ms": 49410,
+   "selesai_ms": 50010,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 115,
+   "teks": "jawaban",
+   "mulai_ms": 50010,
+   "selesai_ms": 50530,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 116,
+   "teks": "jadi",
+   "mulai_ms": 50530,
+   "selesai_ms": 51020,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 117,
+   "teks": "tanpa",
+   "mulai_ms": 51020,
+   "selesai_ms": 51200,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 118,
+   "teks": "kamu",
+   "mulai_ms": 51200,
+   "selesai_ms": 51500,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 119,
+   "teks": "pahami.",
+   "mulai_ms": 51500,
+   "selesai_ms": 52240,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 120,
+   "teks": "Biasakan",
+   "mulai_ms": 52300,
+   "selesai_ms": 52870,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 121,
+   "teks": "Git",
+   "mulai_ms": 52870,
+   "selesai_ms": 53020,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 122,
+   "teks": "dari",
+   "mulai_ms": 53020,
+   "selesai_ms": 53310,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 123,
+   "teks": "hari",
+   "mulai_ms": 53310,
+   "selesai_ms": 53600,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 124,
+   "teks": "pertama,",
+   "mulai_ms": 53600,
+   "selesai_ms": 54240,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 125,
+   "teks": "minimal",
+   "mulai_ms": 54240,
+   "selesai_ms": 54880,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 126,
+   "teks": "commit",
+   "mulai_ms": 54880,
+   "selesai_ms": 55450,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 127,
+   "teks": "dan",
+   "mulai_ms": 55450,
+   "selesai_ms": 55660,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 128,
+   "teks": "push.",
+   "mulai_ms": 55660,
+   "selesai_ms": 56240,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 129,
+   "teks": "Lalu",
+   "mulai_ms": 56240,
+   "selesai_ms": 56550,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 130,
+   "teks": "latih",
+   "mulai_ms": 56550,
+   "selesai_ms": 56940,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 131,
+   "teks": "membaca",
+   "mulai_ms": 56940,
+   "selesai_ms": 57490,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 132,
+   "teks": "error",
+   "mulai_ms": 57490,
+   "selesai_ms": 57890,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 133,
+   "teks": "message,",
+   "mulai_ms": 57890,
+   "selesai_ms": 58610,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 134,
+   "teks": "karena",
+   "mulai_ms": 58610,
+   "selesai_ms": 59180,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 135,
+   "teks": "dua",
+   "mulai_ms": 59180,
+   "selesai_ms": 59240,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 136,
+   "teks": "skill",
+   "mulai_ms": 59240,
+   "selesai_ms": 59580,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 137,
+   "teks": "ini",
+   "mulai_ms": 59580,
+   "selesai_ms": 59790,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 138,
+   "teks": "dipakai",
+   "mulai_ms": 59790,
+   "selesai_ms": 60270,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 139,
+   "teks": "hampir",
+   "mulai_ms": 60270,
+   "selesai_ms": 60660,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 140,
+   "teks": "tiap",
+   "mulai_ms": 60660,
+   "selesai_ms": 60980,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 141,
+   "teks": "hari",
+   "mulai_ms": 60980,
+   "selesai_ms": 61210,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 142,
+   "teks": "kerja.",
+   "mulai_ms": 61210,
+   "selesai_ms": 61840,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 143,
+   "teks": "Insight",
+   "mulai_ms": 61840,
+   "selesai_ms": 62340,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 144,
+   "teks": "paling",
+   "mulai_ms": 62340,
+   "selesai_ms": 62760,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 145,
+   "teks": "penting:",
+   "mulai_ms": 62760,
+   "selesai_ms": 63400,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 146,
+   "teks": "proyek",
+   "mulai_ms": 63400,
+   "selesai_ms": 63820,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 147,
+   "teks": "kecil",
+   "mulai_ms": 63820,
+   "selesai_ms": 64170,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 148,
+   "teks": "itu",
+   "mulai_ms": 64170,
+   "selesai_ms": 64380,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 149,
+   "teks": "harus",
+   "mulai_ms": 64380,
+   "selesai_ms": 64810,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 150,
+   "teks": "dipamerkan.",
+   "mulai_ms": 64810,
+   "selesai_ms": 65760,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 151,
+   "teks": "Push",
+   "mulai_ms": 65760,
+   "selesai_ms": 66050,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 152,
+   "teks": "ke",
+   "mulai_ms": 66050,
+   "selesai_ms": 66190,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 153,
+   "teks": "GitHub",
+   "mulai_ms": 66190,
+   "selesai_ms": 66620,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 154,
+   "teks": "atau",
+   "mulai_ms": 66620,
+   "selesai_ms": 66910,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 155,
+   "teks": "jadikan",
+   "mulai_ms": 66910,
+   "selesai_ms": 67400,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 156,
+   "teks": "konten,",
+   "mulai_ms": 67400,
+   "selesai_ms": 67830,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 157,
+   "teks": "supaya",
+   "mulai_ms": 67830,
+   "selesai_ms": 68250,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 158,
+   "teks": "ada",
+   "mulai_ms": 68250,
+   "selesai_ms": 68450,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 159,
+   "teks": "orang",
+   "mulai_ms": 68450,
+   "selesai_ms": 68820,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 160,
+   "teks": "yang",
+   "mulai_ms": 68820,
+   "selesai_ms": 69110,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 161,
+   "teks": "melihat",
+   "mulai_ms": 69110,
+   "selesai_ms": 69620,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 162,
+   "teks": "hasilmu.",
+   "mulai_ms": 69620,
+   "selesai_ms": 70400,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 163,
+   "teks": "Begitu",
+   "mulai_ms": 70400,
+   "selesai_ms": 70760,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 164,
+   "teks": "ada",
+   "mulai_ms": 70760,
+   "selesai_ms": 70940,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 165,
+   "teks": "yang",
+   "mulai_ms": 70940,
+   "selesai_ms": 71180,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 166,
+   "teks": "lihat,",
+   "mulai_ms": 71180,
+   "selesai_ms": 71600,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 167,
+   "teks": "kamu",
+   "mulai_ms": 71600,
+   "selesai_ms": 71830,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 168,
+   "teks": "punya",
+   "mulai_ms": 71830,
+   "selesai_ms": 72140,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 169,
+   "teks": "alasan",
+   "mulai_ms": 72140,
+   "selesai_ms": 72500,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 170,
+   "teks": "buat",
+   "mulai_ms": 72500,
+   "selesai_ms": 72740,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 171,
+   "teks": "menyelesaikan.",
+   "mulai_ms": 72740,
+   "selesai_ms": 73760,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 172,
+   "teks": "Belajar",
+   "mulai_ms": 73760,
+   "selesai_ms": 74180,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 173,
+   "teks": "coding",
+   "mulai_ms": 74180,
+   "selesai_ms": 74550,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 174,
+   "teks": "itu",
+   "mulai_ms": 74550,
+   "selesai_ms": 74730,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 175,
+   "teks": "seperti",
+   "mulai_ms": 74730,
+   "selesai_ms": 75170,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 176,
+   "teks": "belajar",
+   "mulai_ms": 75170,
+   "selesai_ms": 75590,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 177,
+   "teks": "masak.",
+   "mulai_ms": 75590,
+   "selesai_ms": 76160,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 178,
+   "teks": "Kamu",
+   "mulai_ms": 76160,
+   "selesai_ms": 76410,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 179,
+   "teks": "harus",
+   "mulai_ms": 76410,
+   "selesai_ms": 76790,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 180,
+   "teks": "sering",
+   "mulai_ms": 76790,
+   "selesai_ms": 77110,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 181,
+   "teks": "masak",
+   "mulai_ms": 77110,
+   "selesai_ms": 77420,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 182,
+   "teks": "sendiri,",
+   "mulai_ms": 77420,
+   "selesai_ms": 77990,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 183,
+   "teks": "bukan",
+   "mulai_ms": 77990,
+   "selesai_ms": 78310,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 184,
+   "teks": "cuma",
+   "mulai_ms": 78310,
+   "selesai_ms": 78560,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 185,
+   "teks": "nonton",
+   "mulai_ms": 78560,
+   "selesai_ms": 79120,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 186,
+   "teks": "video",
+   "mulai_ms": 79120,
+   "selesai_ms": 79260,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 187,
+   "teks": "resep.",
+   "mulai_ms": 79260,
+   "selesai_ms": 79840,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 188,
+   "teks": "Jadi",
+   "mulai_ms": 79900,
+   "selesai_ms": 80150,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 189,
+   "teks": "urutannya",
+   "mulai_ms": 80150,
+   "selesai_ms": 80840,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 190,
+   "teks": "sederhana:",
+   "mulai_ms": 80840,
+   "selesai_ms": 81680,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 191,
+   "teks": "satu",
+   "mulai_ms": 81680,
+   "selesai_ms": 81990,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 192,
+   "teks": "bahasa,",
+   "mulai_ms": 81990,
+   "selesai_ms": 82810,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 193,
+   "teks": "fundamental",
+   "mulai_ms": 82810,
+   "selesai_ms": 83460,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 194,
+   "teks": "secukupnya,",
+   "mulai_ms": 83460,
+   "selesai_ms": 84320,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 195,
+   "teks": "bikin",
+   "mulai_ms": 84320,
+   "selesai_ms": 84690,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 196,
+   "teks": "proyek",
+   "mulai_ms": 84690,
+   "selesai_ms": 85130,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 197,
+   "teks": "kecil,",
+   "mulai_ms": 85130,
+   "selesai_ms": 85650,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 198,
+   "teks": "AI",
+   "mulai_ms": 85650,
+   "selesai_ms": 85830,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 199,
+   "teks": "sebagai",
+   "mulai_ms": 85830,
+   "selesai_ms": 86320,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 200,
+   "teks": "mentor,",
+   "mulai_ms": 86320,
+   "selesai_ms": 86960,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 201,
+   "teks": "lalu",
+   "mulai_ms": 86960,
+   "selesai_ms": 87290,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 202,
+   "teks": "pamerkan",
+   "mulai_ms": 87290,
+   "selesai_ms": 87950,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 203,
+   "teks": "hasilnya.",
+   "mulai_ms": 87950,
+   "selesai_ms": 88880,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 204,
+   "teks": "Ini",
+   "mulai_ms": 88880,
+   "selesai_ms": 89080,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 205,
+   "teks": "pendekatan",
+   "mulai_ms": 89080,
+   "selesai_ms": 89750,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 206,
+   "teks": "pribadi",
+   "mulai_ms": 89750,
+   "selesai_ms": 90210,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 207,
+   "teks": "saya,",
+   "mulai_ms": 90210,
+   "selesai_ms": 90610,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 208,
+   "teks": "jalur",
+   "mulai_ms": 90610,
+   "selesai_ms": 90940,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 209,
+   "teks": "tiap",
+   "mulai_ms": 90940,
+   "selesai_ms": 91200,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 210,
+   "teks": "orang",
+   "mulai_ms": 91200,
+   "selesai_ms": 91540,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 211,
+   "teks": "bisa",
+   "mulai_ms": 91540,
+   "selesai_ms": 91850,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 212,
+   "teks": "berbeda.",
+   "mulai_ms": 91850,
+   "selesai_ms": 92640,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 213,
+   "teks": "Kamu",
+   "mulai_ms": 92640,
+   "selesai_ms": 92850,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 214,
+   "teks": "sekarang",
+   "mulai_ms": 92850,
+   "selesai_ms": 93280,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 215,
+   "teks": "ada",
+   "mulai_ms": 93280,
+   "selesai_ms": 93440,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 216,
+   "teks": "di",
+   "mulai_ms": 93440,
+   "selesai_ms": 93550,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 217,
+   "teks": "langkah",
+   "mulai_ms": 93550,
+   "selesai_ms": 93920,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 218,
+   "teks": "yang",
+   "mulai_ms": 93920,
+   "selesai_ms": 94150,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 219,
+   "teks": "mana?",
+   "mulai_ms": 94150,
+   "selesai_ms": 94560,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 220,
+   "teks": "Tulis",
+   "mulai_ms": 94560,
+   "selesai_ms": 94920,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 221,
+   "teks": "di",
+   "mulai_ms": 94920,
+   "selesai_ms": 95060,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 222,
+   "teks": "komen,",
+   "mulai_ms": 95060,
+   "selesai_ms": 95560,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 223,
+   "teks": "nanti",
+   "mulai_ms": 95560,
+   "selesai_ms": 95920,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 224,
+   "teks": "saya",
+   "mulai_ms": 95920,
+   "selesai_ms": 96210,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 225,
+   "teks": "bantu",
+   "mulai_ms": 96210,
+   "selesai_ms": 96570,
+   "interpolasi": false,
+   "cocok": 1
+  },
+  {
+   "i": 226,
+   "teks": "arahkan.",
+   "mulai_ms": 96570,
+   "selesai_ms": 97360,
+   "interpolasi": false,
+   "cocok": 1
+  }
+ ],
+ "kalimat": [
+  {
+   "i": 0,
+   "kata_mulai": 0,
+   "kata_selesai": 14
+  },
+  {
+   "i": 1,
+   "kata_mulai": 15,
+   "kata_selesai": 18
+  },
+  {
+   "i": 2,
+   "kata_mulai": 19,
+   "kata_selesai": 24
+  },
+  {
+   "i": 3,
+   "kata_mulai": 25,
+   "kata_selesai": 41
+  },
+  {
+   "i": 4,
+   "kata_mulai": 42,
+   "kata_selesai": 53
+  },
+  {
+   "i": 5,
+   "kata_mulai": 54,
+   "kata_selesai": 62
+  },
+  {
+   "i": 6,
+   "kata_mulai": 63,
+   "kata_selesai": 76
+  },
+  {
+   "i": 7,
+   "kata_mulai": 77,
+   "kata_selesai": 88
+  },
+  {
+   "i": 8,
+   "kata_mulai": 89,
+   "kata_selesai": 97
+  },
+  {
+   "i": 9,
+   "kata_mulai": 98,
+   "kata_selesai": 109
+  },
+  {
+   "i": 10,
+   "kata_mulai": 110,
+   "kata_selesai": 119
+  },
+  {
+   "i": 11,
+   "kata_mulai": 120,
+   "kata_selesai": 128
+  },
+  {
+   "i": 12,
+   "kata_mulai": 129,
+   "kata_selesai": 142
+  },
+  {
+   "i": 13,
+   "kata_mulai": 143,
+   "kata_selesai": 150
+  },
+  {
+   "i": 14,
+   "kata_mulai": 151,
+   "kata_selesai": 162
+  },
+  {
+   "i": 15,
+   "kata_mulai": 163,
+   "kata_selesai": 171
+  },
+  {
+   "i": 16,
+   "kata_mulai": 172,
+   "kata_selesai": 177
+  },
+  {
+   "i": 17,
+   "kata_mulai": 178,
+   "kata_selesai": 187
+  },
+  {
+   "i": 18,
+   "kata_mulai": 188,
+   "kata_selesai": 203
+  },
+  {
+   "i": 19,
+   "kata_mulai": 204,
+   "kata_selesai": 212
+  },
+  {
+   "i": 20,
+   "kata_mulai": 213,
+   "kata_selesai": 219
+  },
+  {
+   "i": 21,
+   "kata_mulai": 220,
+   "kata_selesai": 226
+  }
+ ]
+}

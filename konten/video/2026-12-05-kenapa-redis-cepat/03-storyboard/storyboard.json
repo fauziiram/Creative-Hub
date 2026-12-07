@@ -4,15 +4,15 @@
     {
       "id": "s1",
       "peran": "hook",
-      "template": "character",
+      "template": "adegan",
       "heading": "Kenapa Redis cepat?",
       "kalimat_mulai": 0,
       "kalimat_selesai": 0,
-      "karakter": {
-        "id": "kursor",
-        "ekspresi": "kaget"
-      },
-      "ketukan": []
+      "ketukan": [],
+      "ide_visual": "Tokoh orang menekan tombol di laptop dan respons datang seketika dari server cache; tokoh kaget kagum.",
+      "brief_aset": "Aktor: orang (kaget) di kiri dengan laptop, cache di kanan. Alir cepat dari cache ke laptop saat narasi 'secepat itu'. Sorot cache di akhir.",
+      "heading_tampil": false,
+      "aset": "s1-adegan"
     },
     {
       "id": "s2",
@@ -414,33 +414,28 @@
     {
       "id": "s8",
       "peran": "isi",
-      "template": "character",
+      "template": "adegan",
       "heading": "Tapi hati-hati",
       "kalimat_mulai": 11,
       "kalimat_selesai": 12,
-      "karakter": {
-        "id": "kursor",
-        "ekspresi": "sedih"
-      },
-      "ketukan": [
-        {
-          "pada_kata": 111,
-          "aksi": "ekspresi",
-          "nilai": "kaget"
-        }
-      ]
+      "ketukan": [],
+      "ide_visual": "Server cache penuh data di RAM; saat listrik padam, data berhamburan hilang dan tokoh panik.",
+      "brief_aset": "Aktor: cache di tengah, orang (panik) di kiri, database di kanan pudar. Getar cache saat narasi 'hilang', data alir keluar dan lenyap. Tanpa teks.",
+      "heading_tampil": false,
+      "aset": "s8-adegan"
     },
     {
       "id": "s9",
       "peran": "penutup",
-      "template": "character",
-      "heading": "Memori \u00b7 thread \u00b7 struktur",
+      "template": "adegan",
+      "heading": "Memori · thread · struktur",
       "kalimat_mulai": 13,
       "kalimat_selesai": 13,
-      "karakter": {
-        "id": "kursor",
-        "ekspresi": "senang"
-      }
+      "ide_visual": "Tokoh tersenyum di depan server cache yang mengalirkan data dengan lancar.",
+      "brief_aset": "Aktor: orang (senang) di kiri, cache di kanan, laptop di tengah. Alir lancar dari cache ke laptop, sorot cache di akhir.",
+      "heading_tampil": false,
+      "ketukan": [],
+      "aset": "s9-adegan"
     }
   ]
 }

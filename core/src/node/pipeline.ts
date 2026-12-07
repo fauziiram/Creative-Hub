@@ -18,8 +18,8 @@ import { drafNaskahDariKata, selaraskan, type KataWhisper, type LaporanSelaras }
 import { catatRender, catatSuara, namaRender, periksaKualitas, tulisLaporanQc, type LaporanQc } from "./gerbang";
 import { hash, hitungSidik } from "./jejak";
 import { segarkanWaktuMetadata } from "./metadata";
-import { aturKunci, bacaSeri, bacaVideo, tulisVideo } from "./produksi";
-import { bacaProyek, buatProps, ROOT } from "./proyek";
+import { aturKunci, bacaVideo, tulisVideo } from "./produksi";
+import { bacaPengaturan, bacaProyek, buatProps, ROOT } from "./proyek";
 import { jalankan, normalisasiKenyaringan, pathFfmpeg, praprosesAudio, transkripsi, WHISPER_BAWAAN } from "./suara";
 
 export type Pelapor = { log?: (s: string) => void; progres?: (x: number, langkah?: string) => void };
@@ -145,14 +145,14 @@ export const prosesSuara = async (folder: string, o: Pelapor & { rekaman?: strin
   const { kata: whisper, dariCache } = await transkripsi(pra.whisper, {
     folder: path.join(ROOT, "data", "whisper"),
     model,
-    glosarium: p.seri?.glosarium,
+    glosarium: p.pengaturan.glosarium,
     cache: path.join(folderSuara, "whisper"),
     onProgress: (x) => o.progres?.(0.1 + x * 0.8, `Transkripsi Whisper (${model})`),
   });
   o.log?.(`${whisper.length} kata${dariCache ? " (dari cache)" : ""}`);
 
   o.progres?.(0.92, "Menyelaraskan dengan naskah");
-  const kpdSeri = p.seri?.bible.kecepatan_bicara_kpd ?? 2.5;
+  const kpdSeri = p.pengaturan.kecepatan_bicara_kpd;
   const hasil = simpanHasilSelaras(folder, {
     naskah: p.naskah,
     kpdSeri,
@@ -187,7 +187,6 @@ export type TranskripMentah = {
  */
 export const transkripsiTanpaNaskah = async (folder: string, o: Pelapor & { rekaman?: string; model?: typeof WHISPER_BAWAAN.model } = {}) => {
   const v = bacaVideo(folder);
-  const seri = bacaSeri(v);
   const rekaman = o.rekaman ? path.resolve(o.rekaman) : cariRekaman(folder);
   if (!rekaman || !existsSync(rekaman)) throw new Error(`Rekaman tidak ditemukan. Taruh berkas audio di ${path.join(folder, "04-suara")}.`);
   const folderSuara = path.join(folder, "04-suara");
@@ -201,7 +200,7 @@ export const transkripsiTanpaNaskah = async (folder: string, o: Pelapor & { reka
   const { kata, dariCache } = await transkripsi(pra.whisper, {
     folder: path.join(ROOT, "data", "whisper"),
     model,
-    glosarium: seri?.glosarium,
+    glosarium: bacaPengaturan().glosarium,
     cache: path.join(folderSuara, "whisper"),
     onProgress: (x) => o.progres?.(0.1 + x * 0.85, `Transkripsi Whisper (${model})`),
   });
@@ -253,8 +252,7 @@ export const terimaTranskripTanpaNaskah = (folder: string, o: { md?: string; pak
   const naskahDraft = bacaNaskah(readFileSync(fNaskah, "utf8"));
   if (!naskahDraft.kalimat.length) throw new Error("Naskah tidak boleh kosong.");
 
-  const v = bacaVideo(folder);
-  const kpdSeri = bacaSeri(v)?.bible.kecepatan_bicara_kpd ?? 2.5;
+  const kpdSeri = bacaPengaturan().kecepatan_bicara_kpd;
   const sumberAudio = path.join(folder, "04-suara", "narasi-mentah.wav");
   const audioNarasi = existsSync(sumberAudio) ? sumberAudio : path.join(folder, "04-suara", "narasi.wav");
   if (!existsSync(audioNarasi)) throw new Error("Audio narasi-mentah.wav tidak ditemukan.");

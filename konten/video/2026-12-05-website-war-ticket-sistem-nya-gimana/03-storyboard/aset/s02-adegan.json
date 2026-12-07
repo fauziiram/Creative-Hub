@@ -1,0 +1,103 @@
+{
+  "id": "s02-adegan",
+  "jenis": "adegan",
+  "aktor": [
+    {
+      "id": "kerumunan",
+      "jenis": "kerumunan",
+      "slot": "kiri-bawah",
+      "keadaan": "panik",
+      "jumlah": 8,
+      "skala": 1.3
+    },
+    {
+      "id": "server1",
+      "jenis": "server",
+      "slot": "kanan",
+      "keadaan": "kewalahan",
+      "pada_kata": 8
+    },
+    {
+      "id": "lb",
+      "jenis": "penyeimbang",
+      "slot": "kiri",
+      "keadaan": "normal",
+      "pada_kata": 13
+    },
+    {
+      "id": "server2",
+      "jenis": "server",
+      "slot": "kanan-atas",
+      "keadaan": "normal",
+      "pada_kata": 18
+    },
+    {
+      "id": "server3",
+      "jenis": "server",
+      "slot": "kanan-bawah",
+      "keadaan": "normal",
+      "skala": 1.1,
+      "pada_kata": 18
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "alir",
+      "pada_kata": 9,
+      "dari": "kerumunan",
+      "ke": "server1",
+      "deras": "banyak",
+      "sampai_kata": 12
+    },
+    {
+      "aksi": "getar",
+      "pada_kata": 12,
+      "aktor": "server1"
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 15,
+      "aktor": "lb"
+    },
+    {
+      "aksi": "pindah",
+      "pada_kata": 17,
+      "aktor": "lb",
+      "ke": "tengah"
+    },
+    {
+      "aksi": "alir",
+      "pada_kata": 18,
+      "dari": "kerumunan",
+      "ke": "lb",
+      "deras": "banyak"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 18,
+      "aktor": "server1",
+      "keadaan": "normal"
+    },
+    {
+      "aksi": "alir",
+      "pada_kata": 19,
+      "dari": "lb",
+      "ke": "server1",
+      "deras": "sedikit"
+    },
+    {
+      "aksi": "alir",
+      "pada_kata": 20,
+      "dari": "lb",
+      "ke": "server2",
+      "deras": "sedikit"
+    },
+    {
+      "aksi": "alir",
+      "pada_kata": 21,
+      "dari": "lb",
+      "ke": "server3",
+      "deras": "sedikit"
+    }
+  ]
+}

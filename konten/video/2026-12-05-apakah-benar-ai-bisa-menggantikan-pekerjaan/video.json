@@ -1,0 +1,98 @@
+{
+  "id": "2026-12-05-apakah-benar-ai-bisa-menggantikan-pekerjaan",
+  "judul": "System Design Santai: AI Bisa Gantikan Programmer?",
+  "ide": {
+    "teks": "Apakah benar AI bisa menggantikan pekerjaan programmer?.\nHook: Apakah benar AI bisa menggantikan programmer? Saya kasih satu tugas ke AI, dan hasilnya bikin saya mikir ulang.\nSudut: Menjawab dengan eksperimen tugas nyata, bukan sekadar opini.\nMasalah: Banyak orang cemas karier programmer akan hilang gara-gara AI.\nPertanyaan: Bagian pekerjaan engineer mana yang sudah bisa dikerjakan AI, dan mana yang belum?\nAlur:\n- Ungkap kecemasan umum soal AI dan pekerjaan.\n- Jelaskan tugas yang diberikan ke AI.\n- Tunjukkan bagian yang berhasil dan yang gagal.\n- Argumen kenapa AI belum menggantikan, dan akui sisi lawan bahwa tugas junior memang berubah.\n- Beri saran skill yang layak diasah.\nPenutup: Kamu di tim AI menggantikan atau AI membantu? Tulis alasanmu.",
+    "durasi_detik": 60,
+    "format": "9:16",
+    "penonton": "umum",
+    "jenis_hook": "curiosity",
+    "sensitif": false,
+    "bank": "hv-05"
+  },
+  "gaya": {
+    "tema": "ui-animasi"
+  },
+  "tahap_aktif": "storyboard",
+  "gerbang": {
+    "alur": {
+      "status": "disetujui",
+      "versi": 2,
+      "pada": "2026-12-05T14:19:20.054Z"
+    },
+    "naskah": {
+      "status": "disetujui",
+      "versi": 1,
+      "terkunci": true,
+      "pada": "2026-12-05T14:20:01.978Z"
+    },
+    "storyboard": {
+      "status": "menunggu review",
+      "versi": 3
+    },
+    "render": {
+      "status": "belum"
+    }
+  },
+  "jejak": {
+    "alur": {
+      "ide": "6bce41a053a5"
+    },
+    "naskah": {
+      "alur": "2ea9fd305653"
+    },
+    "storyboard": {
+      "disetujui": false,
+      "scene": {
+        "s01": {
+          "kalimat": "72c2341e351a"
+        },
+        "s02": {
+          "kalimat": "d6d118831abe"
+        },
+        "s03": {
+          "kalimat": "310daf0c3655"
+        },
+        "s04": {
+          "kalimat": "50082616f32b"
+        },
+        "s05": {
+          "kalimat": "010c33aa439e"
+        },
+        "s06": {
+          "kalimat": "b28be927c3db"
+        },
+        "s07": {
+          "kalimat": "f85d05b78b5f"
+        },
+        "s08": {
+          "kalimat": "e6c6116771f2"
+        },
+        "s09": {
+          "kalimat": "2ee142739169"
+        },
+        "s10": {
+          "kalimat": "a13d0149b9af"
+        },
+        "s11": {
+          "kalimat": "3f785e7f8e90"
+        },
+        "s12": {
+          "kalimat": "54b1631d22f1"
+        },
+        "s13": {
+          "kalimat": "ae3fdd2848ce"
+        },
+        "s14": {
+          "kalimat": "29f93113930e"
+        },
+        "s15": {
+          "kalimat": "45aa0d45e01f"
+        },
+        "s16": {
+          "kalimat": "37a578573217"
+        }
+      }
+    }
+  }
+}

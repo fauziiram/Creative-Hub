@@ -1,0 +1,166 @@
+{
+ "skor": 0.9605263157894737,
+ "jumlah_kata": 152,
+ "mirip": [
+  {
+   "i": 38,
+   "naskah": "berpikir.",
+   "terdengar": "berfikir.",
+   "cocok": 0.88
+  },
+  {
+   "i": 73,
+   "naskah": "cache",
+   "terdengar": "cash",
+   "cocok": 0.6
+  },
+  {
+   "i": 90,
+   "naskah": "Thread,",
+   "terdengar": "Trap,",
+   "cocok": 0.57
+  },
+  {
+   "i": 94,
+   "naskah": "lock",
+   "terdengar": "log",
+   "cocok": 0.63
+  },
+  {
+   "i": 109,
+   "naskah": "cache,",
+   "terdengar": "cash?",
+   "cocok": 0.6
+  },
+  {
+   "i": 133,
+   "naskah": "syntax.",
+   "terdengar": "sinteks.",
+   "cocok": 0.68
+  },
+  {
+   "i": 149,
+   "naskah": "System",
+   "terdengar": "sistem",
+   "cocok": 0.83
+  },
+  {
+   "i": 150,
+   "naskah": "Design",
+   "terdengar": "desain",
+   "cocok": 0.67
+  }
+ ],
+ "interpolasi": [],
+ "tambahan": [],
+ "kalimat": [
+  {
+   "i": 0,
+   "skor": 1,
+   "mulai_ms": 50,
+   "selesai_ms": 6280
+  },
+  {
+   "i": 1,
+   "skor": 1,
+   "mulai_ms": 6280,
+   "selesai_ms": 8320
+  },
+  {
+   "i": 2,
+   "skor": 1,
+   "mulai_ms": 8320,
+   "selesai_ms": 12240
+  },
+  {
+   "i": 3,
+   "skor": 1,
+   "mulai_ms": 12240,
+   "selesai_ms": 16560
+  },
+  {
+   "i": 4,
+   "skor": 1,
+   "mulai_ms": 16560,
+   "selesai_ms": 19080
+  },
+  {
+   "i": 5,
+   "skor": 1,
+   "mulai_ms": 19080,
+   "selesai_ms": 23480
+  },
+  {
+   "i": 6,
+   "skor": 1,
+   "mulai_ms": 23480,
+   "selesai_ms": 26820
+  },
+  {
+   "i": 7,
+   "skor": 0.9230769230769231,
+   "mulai_ms": 26870,
+   "selesai_ms": 32240
+  },
+  {
+   "i": 8,
+   "skor": 1,
+   "mulai_ms": 32240,
+   "selesai_ms": 36240
+  },
+  {
+   "i": 9,
+   "skor": 0.8181818181818182,
+   "mulai_ms": 36240,
+   "selesai_ms": 40580
+  },
+  {
+   "i": 10,
+   "skor": 1,
+   "mulai_ms": 40580,
+   "selesai_ms": 43280
+  },
+  {
+   "i": 11,
+   "skor": 0.8888888888888888,
+   "mulai_ms": 43280,
+   "selesai_ms": 47080
+  },
+  {
+   "i": 12,
+   "skor": 1,
+   "mulai_ms": 47080,
+   "selesai_ms": 49640
+  },
+  {
+   "i": 13,
+   "skor": 0.9,
+   "mulai_ms": 49640,
+   "selesai_ms": 53760
+  },
+  {
+   "i": 14,
+   "skor": 1,
+   "mulai_ms": 53810,
+   "selesai_ms": 57300
+  },
+  {
+   "i": 15,
+   "skor": 0.9,
+   "mulai_ms": 57300,
+   "selesai_ms": 60660
+  }
+ ],
+ "rekaman": "elevenlabs-2026-12-05t13-13-49-ezan-natural-pvc-s50-sim75-v4.mp3",
+ "model": "medium",
+ "kpd": 2.5078369905956115,
+ "kpd_seri": 2.5,
+ "durasi_ms": 60640,
+ "potong": {
+  "awal_ms": 0,
+  "akhir_ms": 0
+ },
+ "batas": 0.8,
+ "diterima": true,
+ "dibuat": "2026-12-05T13:20:22.101Z"
+}

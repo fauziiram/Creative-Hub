@@ -50,6 +50,8 @@ export type Sidik = {
   transkrip: string | null;
   musik: string | null;
   gaya: string | null;
+  /** true jika video dirender tanpa caption. */
+  tanpa_caption?: boolean;
 };
 
 type IdeVideo = { teks: string; durasi_detik: number; format: string; penonton?: string };
@@ -87,7 +89,7 @@ export const hitungSidik = (folder: string, ide: IdeVideo): Sidik => {
     };
   }
   const transkrip = baca(path.join(folder, "04-suara", "transkrip.json"));
-  const vj = bacaJson<{ musik?: unknown; gaya?: unknown }>(path.join(folder, "video.json"));
+  const vj = bacaJson<{ musik?: unknown; gaya?: unknown; tanpa_caption?: boolean }>(path.join(folder, "video.json"));
   return {
     ide: sidikIde(folder, ide),
     alur: alur ? hash((({ versi: _v, ...a }) => a)(alur)) : null,
@@ -96,12 +98,13 @@ export const hitungSidik = (folder: string, ide: IdeVideo): Sidik => {
     transkrip: transkrip ? hash(transkrip) : null,
     musik: vj?.musik ? hash(vj.musik) : null,
     gaya: vj?.gaya ? hash(vj.gaya) : null,
+    ...(vj?.tanpa_caption ? { tanpa_caption: true } : {}),
   };
 };
 
 /** Sidik bahan render: isi scene, naskah, gaya, musik, dan waktu rekaman. */
 export const sidikRender = (s: Sidik) =>
-  hash({ scene: Object.fromEntries(Object.entries(s.scene).map(([id, x]) => [id, x.isi])), naskah: s.naskah, transkrip: s.transkrip, musik: s.musik, gaya: s.gaya });
+  hash({ scene: Object.fromEntries(Object.entries(s.scene).map(([id, x]) => [id, x.isi])), naskah: s.naskah, transkrip: s.transkrip, musik: s.musik, gaya: s.gaya, ...(s.tanpa_caption ? { tanpa_caption: true } : {}) });
 
 export type Usang = {
   tahap: "alur" | "naskah" | "storyboard" | "suara" | "tinjauan" | "render";

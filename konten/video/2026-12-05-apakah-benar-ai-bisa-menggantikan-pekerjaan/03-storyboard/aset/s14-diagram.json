@@ -1,0 +1,67 @@
+{
+  "id": "s14-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "eng",
+      "label": "Engineer",
+      "gambar": {
+        "ikon": "pengguna"
+      },
+      "catatan": "digantikan"
+    },
+    {
+      "id": "cara",
+      "label": "Cara kerja",
+      "gambar": {
+        "ikon": "gir"
+      },
+      "catatan": "berubah"
+    },
+    {
+      "id": "draft",
+      "label": "Draft",
+      "gambar": {
+        "ikon": "dokumen"
+      }
+    },
+    {
+      "id": "review",
+      "label": "Review",
+      "gambar": {
+        "ikon": "centang"
+      }
+    },
+    {
+      "id": "merge",
+      "label": "Merge",
+      "gambar": {
+        "ikon": "cabang"
+      }
+    }
+  ],
+  "edge": [
+    {
+      "dari": "eng",
+      "ke": "cara",
+      "label": "tetap"
+    },
+    {
+      "dari": "cara",
+      "ke": "draft",
+      "label": "mulai"
+    },
+    {
+      "dari": "draft",
+      "ke": "review",
+      "label": "cek"
+    },
+    {
+      "dari": "review",
+      "ke": "merge",
+      "label": "gabung"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

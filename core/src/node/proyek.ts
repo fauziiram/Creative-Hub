@@ -1,31 +1,67 @@
-import { existsSync, readdirSync, readFileSync } from "node:fs";
+import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
 import { z } from "zod";
 import { RASIO_IDS, type RasioId } from "../config/rasio";
 import { perkiraanTranskrip } from "../lib/waktu";
 import { bacaNaskah, teksKalimat, type Naskah } from "../naskah";
-import { BibleSchema, GayaVideoSchema, MusikLatarSchema, SceneSchema, TranskripSchema, VideoPropsSchema, gabungBible, type Transkrip, type VideoProps } from "../schema";
-import { TEMA } from "../tema";
+import { BibleSchema, GayaVideoSchema, MusikLatarSchema, SceneSchema, TranskripSchema, VideoPropsSchema, gabungBible, type Bible, type Transkrip, type VideoProps } from "../schema";
+import { TEMA_IDS } from "../tema";
 
 /** Root repo Creative Hub (folder yang berisi core/, remotion/, konten/). */
 export const ROOT = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "../../..");
 export const KONTEN = process.env.CH_KONTEN ?? path.join(ROOT, "konten");
 
-const SeriSchema = z.object({
-  id: z.string(),
-  nama: z.string(),
-  bible: BibleSchema,
+/**
+ * Pengaturan bawaan semua video (konten/pengaturan.json). Bekerja di belakang:
+ * video baru memakai tema dan format ini, tahap naskah/suara memakai glosarium,
+ * kecepatan bicara, dan lafalnya. Tema tetap bisa diganti per video.
+ */
+export const PengaturanSchema = z.object({
+  bahasa: z.string().default("id"),
+  tema: z.enum(TEMA_IDS).default("cetak-biru"),
+  format: z.enum(RASIO_IDS).default("9:16"),
+  kecepatan_bicara_kpd: z.number().positive().default(2.5),
+  transisi: BibleSchema.shape.transisi,
+  /** Istilah teknis: membantu penulisan naskah dan Whisper mengeja dengan benar. */
   glosarium: z.array(z.string()).default([]),
+  /** Cara baca istilah untuk suara AI (PRD F30), mis. {"SQL": "es-kyu-el"}; naskah tidak berubah. */
+  lafal: z.record(z.string(), z.string()).default({}),
+  /** Bahasa kode yang cukup dicek parser (PRD §8.5): kode yang lolos parser tidak perlu dicek pemilik. */
+  bahasa_aman: z.array(z.string()).default([]),
 });
+export type Pengaturan = z.infer<typeof PengaturanSchema> & { bible: Bible };
+
+export const berkasPengaturan = () => path.join(KONTEN, "pengaturan.json");
+
+export const bacaPengaturan = (): Pengaturan => {
+  const f = berkasPengaturan();
+  const p = PengaturanSchema.parse(existsSync(f) ? bacaJson(f) : {});
+  return {
+    ...p,
+    bahasa_aman: p.bahasa_aman.map((b) => b.toLowerCase()),
+    bible: BibleSchema.parse({ bahasa: p.bahasa, tema: p.tema, kecepatan_bicara_kpd: p.kecepatan_bicara_kpd, rasio_bawaan: [p.format], transisi: p.transisi }),
+  };
+};
+
+/** Mengubah sebagian pengaturan bawaan; mengembalikan hasilnya. */
+export const ubahPengaturan = (ubah: Partial<z.input<typeof PengaturanSchema>>) => {
+  const f = berkasPengaturan();
+  const lama = existsSync(f) ? bacaJson(f) : {};
+  // Nilai undefined berarti "tidak diubah", bukan "kembalikan ke bawaan".
+  const isi = Object.fromEntries(Object.entries(ubah).filter(([, v]) => v !== undefined));
+  const baru = PengaturanSchema.parse({ ...(lama as object), ...isi });
+  writeFileSync(f, JSON.stringify(baru, null, 2) + "\n");
+  return bacaPengaturan();
+};
 
 const VideoJsonSchema = z.object({
   id: z.string(),
   judul: z.string(),
-  seri: z.string().optional(),
   ide: z.object({ format: z.enum(RASIO_IDS) }).loose(),
   gaya: GayaVideoSchema.optional(),
   musik: MusikLatarSchema.optional(),
+  tanpa_caption: z.boolean().optional(),
 });
 
 /** Scene di storyboard.json: seperti SceneSchema, boleh merujuk aset terpisah lewat `aset`. */
@@ -47,7 +83,7 @@ export const cariFolderVideo = (kunci: string) => {
 export type Proyek = {
   folder: string;
   video: z.infer<typeof VideoJsonSchema>;
-  seri: z.infer<typeof SeriSchema> | null;
+  pengaturan: Pengaturan;
   naskah: Naskah;
   /** null jika belum ada storyboard. */
   scenes: VideoProps["scenes"] | null;
@@ -55,11 +91,17 @@ export type Proyek = {
   transkrip: Transkrip | null;
 };
 
+/** Catatan pemilik di 01-ide.md bagian "## Catatan", kalau ada. */
+const bacaCatatan = (folder: string) => {
+  const f = path.join(folder, "01-ide.md");
+  if (!existsSync(f)) return undefined;
+  const m = readFileSync(f, "utf8").match(/##\s*Catatan\s*\n([\s\S]*?)(\n##\s|$)/);
+  return m?.[1].trim() || undefined;
+};
+
 /** Memuat semua bahan satu video dari foldernya. */
 export const bacaProyek = (folder: string): Proyek => {
   const video = VideoJsonSchema.parse(bacaJson(path.join(folder, "video.json")));
-  const berkasSeri = video.seri ? path.join(KONTEN, "seri", video.seri, "seri.json") : null;
-  const seri = berkasSeri && existsSync(berkasSeri) ? SeriSchema.parse(bacaJson(berkasSeri)) : null;
   const naskah = bacaNaskah(readFileSync(path.join(folder, "02-naskah", "naskah.md"), "utf8"));
 
   let scenes: Proyek["scenes"] = null;
@@ -76,12 +118,12 @@ export const bacaProyek = (folder: string): Proyek => {
 
   const berkasTr = path.join(folder, "04-suara", "transkrip.json");
   const transkrip = existsSync(berkasTr) ? TranskripSchema.parse(bacaJson(berkasTr)) : null;
-  return { folder, video, seri, naskah, scenes, transkrip };
+  return { folder, video, pengaturan: bacaPengaturan(), naskah, scenes, transkrip };
 };
 
 /**
  * Menyusun props renderer. Tanpa rekaman, waktu kata diperkirakan dari
- * kecepatan bicara seri, jadi storyboard tetap bisa dipratinjau.
+ * kecepatan bicara bawaan, jadi storyboard tetap bisa dipratinjau.
  */
 /** Berkas review versi turunan untuk satu rasio, misalnya 03-storyboard/turunan-9x16.json. */
 export const berkasTurunan = (folder: string, rasio: RasioId) => path.join(folder, "03-storyboard", `turunan-${rasio.replace(":", "x")}.json`);
@@ -101,32 +143,23 @@ export const timpaTurunan = (folder: string, rasio: RasioId): Record<string, Rec
 export const buatProps = (p: Proyek, o: { rasio?: RasioId; debug_safezone?: boolean } = {}): VideoProps => {
   if (!p.scenes) throw new Error("Belum ada 03-storyboard/storyboard.json");
   const gaya = p.video.gaya;
-  const bible = gabungBible(p.seri?.bible, p.video.ide.format, gaya);
+  const bible = gabungBible(p.pengaturan.bible, p.video.ide.format, gaya);
   const transkrip = p.transkrip ?? perkiraanTranskrip(teksKalimat(p.naskah), bible.kecepatan_bicara_kpd);
   if (transkrip.kalimat.length !== p.naskah.kalimat.length) {
     throw new Error(`Transkrip punya ${transkrip.kalimat.length} kalimat, naskah ${p.naskah.kalimat.length}. Naskah berubah setelah rekaman? Jalankan ulang "hub suara".`);
   }
   const rasio = o.rasio ?? p.video.ide.format;
   const timpa = rasio !== p.video.ide.format ? timpaTurunan(p.folder, rasio) : {};
-  const targetKarakter = bible.tanpa_maskot ? undefined : (gaya?.karakter_utama ?? (gaya?.tema ? TEMA[gaya.tema].maskot.id : undefined));
   const targetLatar = gaya?.latar;
   const scenes = p.scenes.map((s) => {
     const dasar = timpa[s.id] ? { ...s, ...timpa[s.id] } : s;
-    const tanpaMaskot = bible.tanpa_maskot
-      ? {
-          ...(dasar.template === "character" ? { template: "title" as const } : {}),
-          karakter: undefined,
-          ketukan: dasar.ketukan.filter((k) => k.aksi !== "ekspresi"),
-        }
-      : {};
     const hasil = {
       ...dasar,
-      ...(targetKarakter && dasar.karakter ? { karakter: { ...dasar.karakter, id: targetKarakter } } : {}),
       ...(targetLatar && !dasar.latar ? { latar: targetLatar } : {}),
-      ...tanpaMaskot,
     };
     return SceneSchema.parse(hasil);
   });
+  const referensi = bacaCatatan(p.folder);
   return VideoPropsSchema.parse({
     judul: p.video.judul,
     rasio,
@@ -135,5 +168,7 @@ export const buatProps = (p: Proyek, o: { rasio?: RasioId; debug_safezone?: bool
     transkrip,
     scenes,
     ...(p.video.musik ? { musik: p.video.musik } : {}),
+    ...(p.video.tanpa_caption ? { tanpa_caption: true } : {}),
+    ...(referensi ? { referensi } : {}),
   });
 };

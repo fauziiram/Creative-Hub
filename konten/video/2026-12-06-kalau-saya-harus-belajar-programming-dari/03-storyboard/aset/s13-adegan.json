@@ -1,0 +1,67 @@
+{
+  "id": "s13-adegan",
+  "jenis": "adegan",
+  "judul": "// pamerkan proyek",
+  "aktor": [
+    {
+      "id": "dev",
+      "jenis": "orang",
+      "slot": "kiri-bawah",
+      "keadaan": "senang",
+      "skala": 1.25
+    },
+    {
+      "id": "laptop",
+      "jenis": "laptop",
+      "slot": "kiri",
+      "keadaan": "sukses",
+      "skala": 1.2
+    },
+    {
+      "id": "crowd",
+      "jenis": "kerumunan",
+      "slot": "kanan-bawah",
+      "keadaan": "normal",
+      "jumlah": 4,
+      "skala": 0.95
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "bicara",
+      "pada_kata": 143,
+      "aktor": "dev",
+      "ikon": "ide"
+    },
+    {
+      "aksi": "pindah",
+      "pada_kata": 146,
+      "aktor": "laptop",
+      "ke": "tengah"
+    },
+    {
+      "aksi": "teks",
+      "pada_kata": 147,
+      "teks": "proyek kecil",
+      "dekat": "laptop",
+      "nada": "baik"
+    },
+    {
+      "aksi": "pindah",
+      "pada_kata": 148,
+      "aktor": "crowd",
+      "ke": "bawah"
+    },
+    {
+      "aksi": "bicara",
+      "pada_kata": 149,
+      "aktor": "crowd",
+      "ikon": "seru"
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 150,
+      "aktor": "laptop"
+    }
+  ]
+}

@@ -1,18 +1,14 @@
-import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
+import { mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import path from "node:path";
 import { expect } from "vitest";
 import { penyediaTiruan } from "../src/llm";
 
-/** Folder konten sementara dengan satu seri "uji". Set CH_KONTEN sebelum modul node diimpor. */
-export const siapkanKonten = (seri: Record<string, unknown> = {}) => {
+/** Folder konten sementara dengan pengaturan bawaan uji. Set CH_KONTEN sebelum modul node diimpor. */
+export const siapkanKonten = (pengaturan: Record<string, unknown> = {}) => {
   const konten = mkdtempSync(path.join(tmpdir(), "ch-konten-"));
   process.env.CH_KONTEN = konten;
-  mkdirSync(path.join(konten, "seri", "uji"), { recursive: true });
-  writeFileSync(
-    path.join(konten, "seri", "uji", "seri.json"),
-    JSON.stringify({ id: "uji", nama: "Uji", bible: { bahasa: "id", tema: "terminal-malam", kecepatan_bicara_kpd: 2.5, rasio_bawaan: ["9:16"], transisi: "fade" }, glosarium: ["cache"], ...seri }),
-  );
+  writeFileSync(path.join(konten, "pengaturan.json"), JSON.stringify({ tema: "terminal-malam", format: "9:16", kecepatan_bicara_kpd: 2.5, glosarium: ["cache"], ...pengaturan }));
   return konten;
 };
 
@@ -21,7 +17,7 @@ const nomorKata = (isi: string) => {
   return (t: string) => nomor.find(([, w]) => w.toLowerCase().startsWith(t))![0];
 };
 
-/** Jawaban LLM tiruan untuk ide → alur → naskah → storyboard (4 scene) → aset list dan code. */
+/** Jawaban LLM tiruan untuk ide → alur → naskah → storyboard (4 scene) → aset list, code, dan adegan. */
 export const penyediaPipeline = () =>
   penyediaTiruan([
     JSON.stringify({
@@ -56,10 +52,10 @@ export const penyediaPipeline = () =>
       expect(p.pesan[0].isi).toContain("[9]");
       return JSON.stringify({
         scenes: [
-          { id: "s01", peran: "hook", ide_visual: "Maskot menatap server yang lambat seperti jam pasir tak kunjung habis, wajah kaget", shot: "dekat", template: "character", heading: "Aplikasi lambat?", kalimat_mulai: 0, kalimat_selesai: 0, karakter: { id: "kursor", ekspresi: "kaget" } },
+          { id: "s01", peran: "hook", ide_visual: "Judul besar aplikasi lambat muncul di atas server yang berdenyut pelan", shot: "dekat", template: "title", heading: "Aplikasi lambat?", kalimat_mulai: 0, kalimat_selesai: 0 },
           { id: "s02", peran: "isi", ide_visual: "Dua manfaat cache ditulis satu per satu, yang kedua disorot", shot: "sedang", template: "list", heading: "Fungsi cache", kalimat_mulai: 1, kalimat_selesai: 3, brief_aset: "dua poin manfaat cache" },
           { id: "s03", peran: "isi", ide_visual: "Fungsi ambil ditampilkan, baris cek cache lalu database disorot bergantian", shot: "dekat", template: "code", heading: "Pola cache-aside", kalimat_mulai: 4, kalimat_selesai: 6, brief_aset: "fungsi JS cek cache lalu database" },
-          { id: "s04", peran: "penutup", ide_visual: "Maskot menunjuk endpoint paling sibuk sambil tersenyum lega", shot: "lebar", template: "character", heading: "Coba sekarang", kalimat_mulai: 7, kalimat_selesai: 9, karakter: { id: "kursor", ekspresi: "senang" } },
+          { id: "s04", peran: "penutup", ide_visual: "Server sibuk mengirim paket ke cache kecil, server berubah tenang dan sukses", shot: "lebar", template: "adegan", heading: "Coba sekarang", kalimat_mulai: 7, kalimat_selesai: 9, brief_aset: "server mengalirkan request ke cache, lalu server sukses" },
         ],
       });
     },
@@ -81,6 +77,23 @@ export const penyediaPipeline = () =>
         ],
       });
     },
+    (p) => {
+      const cari = nomorKata(p.pesan[0].isi);
+      return JSON.stringify({
+        adegan: {
+          judul: "Cache bikin cepat",
+          aktor: [
+            { id: "app", jenis: "server", slot: "kiri", keadaan: "sibuk" },
+            { id: "c", jenis: "cache", slot: "kanan", label: "cache" },
+          ],
+          aksi: [
+            { aksi: "alir", pada_kata: cari("pasang"), dari: "app", ke: "c", deras: "banyak" },
+            { aksi: "ubah", pada_kata: cari("rasakan"), aktor: "app", keadaan: "sukses" },
+            { aksi: "sorot", pada_kata: cari("rasakan"), aktor: "c" },
+          ],
+        },
+      });
+    },
   ]);
 
 type Node = typeof import("../src/node");
@@ -88,7 +101,7 @@ type Node = typeof import("../src/node");
 /** Menjalankan pipeline AI sampai storyboard beraset. */
 export const jalankanPipeline = async (node: Node, o: { sensitif?: boolean; judul?: string; format?: "9:16" | "16:9" } = {}) => {
   const k = { penyedia: penyediaPipeline(), model: () => "tiruan", tanpaCache: true };
-  const folder = node.buatVideo({ ide: "Kenapa aplikasi lambat dan bagaimana cache membantu", seri: "uji", durasi: 30, sensitif: o.sensitif, judul: o.judul, format: o.format });
+  const folder = node.buatVideo({ ide: "Kenapa aplikasi lambat dan bagaimana cache membantu", durasi: 30, sensitif: o.sensitif, judul: o.judul, format: o.format });
   await node.tahapAlur(folder, k);
   await node.tahapNaskah(folder, k);
   await expect(node.tahapStoryboard(folder, k)).rejects.toThrow(/belum terkunci/);

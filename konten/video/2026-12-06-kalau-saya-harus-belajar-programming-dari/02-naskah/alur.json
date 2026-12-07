@@ -1,0 +1,50 @@
+{
+  "versi": 1,
+  "judul": "Belajar Programming dari Nol 2026: Roadmap Versi Engineer",
+  "hook": "Kalau besok saya mulai belajar programming dari nol, saya nggak akan buka tutorial 40 jam. Ini yang saya lakukan.",
+  "jenis_hook_terpilih": "Contrarian Hook (Formula C: Contrarian + Explanation)",
+  "alternatif_hook": [
+    {
+      "jenis": "Question Hook",
+      "teks": "Kalau mulai dari nol di 2026, urutan belajar coding yang paling masuk akal itu apa?",
+      "alasan": "Langsung menyasar pertanyaan yang sama dengan isi kepala pemula, bikin penonton nunggu jawabannya."
+    },
+    {
+      "jenis": "Problem Hook",
+      "teks": "Roadmap di internet saling bertentangan, jadi kamu cuma numpuk tutorial dan nggak pernah bikin apa-apa.",
+      "alasan": "Menampar masalah nyata audiens di 3 detik pertama, terasa relevan dan personal."
+    },
+    {
+      "jenis": "Storytelling Hook",
+      "teks": "Bayangkan kamu habis nonton 40 jam tutorial, terus buka editor... dan bengong. Kenapa bisa gitu?",
+      "alasan": "Membuat penonton membayangkan situasinya sendiri, memancing rasa penasaran lewat pengalaman."
+    }
+  ],
+  "poin": [
+    {
+      "judul": "Kenapa Roadmap Internet Bikin Nyangkut",
+      "inti": "Masalahnya bukan kurang materi, tapi kebanyakan materi. Tiap video nyaranin bahasa berbeda, akhirnya kamu cuma numpuk tutorial dan nggak pernah mulai bikin apa-apa. Yang dibutuhkan bukan roadmap paling lengkap, tapi urutan yang benar-benar bisa dijalankan."
+    },
+    {
+      "judul": "Satu Bahasa, Fundamental Secukupnya",
+      "inti": "Pilih satu bahasa dan jangan pindah-pindah dulu. Pelajari fundamental secukupnya: variabel, fungsi, struktur data dasar, HTTP, dan database dasar. Setelah itu berhenti belajar teori, langsung bikin proyek kecil."
+    },
+    {
+      "judul": "AI Jadi Mentor, Bukan Joki",
+      "inti": "Pakai AI untuk menjelaskan error dan jawab pertanyaan 'kenapa ini jalan?', bukan buat nyalin jawaban jadi. Biasakan Git dari hari pertama dan latih membaca error message — dua skill yang dipakai hampir tiap hari kerja."
+    },
+    {
+      "judul": "Kunci yang Bikin Beda: Hasilnya Dipamerkan",
+      "inti": "Insight utamanya di sini: proyek kecil itu harus dipamerkan. Push ke GitHub atau jadikan konten. Begitu ada yang lihat, kamu punya alasan buat menyelesaikan. Belajar coding itu seperti belajar masak — harus sering masak sendiri, bukan cuma nonton video resep."
+    }
+  ],
+  "penutup": "Jadi urutannya sederhana: satu bahasa, fundamental secukupnya, bikin proyek kecil, AI sebagai mentor, lalu pamerkan hasilnya. Ini pendekatan pribadi saya, jalur tiap orang bisa berbeda. Kamu sekarang ada di langkah yang mana? Tulis di komen, nanti saya bantu arahkan.",
+  "perlu_dicek": [
+    "Pastikan tidak ada klaim 'pasti dapat kerja' atau janji hasil dalam narasi maupun teks di layar.",
+    "Sebutkan eksplisit bahwa ini pendekatan pribadi dan jalur belajar tiap orang berbeda.",
+    "Frasa 'tutorial 40 jam' dipakai sebagai contoh umum, bukan data statistik — jangan dibingkai sebagai temuan riset.",
+    "Cek durasi: 4 poin + visual peta jalan, cuplikan terminal, dan chat AI harus muat di target 90 detik.",
+    "Siapkan visual peta jalan empat langkah dengan ikon, plus rekaman layar terminal dan chat AI saat bertanya error.",
+    "Tidak ada angka benchmark atau kutipan yang perlu diverifikasi karena tidak ada yang diklaim."
+  ]
+}

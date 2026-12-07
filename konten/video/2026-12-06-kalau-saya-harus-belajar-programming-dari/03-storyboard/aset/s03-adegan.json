@@ -1,0 +1,103 @@
+{
+  "id": "s03-adegan",
+  "jenis": "adegan",
+  "judul": "Roadmap numpuk",
+  "aktor": [
+    {
+      "id": "orang",
+      "jenis": "orang",
+      "slot": "bawah",
+      "keadaan": "panik",
+      "skala": 1.3,
+      "label": "kamu"
+    },
+    {
+      "id": "dok_kiri",
+      "jenis": "dokumen",
+      "slot": "kiri-atas",
+      "keadaan": "normal",
+      "jumlah": 5,
+      "skala": 0.95,
+      "label": "roadmap",
+      "pada_kata": 25
+    },
+    {
+      "id": "dok_kanan",
+      "jenis": "dokumen",
+      "slot": "kanan-atas",
+      "keadaan": "normal",
+      "jumlah": 5,
+      "skala": 0.95,
+      "pada_kata": 29
+    },
+    {
+      "id": "laptop",
+      "jenis": "laptop",
+      "slot": "kanan",
+      "keadaan": "galat",
+      "skala": 1.1,
+      "label": "tanpa proyek"
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "alir",
+      "pada_kata": 25,
+      "dari": "dok_kiri",
+      "ke": "orang",
+      "deras": "banyak",
+      "sampai_kata": 32
+    },
+    {
+      "aksi": "alir",
+      "pada_kata": 29,
+      "dari": "dok_kanan",
+      "ke": "orang",
+      "deras": "banyak",
+      "sampai_kata": 32
+    },
+    {
+      "aksi": "teks",
+      "pada_kata": 29,
+      "teks": "terlalu banyak",
+      "dekat": "orang",
+      "nada": "buruk",
+      "sampai_kata": 32
+    },
+    {
+      "aksi": "bicara",
+      "pada_kata": 32,
+      "aktor": "dok_kanan",
+      "ikon": "silang",
+      "sampai_kata": 34
+    },
+    {
+      "aksi": "getar",
+      "pada_kata": 32,
+      "aktor": "dok_kiri"
+    },
+    {
+      "aksi": "getar",
+      "pada_kata": 36,
+      "aktor": "orang"
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 38,
+      "aktor": "laptop"
+    },
+    {
+      "aksi": "getar",
+      "pada_kata": 38,
+      "aktor": "laptop"
+    },
+    {
+      "aksi": "bicara",
+      "pada_kata": 40,
+      "aktor": "laptop",
+      "teks": "0 proyek",
+      "ikon": "silang",
+      "sampai_kata": 41
+    }
+  ]
+}

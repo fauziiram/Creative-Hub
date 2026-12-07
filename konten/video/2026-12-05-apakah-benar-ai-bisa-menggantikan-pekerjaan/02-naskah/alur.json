@@ -1,0 +1,50 @@
+{
+  "versi": 2,
+  "judul": "System Design Santai: AI Bisa Gantikan Programmer?",
+  "hook": "Apakah benar AI bisa menggantikan programmer? Saya kasih satu tugas nyata ke AI, hasilnya bikin mikir ulang.",
+  "jenis_hook_terpilih": "Curiosity Hook (Formula A: Curiosity + Question + Promise)",
+  "alternatif_hook": [
+    {
+      "jenis": "Problem Hook",
+      "teks": "Takut karier programmer hilang gara-gara AI? Saya uji satu fitur nyata, ini bagian yang berhasil dan gagal.",
+      "alasan": "Langsung menyentuh kecemasan audiens, lalu menjanjikan bukti eksperimen."
+    },
+    {
+      "jenis": "Contrarian Hook",
+      "teks": "AI bukan pengganti programmer—setidaknya untuk tugas ini. Saya catat revisi, bug, dan waktu sampai fitur benar.",
+      "alasan": "Mematahkan asumsi umum, tetapi tetap dibatasi pada konteks eksperimen."
+    },
+    {
+      "jenis": "Storytelling Hook",
+      "teks": "Bayangkan saya serahkan satu fitur nyata ke AI, lalu hitung berapa kali manusia harus memperbaiki kodenya.",
+      "alasan": "Membuat penonton membayangkan situasi dan penasaran dengan hasil hitungannya."
+    }
+  ],
+  "poin": [
+    {
+      "judul": "Kenapa ini penting",
+      "inti": "Banyak orang cemas karier programmer hilang karena AI. Wajar. Tapi mari pisahkan rasa takut dari bukti: bagian kerja engineer mana yang benar-benar sudah bisa diambil AI?"
+    },
+    {
+      "judul": "Eksperimen tugas nyata",
+      "inti": "Saya kasih AI satu fitur kecil di repo sederhana. Saya minta kode yang jalan, lalu nilai correctness, edge case, security, dan maintainability—plus berapa kali manusia harus koreksi. Saya sebut model dan tool yang dipakai di layar."
+    },
+    {
+      "judul": "Hasil: hijau vs merah",
+      "inti": "Di diff editor, bagian benar saya tandai hijau, bug merah. AI cepat bikin kerangka, tapi sering meleset di edge case, security, dan konteks bisnis—akhirnya manusia tetap review."
+    },
+    {
+      "judul": "Insight: asisten, bukan pengganti",
+      "inti": "Untuk tugas ini, AI belum menggantikan engineer: dia asisten cepat mengetik, tapi tidak tahu konteks bisnis dan tidak bertanggung jawab saat produk rusak. Tugas junior memang berubah; skill yang layak diasah: membaca kode, testing, debugging, security, dan komunikasi masalah."
+    }
+  ],
+  "penutup": "Ringkasnya: untuk tugas, model, dan waktu percobaan ini, AI belum menggantikan engineer—dia mengubah cara kerja. Kamu di tim AI menggantikan atau AI membantu? Tulis alasanmu, dan ikuti seri System Design Santai.",
+  "perlu_dicek": [
+    "Sebutkan nama model dan tool yang benar-benar dipakai saat eksperimen; jangan mengarang.",
+    "Isi waktu sampai fitur benar, jumlah revisi, dan bug dari tes dengan data eksperimen sendiri.",
+    "Pastikan visual diff berasal dari kode AI dan tanda merah/hijau sesuai temuan.",
+    "Cek klaim agar tidak generalisasi: hasil hanya berlaku untuk tugas, model, dan waktu percobaan, bukan prediksi masa depan.",
+    "Pastikan penilaian mencakup edge case, security, maintainability, dan konteks bisnis.",
+    "Sampaikan bahwa AI tidak bertanggung jawab saat produk rusak sebagai analogi/opini, bukan klaim teknis mutlak."
+  ]
+}

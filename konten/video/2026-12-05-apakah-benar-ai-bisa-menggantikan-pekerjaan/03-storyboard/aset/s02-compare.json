@@ -1,0 +1,33 @@
+{
+  "id": "s02-compare",
+  "jenis": "compare",
+  "sisi": [
+    {
+      "id": "takut",
+      "judul": "Takut",
+      "gambar": {
+        "ikon": "peringatan"
+      },
+      "nada": "buruk",
+      "batang": 0.25,
+      "poin": [
+        "Kecemasan karier",
+        "Hilang itu wajar"
+      ]
+    },
+    {
+      "id": "bukti",
+      "judul": "Bukti",
+      "gambar": {
+        "ikon": "centang"
+      },
+      "nada": "baik",
+      "batang": 0.85,
+      "poin": [
+        "Pisahkan dari takut",
+        "Siap diisi"
+      ]
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

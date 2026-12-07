@@ -1,0 +1,26 @@
+{
+  "id": "s01-chat",
+  "jenis": "chat",
+  "judul": "Asisten AI",
+  "subjudul": "online",
+  "gambar": {
+    "ikon": "cpu"
+  },
+  "pesan": [
+    {
+      "dari": "kanan",
+      "teks": "Bisa ganti programmer?",
+      "pada_kata": 5
+    },
+    {
+      "dari": "kiri",
+      "teks": "•••",
+      "pada_kata": 7
+    },
+    {
+      "dari": "kiri",
+      "teks": "Kasih tugasnya",
+      "pada_kata": 9
+    }
+  ]
+}

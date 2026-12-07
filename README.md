@@ -70,7 +70,7 @@ kalau kosong, base URL dan kunci OpenCode dipakai. Hanya teks naskah yang dikiri
   kalimat dibagi menurut panjang kata. Jeda 320 ms antar kalimat, 650 ms antar bagian naskah.
 - Audio tiap kalimat di-cache di `data/tts-cache/` menurut suara, kecepatan, dan teksnya. Setelah revisi
   kecil, hanya kalimat yang berubah yang disintesis ulang. Pemakaian dicatat di `data/tts-log.jsonl`.
-- Istilah yang salah ucap diberi cara baca di `seri.json`: `"lafal": { "SQL": "es-kyu-el" }`. Hanya teks
+- Istilah yang salah ucap diberi cara baca di `konten/pengaturan.json`: `"lafal": { "SQL": "es-kyu-el" }`. Hanya teks
   yang dikirim ke TTS yang diganti; naskah, caption, dan transkrip tetap memakai tulisan aslinya.
 - Rekaman sendiri dan suara AI saling menggantikan: yang terakhir diproses yang dipakai render.
 
@@ -82,7 +82,7 @@ ffmpeg tidak perlu dipasang: `hub` memakai ffmpeg bawaan Remotion. Variabel opsi
 Salin `env.contoh` menjadi `.env`, isi kunci dan base URL OpenCode Go serta nama model. Lalu:
 
 ```console
-npm run hub -- baru "Kenapa index database bikin query cepat" --seri system-design-santai --format 9:16 --durasi 60
+npm run hub -- baru "Kenapa index database bikin query cepat" --tema cetak-biru --format 9:16 --durasi 60
 npm run hub -- alur index          # 02-naskah/alur.json, tinjau dan edit
 npm run hub -- naskah index        # 02-naskah/naskah.md + catatan-naskah.md (klaim yang perlu dicek)
 npm run hub -- revisi index 2 "lebih singkat, tambah analogi rak buku"
@@ -105,7 +105,7 @@ artefak tahapnya siap dan tidak usang. `hub` menulis ulang `README.md` setiap vi
 apa pun: status gerbang, yang perlu dikerjakan, dan perintah berikutnya.
 
 ```console
-npm run hub -- seri-baru belajar-git --tema cabang --format 9:16   # seri + bible
+npm run hub -- pengaturan --tema cetak-biru --format 9:16   # bawaan semua video (konten/pengaturan.json)
 npm run hub -- daftar                       # semua video dan langkah berikutnya
 npm run hub -- status index                 # gerbang dan tindakan satu video
 npm run hub -- cek-aset index               # tampilkan kode/terminal yang perlu kamu cek
@@ -122,9 +122,9 @@ npm run hub -- setujui index render         # setelah MP4 ditonton
   adanya (`hub setujui index storyboard --terima-usang`).
 - **Pemeriksa kualitas** (`hub cek`, juga otomatis sebelum render) menulis `05-render/laporan-qc.md`:
   aturan scene dan aset, gerbang, kecocokan rekaman ≥ 80%, tinjauan manual untuk konten sensitif
-  (`hub baru ... --sensitif` atau kategori seri medis/hukum/keuangan, lalu `hub setujui index tinjauan`),
+  (`hub baru ... --sensitif`, lalu `hub setujui index tinjauan`),
   logo tanpa sumber brand kit, lisensi aset, dan batas durasi platform.
-- Kode yang lolos parser tetap perlu dicek, kecuali bahasanya kamu tandai aman di `seri.json`
+- Kode yang lolos parser tetap perlu dicek, kecuali bahasanya kamu tandai aman di `konten/pengaturan.json`
   (`"bahasa_aman": ["json"]`). Terminal selalu perlu dicek.
 - Berkas yang kamu taruh di `aset/manual/`, `aset/unduhan/`, atau `aset/ai/` didaftarkan otomatis ke
   `aset/aset.json` dengan status "perlu dilengkapi"; isi lisensinya. Aset tanpa lisensi yang dipakai scene

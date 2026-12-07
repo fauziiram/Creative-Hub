@@ -1,5 +1,6 @@
 import { useRef, useState } from "react";
 import type { PlayerRef } from "@remotion/player";
+import type { HasilPerbaikan } from "@creative-hub/core/node";
 import { msKeFrame, RASIO } from "@creative-hub/core";
 import { formatDurasi, formatUkuran, GalatPermintaan, minta, type DataVideo, type HasilQc } from "../api";
 import { Pratinjau } from "../komponen/pratinjau";
@@ -16,6 +17,12 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
   const [perBagian, setPerBagian] = useState(false);
   const rasio = d.ide.format;
   const jalan = sedangJalan(d.jobs, ["render"]);
+  const memperbaiki = sedangJalan(d.jobs, ["perbaiki", "aset"]);
+  const tanpaCaption = Boolean((d.video as { tanpa_caption?: boolean }).tanpa_caption);
+  const adaSuara = Boolean(d.props?.transkrip.audio.berkas);
+  // Hasil perbaikan otomatis terakhir (job selesai paling baru).
+  const jobPerbaiki = d.jobs.find((j) => j.jenis === "perbaiki");
+  const hasilPerbaiki = jobPerbaiki?.status === "selesai" && jobPerbaiki.hasil ? (JSON.parse(jobPerbaiki.hasil) as HasilPerbaikan) : null;
   const g = d.video.gerbang;
   const qc = d.qc.render;
   const kaku = qc?.hasil.filter((h) => h.jenis === "kaku") ?? [];
@@ -41,6 +48,8 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
   };
   const render = (draf: boolean) => aksi(() => minta(`/api/video/${id}/job`, { body: { jenis: "render", masukan: { rasio, draf, perBagian: perBagian || undefined } } }));
   const eksporSrt = () => aksi(() => minta(`/api/video/${id}/srt`, { body: { rasio } }));
+  const perbaiki = () => aksi(() => minta(`/api/video/${id}/job`, { body: { jenis: "perbaiki", masukan: { rasio } } }));
+  const aturCaption = (tampil: boolean) => aksi(() => minta(`/api/video/${id}/caption`, { metode: "PUT", body: { tampil } }));
   const setujui = (tahap: "render" | "tinjauan") => aksi(() => minta(`/api/video/${id}/setujui`, { body: { tahap } }));
 
   if (!d.props) {
@@ -77,6 +86,10 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
           <p>Tonton pratinjau dulu. Render final hanya jalan kalau semua aturan kaku lolos; draf boleh kapan saja.</p>
         </div>
         <div className="aksi">
+          <label className="opsi" style={{ padding: "6px 10px" }} title={adaSuara ? "Narasi tetap ada, teks caption tidak ditampilkan" : "Video tanpa suara memang tidak memakai caption"}>
+            <input type="checkbox" checked={tanpaCaption} onChange={(e) => void aturCaption(!e.target.checked)} />
+            <span>Tanpa caption</span>
+          </label>
           <label className="opsi" style={{ padding: "6px 10px" }}>
             <input type="checkbox" checked={perBagian} onChange={(e) => setPerBagian(e.target.checked)} />
             <span>Render per bagian</span>
@@ -93,7 +106,7 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
         </div>
       </header>
 
-      <StatusJob jobs={d.jobs} jenis={["render"]} padaUlang={muat} />
+      <StatusJob jobs={d.jobs} jenis={["render", "perbaiki"]} padaUlang={muat} />
       {qcJob?.hasil && <DaftarQc judul="Render ditolak pemeriksa kualitas" hasil={qcJob.hasil.filter((h) => h.jenis === "kaku")} />}
       {galat && (galat.hasil?.length ? <DaftarQc judul={galat.pesan} hasil={galat.hasil} /> : <Galat pesan={galat.pesan} />)}
       <Usang d={d} tahap={["render", "suara"]} />
@@ -200,6 +213,15 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
             ))}
           </div>
           {kaku.length > 0 && <DaftarQc judul="Harus dibereskan dulu" hasil={kaku} />}
+          {(kaku.length > 0 || qcJob?.hasil?.length) && (
+            <div style={{ display: "flex", flexDirection: "column", gap: 6 }}>
+              <button type="button" className="tombol utama" disabled={memperbaiki || jalan} onClick={() => void perbaiki()}>
+                {memperbaiki ? "AI sedang memperbaiki…" : "✨ Perbaiki otomatis dengan AI"}
+              </button>
+              <span className="bantuan">AI membuat ulang aset scene yang bermasalah dan merapikan heading. Hal yang butuh keputusanmu (cek aset, persetujuan, lisensi) ditunjukkan langkahnya.</span>
+            </div>
+          )}
+          {hasilPerbaiki && <HasilPerbaikanPanel h={hasilPerbaiki} id={id} />}
           {saran.length > 0 && (
             <div className="pesan peringatan">
               <strong>Saran</strong>
@@ -243,3 +265,48 @@ export const Render = ({ d, muat }: { d: DataVideo; muat: () => void }) => {
     </main>
   );
 };
+
+const HasilPerbaikanPanel = ({ h, id }: { h: HasilPerbaikan; id: string }) => (
+  <div className={`pesan ${h.manual.length || h.gagal.length ? "peringatan" : "sukses"}`}>
+    <strong>
+      Perbaikan otomatis: {h.sebelum.gagal} → {h.sesudah.gagal} isu kaku
+    </strong>
+    {h.diperbaiki.length > 0 && (
+      <ul>
+        {h.diperbaiki.map((x, i) => (
+          <li key={i}>
+            ✓ <span className="mono">{x.artefak}</span> · {x.tindakan}
+          </li>
+        ))}
+      </ul>
+    )}
+    {h.gagal.length > 0 && (
+      <ul>
+        {h.gagal.map((x, i) => (
+          <li key={i}>
+            ✗ <span className="mono">{x.artefak}</span> · {x.tindakan}
+          </li>
+        ))}
+      </ul>
+    )}
+    {h.setujuiUlangStoryboard && (
+      <span>
+        Scene yang diperbaiki perlu kamu lihat lalu setujui ulang storyboard. <a href={hrefTahap(id, "storyboard")}>Ke storyboard →</a>
+      </span>
+    )}
+    {h.manual.length > 0 && (
+      <>
+        <span>Perlu kamu:</span>
+        <ul>
+          {h.manual.map((x, i) => (
+            <li key={i}>
+              <span className="mono">{x.artefak}</span> · {x.arahan}{" "}
+              {x.ke && x.ke !== "render" && <a href={hrefTahap(id, x.ke)}>Buka {x.ke} →</a>}
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+    {!h.diperbaiki.length && !h.manual.length && !h.gagal.length && <span>Tidak ada isu yang perlu diperbaiki.</span>}
+  </div>
+);

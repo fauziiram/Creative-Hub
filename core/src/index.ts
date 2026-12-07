@@ -16,3 +16,4 @@ export * from "./lib/musik";
 export * from "./naskah";
 export * from "./suara/normalisasi";
 export * from "./suara/selaras";
+export * from "./schema/bank-ide";

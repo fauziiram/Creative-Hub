@@ -1,0 +1,287 @@
+{
+  "versi": 2,
+  "scenes": [
+    {
+      "id": "s01",
+      "peran": "hook",
+      "template": "title",
+      "heading": "Bekal Setelah Empat Tahun",
+      "subjudul": "Yang bertahan: cara berpikir sistem, bukan sekadar menulis kode.",
+      "kalimat_mulai": 0,
+      "kalimat_selesai": 1,
+      "latar": "grid",
+      "ketukan": []
+    },
+    {
+      "id": "s02",
+      "peran": "isi",
+      "template": "compare",
+      "heading": "Hafalan Syntax Cepat Usang",
+      "subjudul": "Framework berganti, AI makin cepat; tanam pola pikir.",
+      "kalimat_mulai": 2,
+      "kalimat_selesai": 3,
+      "latar": "ui-kanvas",
+      "brief_aset": "Grafik perbandingan vertikal 9:16: dua kolom. Kiri 'Hafal Syntax' dengan ikon silang dan poin 'cepat usang saat framework berubah'. Kanan 'Cara Berpikir' dengan ikon centang dan poin 'tahan perubahan teknologi dan AI'. Footer kecil: 'AI bisa generate kode, bukan pola pikir'.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 20,
+          "target": "hafal"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 35,
+          "target": "hafal"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 37,
+          "target": "pikir"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 38,
+          "target": "pikir"
+        }
+      ],
+      "aset": "s02-compare"
+    },
+    {
+      "id": "s03",
+      "peran": "isi",
+      "template": "title",
+      "heading": "Empat Tahun Tetap Bernilai",
+      "subjudul": "Investasi belajar tidak sia-sia.",
+      "kalimat_mulai": 4,
+      "kalimat_selesai": 4,
+      "latar": "polos",
+      "ketukan": []
+    },
+    {
+      "id": "s04",
+      "peran": "isi",
+      "template": "alur",
+      "heading": "Dari Log ke Bukti",
+      "subjudul": "AI memberi kode; kamu membaca konteks.",
+      "kalimat_mulai": 5,
+      "kalimat_selesai": 6,
+      "latar": "grid",
+      "brief_aset": "Alur 3 node vertikal: 'Log error' -> 'Dugaan penyebab' -> 'Bukti/uji'. Beri label di node awal: 'AI tidak tahu kondisi error'. Panah menekankan urutan baca log, nebak penyebab, lalu buktikan. Tanpa maskot.",
+      "ketukan": [],
+      "aset": "s04-alur"
+    },
+    {
+      "id": "s05",
+      "peran": "isi",
+      "template": "diagram",
+      "heading": "Cache dan Sumber Kebenaran",
+      "subjudul": "Redis untuk baca cepat; PostgreSQL tetap acuan.",
+      "kalimat_mulai": 7,
+      "kalimat_selesai": 7,
+      "latar": "sirkuit",
+      "brief_aset": "Diagram arsitektur vertikal: aplikasi/request menuju Redis dengan label 'data sering dibaca' dan ke PostgreSQL dengan label 'sumber kebenaran'. Panah dari Redis sebagai cache baca cepat, panah dari PostgreSQL sebagai konsistensi/acuan. Tanpa maskot.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 67,
+          "target": "app"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 73,
+          "target": "redis"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 73,
+          "target": "app->redis"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 75,
+          "target": "redis"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 75,
+          "target": "redis->app"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 76,
+          "target": "pg"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 76,
+          "target": "app->pg"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 79,
+          "target": "pg"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 79,
+          "target": "pg->app"
+        }
+      ],
+      "aset": "s05-diagram"
+    },
+    {
+      "id": "s06",
+      "peran": "isi",
+      "template": "alur",
+      "heading": "Antrean di Depan Kafka",
+      "subjudul": "Load balancer membagi request; proses lambat masuk antrean.",
+      "kalimat_mulai": 8,
+      "kalimat_selesai": 8,
+      "latar": "titik",
+      "brief_aset": "Alur 4 node: 'Request numpuk' -> 'Load balancer' -> 'Proses lambat' -> 'Kafka'. Tunjukkan load balancer membagi beban dan Kafka menampung proses lambat sebagai antrean. Panah bergerak bertahap. Tanpa maskot.",
+      "ketukan": [],
+      "aset": "s06-alur"
+    },
+    {
+      "id": "s07",
+      "peran": "isi",
+      "template": "list",
+      "heading": "Thread, Loop, Lock",
+      "subjudul": "Tiga konsep yang bikin sistem terasa cepat atau lemot.",
+      "kalimat_mulai": 9,
+      "kalimat_selesai": 9,
+      "latar": "papan-tulis",
+      "brief_aset": "Daftar vertikal 3 poin: Thread, Event loop, Lock. Tiap poin diberi ikon sederhana: benang eksekusi, lingkaran loop, gembok. Sertakan catatan singkat pengaruhnya ke lambat/cepat sistem. Tanpa maskot.",
+      "ketukan": [
+        {
+          "aksi": "sorot",
+          "pada_kata": 90,
+          "target": "1"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 91,
+          "target": "2"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 94,
+          "target": "3"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 100,
+          "target": "4"
+        }
+      ],
+      "poin": [
+        {
+          "teks": "Thread: benang eksekusi",
+          "pada_kata": 90
+        },
+        {
+          "teks": "Event loop: lingkaran antrean tugas",
+          "pada_kata": 91
+        },
+        {
+          "teks": "Lock: gembok akses sumber daya",
+          "pada_kata": 94
+        },
+        {
+          "teks": "Salah kelola bikin sistem lemot",
+          "pada_kata": 100
+        }
+      ]
+    },
+    {
+      "id": "s08",
+      "peran": "isi",
+      "template": "title",
+      "heading": "Harga Sebuah Keputusan",
+      "subjudul": "Yang mahal bukan baris kode, tapi pilihan desain.",
+      "kalimat_mulai": 10,
+      "kalimat_selesai": 10,
+      "latar": "polos",
+      "ketukan": []
+    },
+    {
+      "id": "s09",
+      "peran": "isi",
+      "template": "compare",
+      "heading": "Kapan Pakai Apa",
+      "subjudul": "Cache, sharding, replica punya trade-off masing-masing.",
+      "kalimat_mulai": 11,
+      "kalimat_selesai": 12,
+      "latar": "ui-kanvas",
+      "brief_aset": "Tiga kartu keputusan vertikal: Cache (kapan: data sering dibaca; risiko: data stale), Sharding (kapan: data membesar; risiko: kompleks), Replica (kapan: beban baca naik; risiko: konsistensi). Footer: 'AI tidak menanggung trade-off'. Tanpa maskot.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 109,
+          "target": "cache"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 109,
+          "target": "cache"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 112,
+          "target": "sharding"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 112,
+          "target": "sharding"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 115,
+          "target": "replica"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 115,
+          "target": "replica"
+        }
+      ],
+      "aset": "s09-compare"
+    },
+    {
+      "id": "s10",
+      "peran": "isi",
+      "template": "title",
+      "heading": "Trade-off di Atas Syntax",
+      "subjudul": "Empat tahun belajar berujung pada kemampuan memilih.",
+      "kalimat_mulai": 13,
+      "kalimat_selesai": 13,
+      "latar": "grid",
+      "ketukan": []
+    },
+    {
+      "id": "s11",
+      "peran": "isi",
+      "template": "chat",
+      "heading": "Stack Andalanmu",
+      "subjudul": "Redis, Kafka, atau PostgreSQL?",
+      "kalimat_mulai": 14,
+      "kalimat_selesai": 14,
+      "latar": "gelembung",
+      "brief_aset": "Mockup percakapan pesan vertikal, ilustrasi bukan aplikasi tertentu: bubble pertanyaan 'Paling sering ketemu apa?' dengan tiga chip pilihan Redis, Kafka, PostgreSQL. Tanpa maskot.",
+      "ketukan": [],
+      "aset": "s11-chat"
+    },
+    {
+      "id": "s12",
+      "peran": "penutup",
+      "template": "title",
+      "heading": "Pilih Trade-off, Bukan Hafalan",
+      "subjudul": "Tulis di komen; next kita bedah di System Design Santai.",
+      "kalimat_mulai": 15,
+      "kalimat_selesai": 15,
+      "latar": "polos",
+      "ketukan": []
+    }
+  ]
+}

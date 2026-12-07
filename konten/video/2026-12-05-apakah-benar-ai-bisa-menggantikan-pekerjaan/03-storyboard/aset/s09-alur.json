@@ -1,0 +1,50 @@
+{
+  "id": "s09-alur",
+  "jenis": "alur",
+  "node": [
+    {
+      "id": "output_ai",
+      "label": "Output AI",
+      "gambar": {
+        "ikon": "kode"
+      }
+    },
+    {
+      "id": "review_manusia",
+      "label": "Review manusia",
+      "gambar": {
+        "ikon": "pengguna"
+      }
+    },
+    {
+      "id": "merge",
+      "label": "Merge",
+      "gambar": {
+        "ikon": "centang"
+      }
+    }
+  ],
+  "langkah": [
+    {
+      "dari": "output_ai",
+      "ke": "review_manusia",
+      "label": "Review",
+      "ikon": "pengguna",
+      "pada_kata": 92
+    },
+    {
+      "dari": "review_manusia",
+      "ke": "merge",
+      "label": "Merge",
+      "ikon": "centang",
+      "pada_kata": 93
+    },
+    {
+      "dari": "review_manusia",
+      "ke": "output_ai",
+      "label": "Tolak",
+      "ikon": "silang",
+      "pada_kata": 94
+    }
+  ]
+}

@@ -1,0 +1,30 @@
+{
+  "id": "s10-compare",
+  "jenis": "compare",
+  "sisi": [
+    {
+      "id": "ai",
+      "judul": "AI",
+      "gambar": {
+        "ikon": "laptop"
+      },
+      "nada": "netral",
+      "poin": [
+        "untuk tugas ini",
+        "belum menggantikan"
+      ]
+    },
+    {
+      "id": "engineer",
+      "judul": "Engineer",
+      "gambar": {
+        "ikon": "pengguna"
+      },
+      "nada": "baik",
+      "poin": [
+        "engineer"
+      ]
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

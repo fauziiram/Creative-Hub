@@ -1,0 +1,52 @@
+{
+  "id": "s14-adegan",
+  "jenis": "adegan",
+  "aktor": [
+    {
+      "id": "tokoh",
+      "jenis": "orang",
+      "slot": "kiri",
+      "keadaan": "normal",
+      "skala": 1.25
+    },
+    {
+      "id": "jam",
+      "jenis": "jam",
+      "slot": "kanan",
+      "keadaan": "normal",
+      "skala": 1.45,
+      "pada_kata": 135
+    },
+    {
+      "id": "tebakan",
+      "jenis": "dokumen",
+      "slot": "kiri-bawah",
+      "keadaan": "galat",
+      "skala": 0.9,
+      "pada_kata": 133
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "sorot",
+      "pada_kata": 139,
+      "aktor": "jam"
+    },
+    {
+      "aksi": "getar",
+      "pada_kata": 140,
+      "aktor": "jam"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 141,
+      "aktor": "tokoh",
+      "keadaan": "senang"
+    },
+    {
+      "aksi": "keluar",
+      "pada_kata": 141,
+      "aktor": "tebakan"
+    }
+  ]
+}

@@ -68,21 +68,20 @@ describe("gerbang, usang, dan pemeriksa kualitas (ide sampai render)", async () 
     expect(baca(path.join(folder, "05-render", "laporan-qc.md"))).toContain("Semua aturan kaku lolos");
   });
 
-  it("aturGaya mengubah tema/maskot/latar setelah naskah & storyboard tanpa membuatnya usang", () => {
+  it("aturGaya mengubah tema/latar setelah naskah & storyboard tanpa membuatnya usang", () => {
     node.aturGaya(folder, { tema: "papan-biru", latar: "papan-tulis" });
     const k = node.bacaKeadaan(folder);
     expect(k.usang.filter((u) => u.tahap !== "render")).toEqual([]);
     const props = node.buatProps(node.bacaProyek(folder));
     expect(props.bible.tema).toBe("papan-biru");
-    expect(props.scenes[0].karakter?.id).toBe("stickman");
     expect(props.scenes[0].latar).toBe("papan-tulis");
     node.aturGaya(folder, { reset: true });
     expect(node.buatProps(node.bacaProyek(folder)).bible.tema).toBe("terminal-malam");
   });
 
-  it("render diberi nama seri-video-rasio-versi dan gerbangnya disetujui setelah ditonton", () => {
+  it("render diberi nama video-rasio-versi dan gerbangnya disetujui setelah ditonton", () => {
     const nama = renderTiruan(folder);
-    expect(nama).toBe(`uji-${path.basename(folder)}-9x16-v1.mp4`);
+    expect(nama).toBe(`${path.basename(folder)}-9x16-v1.mp4`);
     expect(node.langkahBerikut(node.bacaKeadaan(folder)).perintah).toContain("setujui");
     node.setujui(folder, "render");
     const k = node.bacaKeadaan(folder);
@@ -144,11 +143,18 @@ describe("gerbang, usang, dan pemeriksa kualitas (ide sampai render)", async () 
     expect(baca(path.join(node.tulisRingkasan(f2).keadaan.folder, "README.md"))).toContain("Tinjauan manual");
   });
 
-  it("seri baru dan video yang mewarisi formatnya", () => {
-    node.buatSeri({ id: "seri-lebar", format: "16:9", tema: "cabang" });
-    const f = node.buatVideo({ ide: "Apa itu DNS", seri: "seri-lebar" });
-    expect(bacaJson(path.join(f, "video.json")).ide.format).toBe("16:9");
-    expect(() => node.buatSeri({ id: "seri-lebar" })).toThrow(/sudah ada/);
-    expect(node.daftarVideo().length).toBe(3);
+  it("video baru mewarisi format dan tema dari pengaturan bawaan, lalu temanya tetap", () => {
+    const lama = node.bacaPengaturan();
+    node.ubahPengaturan({ format: "16:9", tema: "cabang" });
+    const f = node.buatVideo({ ide: "Apa itu DNS" });
+    const v = bacaJson(path.join(f, "video.json"));
+    expect(v.ide.format).toBe("16:9");
+    expect(v.gaya.tema).toBe("cabang");
+    expect(v.seri).toBeUndefined();
+    // Mengganti bawaan tidak mengubah tema video yang sudah dibuat.
+    node.ubahPengaturan({ format: lama.format, tema: lama.tema });
+    expect(bacaJson(path.join(f, "video.json")).gaya.tema).toBe("cabang");
+    expect(node.buatVideo({ ide: "Apa itu CDN", gaya: { tema: "papan-biru" } })).toBeTruthy();
+    expect(node.daftarVideo().length).toBe(4);
   });
 });

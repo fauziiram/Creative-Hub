@@ -11,3 +11,5 @@ export * from "./metadata";
 export * from "./turunan";
 export * from "./tts";
 export * from "./thumbnail";
+export * from "./bank-ide";
+export * from "./perbaiki";

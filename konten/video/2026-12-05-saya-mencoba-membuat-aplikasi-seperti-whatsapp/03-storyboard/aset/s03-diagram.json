@@ -1,0 +1,31 @@
+{
+  "id": "s03-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "ponsel",
+      "label": "ponsel chat",
+      "gambar": {
+        "ikon": "ponsel"
+      },
+      "catatan": "mini"
+    },
+    {
+      "id": "timer",
+      "label": "timer 24:00",
+      "gambar": {
+        "ikon": "jam"
+      },
+      "catatan": "berdetak"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "ponsel",
+      "ke": "timer",
+      "label": "di pojok layar"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

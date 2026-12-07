@@ -1,6 +1,6 @@
 import React from "react";
 import { interpolate, spring } from "remotion";
-import { GERAK, modeSketsa } from "@creative-hub/core";
+import { headingTampil, GERAK, modeSketsa } from "@creative-hub/core";
 import { kameraKetukan } from "../lib/fokus";
 import { Gambar } from "../components/Gambar";
 import { Heading } from "../components/Heading";
@@ -32,7 +32,7 @@ export const CompareScene: React.FC<TemplateProps> = ({
   const lanskap = konten.lebar > konten.tinggi;
   const berjajar = lanskap;
 
-  const ruangHeading = 200 * s;
+  const ruangHeading = headingTampil(scene) ? 200 * s : 40 * s;
   const gapKartu = 28 * s;
   const lebarKartu = berjajar
     ? Math.min(560 * s, (konten.lebar - (c.sisi.length - 1) * gapKartu) / c.sisi.length)
@@ -87,7 +87,7 @@ export const CompareScene: React.FC<TemplateProps> = ({
         }}
       >
         <Heading
-          teks={scene.heading}
+          teks={headingTampil(scene) ? scene.heading : ""}
           tema={tema}
           ukuran={(lanskap ? 64 : 72) * s}
           s={s}

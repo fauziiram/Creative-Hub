@@ -1,6 +1,6 @@
 import React from "react";
 import { interpolate, spring } from "remotion";
-import { modeSketsa } from "@creative-hub/core";
+import { headingTampil, modeSketsa } from "@creative-hub/core";
 import { Heading } from "../components/Heading";
 import { CoretanSketsa, GarisBawahSketsa, KotakSketsa } from "../components/Sketsa";
 import { keluargaFont, koreksiFont } from "../fonts";
@@ -33,7 +33,7 @@ export const ListScene: React.FC<TemplateProps> = ({ scene, waktu, tema, kata, t
       }}
     >
       <div style={{ opacity: judul, transform: `scale(${interpolate(judul, [0, 1], [0.8, 1])})` }}>
-        <Heading teks={scene.heading} tema={tema} ukuran={76 * s} s={s} varian="kecil" lebarMaks={konten.lebar * 0.94} />
+        <Heading teks={headingTampil(scene) ? scene.heading : ""} tema={tema} ukuran={76 * s} s={s} varian="kecil" lebarMaks={konten.lebar * 0.94} />
       </div>
       <div style={{ display: "flex", flexDirection: "column", gap: (sketsa ? 34 : 28) * s, width: "92%" }}>
         {poin.map((p, i) => {

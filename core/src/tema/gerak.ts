@@ -11,6 +11,10 @@ export type TransisiId = (typeof TRANSISI_IDS)[number];
 export const SHOT_IDS = ["lebar", "sedang", "dekat"] as const;
 export type ShotId = (typeof SHOT_IDS)[number];
 
+/** Override gerak kamera per scene di atas perilaku bawaan tema (Lapisan Animation Effects). */
+export const EFEK_KAMERA_IDS = ["bawaan", "dorong-masuk", "tarik-keluar", "tegang", "fokus-kilat"] as const;
+export type EfekKameraId = (typeof EFEK_KAMERA_IDS)[number];
+
 export type KurvaKamera = "halus" | "linear" | "pegas";
 
 export type GerakTema = {
@@ -66,6 +70,8 @@ export const GERAK: Record<TemaId, GerakTema> = {
   "ui-animasi": { transisi: "dorong", transisi_ms: 380, kamera: { jarak: 0.05, drift: 0, arah_drift: "bebas", goyang: 0, getar: 0, hentak: 0, hentak_tiap_scene: false, kurva: "halus" }, kanvas: false, fokus: 1.3 },
   // Panel komik: potong keras, setiap panel dihentak.
   stickman: { transisi: "potong", transisi_ms: 0, kamera: { jarak: 0.06, drift: 0, arah_drift: "bebas", goyang: 0, getar: 0, hentak: 0.07, hentak_tiap_scene: true, kurva: "pegas" }, kanvas: false, fokus: 1.3 },
+  // Editorial / dokumenter: usap halaman majalah, dorong Ken Burns tenang.
+  editorial: { transisi: "usap", transisi_ms: 420, kamera: { jarak: 0.05, drift: 0, arah_drift: "bebas", goyang: 0, getar: 0, hentak: 0, hentak_tiap_scene: false, kurva: "halus" }, kanvas: false, fokus: 1.25 },
 };
 
 export const gerakDari = (id: TemaId): GerakTema => GERAK[id];
@@ -99,6 +105,7 @@ export type Kamera = { skala: number; x: number; y: number; rotasi: number };
 export const kameraPada = (o: {
   gerak: GerakTema;
   shot?: ShotId;
+  efek?: EfekKameraId;
   hook: boolean;
   frame: number;
   durasi: number;
@@ -111,12 +118,16 @@ export const kameraPada = (o: {
   const t = jepit(o.frame / Math.max(1, o.durasi));
   const e = kurvaDari(k.kurva)(t);
   let skala = 1 + k.jarak * 0.3;
-  if (o.shot === "dekat") skala = 1 + k.jarak * e;
+  if (o.efek === "dorong-masuk") skala = 1 + Math.max(0.06, k.jarak * 1.4) * e;
+  else if (o.efek === "tarik-keluar") skala = 1 + Math.max(0.06, k.jarak * 1.4) * (1 - e);
+  else if (o.efek === "fokus-kilat") skala = 1 + 0.075 * keluarKubik(jepit(t * 2.4));
+  else if (o.shot === "dekat") skala = 1 + k.jarak * e;
   else if (o.shot === "lebar") skala = 1 + k.jarak * (1 - e);
 
-  if (k.hentak > 0 && (o.hook || k.hentak_tiap_scene)) {
+  if (o.efek === "fokus-kilat" || (k.hentak > 0 && (o.hook || k.hentak_tiap_scene))) {
     const th = jepit(o.frame / Math.max(1, o.fps * 0.35));
-    skala += k.hentak * (1 - keluarKubik(th));
+    const hentak = o.efek === "fokus-kilat" ? Math.max(0.06, k.hentak) : k.hentak;
+    skala += hentak * (1 - keluarKubik(th));
   }
 
   const fase = faseDari(o.seed) * Math.PI * 2;
@@ -131,8 +142,9 @@ export const kameraPada = (o: {
     else if (k.arah_drift === "menegak") y = d * gelombang;
     else (x = d * gelombang), (y = d * 0.7 * gelombang2);
   }
-  if (k.getar > 0) {
-    const g = k.getar * o.s;
+  const getarPx = o.efek === "tegang" ? Math.max(k.getar, 2.8) : k.getar;
+  if (getarPx > 0) {
+    const g = getarPx * o.s;
     x += g * (Math.sin(detik * 23 + fase) * 0.6 + Math.sin(detik * 37 + fase * 3) * 0.4);
     y += g * (Math.sin(detik * 29 + fase * 2) * 0.6 + Math.sin(detik * 41 + fase) * 0.4);
   }
@@ -187,10 +199,11 @@ export const gayaTransisi = (jenis: TransisiId, fase: "masuk" | "keluar", t: num
   }
 };
 
-/** Transisi aktif: pilihan bible, atau bawaan gaya jika "gaya". */
-export const transisiAktif = (pilihan: TransisiId | "gaya", tema: TemaId): { jenis: TransisiId; ms: number } => {
+/** Transisi aktif: override scene bila ada, lalu bible, atau bawaan gaya jika "gaya". */
+export const transisiAktif = (pilihan: TransisiId | "gaya", tema: TemaId, override?: TransisiId): { jenis: TransisiId; ms: number } => {
+  const efektif = override ?? pilihan;
   const g = GERAK[tema];
-  if (pilihan === "gaya") return { jenis: g.transisi, ms: g.transisi_ms };
-  if (pilihan === "potong") return { jenis: "potong", ms: 0 };
-  return { jenis: pilihan, ms: g.transisi_ms > 0 ? g.transisi_ms : 350 };
+  if (efektif === "gaya") return { jenis: g.transisi, ms: g.transisi_ms };
+  if (efektif === "potong") return { jenis: "potong", ms: 0 };
+  return { jenis: efektif, ms: g.transisi_ms > 0 ? g.transisi_ms : 350 };
 };

@@ -39,9 +39,10 @@ export const TitleScene: React.FC<TemplateProps> = ({ scene, tema, tata }) => {
         s={s}
         varian="besar"
         lebarMaks={konten.lebar}
+        kinetik={{ frame, fps }}
         style={{
-          transform: `scale(${interpolate(masuk, [0, 1], [0.6, 1])}) rotate(${interpolate(masuk, [0, 1], [-6, 0])}deg)`,
-          opacity: masuk,
+          transform: `scale(${interpolate(masuk, [0, 1], [0.92, 1])})`,
+          opacity: Math.min(1, masuk * 1.4),
         }}
       />
       {!sketsa && (

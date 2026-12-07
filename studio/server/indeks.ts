@@ -1,17 +1,18 @@
 /**
  * Indeks SQLite (PRD §11): hanya indeks dan antrean job. Folder di konten/
- * tetap sumber kebenaran; tabel seri dan video dibangun ulang dari folder
+ * tetap sumber kebenaran; tabel video dibangun ulang dari folder
  * saat server mulai dan setiap kali sebuah video berubah.
  */
 import { existsSync, mkdirSync, readdirSync, readFileSync } from "node:fs";
 import path from "node:path";
 import { DatabaseSync } from "node:sqlite";
-import { bacaKeadaan, bacaSeriId, KONTEN, langkahBerikut, ROOT } from "@creative-hub/core/node";
+import { bacaKeadaan, KONTEN, langkahBerikut, ROOT } from "@creative-hub/core/node";
 
 export type BarisVideo = {
   id: string;
   judul: string;
-  seri: string | null;
+  /** Tema efektif video (gaya.tema, atau tema bawaan di pengaturan). */
+  tema: string;
   format: string;
   durasi: number;
   /** 1–5 = tahap aktif (Ide … Render), 6 = selesai. */
@@ -22,8 +23,6 @@ export type BarisVideo = {
   perlu_cek: number;
   diperbarui: string;
 };
-
-export type BarisSeri = { id: string; nama: string; kategori: string | null; tema: string; format: string; jumlah_video: number };
 
 export type StatusJob = "antre" | "jalan" | "selesai" | "gagal";
 export type BarisJob = {
@@ -49,9 +48,10 @@ export const bukaIndeks = (berkas = path.join(ROOT, "data", "indeks.sqlite")) =>
   const db = new DatabaseSync(berkas);
   db.exec(`
     PRAGMA journal_mode = WAL;
-    CREATE TABLE IF NOT EXISTS seri (id TEXT PRIMARY KEY, nama TEXT NOT NULL, kategori TEXT, tema TEXT NOT NULL, format TEXT NOT NULL, jumlah_video INTEGER NOT NULL DEFAULT 0);
-    CREATE TABLE IF NOT EXISTS video (
-      id TEXT PRIMARY KEY, judul TEXT NOT NULL, seri TEXT, format TEXT NOT NULL, durasi INTEGER NOT NULL,
+    DROP TABLE IF EXISTS seri;
+    DROP TABLE IF EXISTS video;
+    CREATE TABLE video (
+      id TEXT PRIMARY KEY, judul TEXT NOT NULL, tema TEXT NOT NULL, format TEXT NOT NULL, durasi INTEGER NOT NULL,
       tahap_no INTEGER NOT NULL, tahap TEXT NOT NULL, keterangan TEXT NOT NULL, usang INTEGER NOT NULL, perlu_cek INTEGER NOT NULL, diperbarui TEXT NOT NULL
     );
     CREATE TABLE IF NOT EXISTS job (
@@ -76,25 +76,13 @@ export const bukaIndeks = (berkas = path.join(ROOT, "data", "indeks.sqlite")) =>
       const k = bacaKeadaan(folder);
       const l = langkahBerikut(k);
       db.prepare(
-        `INSERT OR REPLACE INTO video (id, judul, seri, format, durasi, tahap_no, tahap, keterangan, usang, perlu_cek, diperbarui) VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
-      ).run(id, k.video.judul, k.video.seri ?? null, k.video.ide.format, k.video.ide.durasi_detik, NOMOR_TAHAP[l.tahap] ?? 1, l.tahap, l.keterangan, k.usang.length, k.perluCek.length, sekarang());
+        `INSERT OR REPLACE INTO video (id, judul, tema, format, durasi, tahap_no, tahap, keterangan, usang, perlu_cek, diperbarui) VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+      ).run(id, k.video.judul, k.video.gaya?.tema ?? k.pengaturan.tema, k.video.ide.format, k.video.ide.durasi_detik, NOMOR_TAHAP[l.tahap] ?? 1, l.tahap, l.keterangan, k.usang.length, k.perluCek.length, sekarang());
     } catch (e) {
       const v = JSON.parse(readFileSync(path.join(folder, "video.json"), "utf8"));
       db.prepare(
-        `INSERT OR REPLACE INTO video (id, judul, seri, format, durasi, tahap_no, tahap, keterangan, usang, perlu_cek, diperbarui) VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
-      ).run(id, v.judul ?? id, v.seri ?? null, v.ide?.format ?? "9:16", v.ide?.durasi_detik ?? 0, 1, "?", `Tidak bisa dibaca: ${e instanceof Error ? e.message : e}`, 0, 0, sekarang());
-    }
-  };
-
-  const segarkanSeri = () => {
-    db.exec("DELETE FROM seri");
-    const dir = path.join(KONTEN, "seri");
-    if (!existsSync(dir)) return;
-    for (const id of readdirSync(dir)) {
-      const s = bacaSeriId(id);
-      if (!s) continue;
-      const n = db.prepare("SELECT COUNT(*) AS n FROM video WHERE seri = ?").get(id) as { n: number };
-      db.prepare("INSERT INTO seri (id, nama, kategori, tema, format, jumlah_video) VALUES (?,?,?,?,?,?)").run(id, s.nama, s.kategori ?? null, s.bible.tema, s.bible.rasio_bawaan.join(" · "), n.n);
+        `INSERT OR REPLACE INTO video (id, judul, tema, format, durasi, tahap_no, tahap, keterangan, usang, perlu_cek, diperbarui) VALUES (?,?,?,?,?,?,?,?,?,?,?)`,
+      ).run(id, v.judul ?? id, v.gaya?.tema ?? "?", v.ide?.format ?? "9:16", v.ide?.durasi_detik ?? 0, 1, "?", `Tidak bisa dibaca: ${e instanceof Error ? e.message : e}`, 0, 0, sekarang());
     }
   };
 
@@ -103,7 +91,6 @@ export const bukaIndeks = (berkas = path.join(ROOT, "data", "indeks.sqlite")) =>
     db.exec("DELETE FROM video");
     const dir = path.join(KONTEN, "video");
     if (existsSync(dir)) for (const id of readdirSync(dir)) segarkanVideo(id);
-    segarkanSeri();
   };
 
   const job = {
@@ -127,13 +114,8 @@ export const bukaIndeks = (berkas = path.join(ROOT, "data", "indeks.sqlite")) =>
   return {
     db,
     bangunUlang,
-    segarkanVideo: (id: string) => {
-      segarkanVideo(id);
-      segarkanSeri();
-    },
-    segarkanSeri,
+    segarkanVideo,
     daftarVideo: () => db.prepare("SELECT * FROM video ORDER BY tahap_no = 6, diperbarui DESC").all() as BarisVideo[],
-    daftarSeri: () => db.prepare("SELECT * FROM seri ORDER BY nama").all() as BarisSeri[],
     job,
   };
 };

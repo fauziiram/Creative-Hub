@@ -1,0 +1,70 @@
+{
+  "id": "s09-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "lb",
+      "label": "Penyeimbang Beban",
+      "gambar": {
+        "ikon": "penyeimbang"
+      },
+      "catatan": "gerbang masuk"
+    },
+    {
+      "id": "app",
+      "label": "Instance App",
+      "gambar": {
+        "ikon": "server"
+      },
+      "catatan": "klaster aktif"
+    },
+    {
+      "id": "redis",
+      "label": "Redis",
+      "gambar": {
+        "logo": "redis"
+      },
+      "catatan": "cache baca"
+    },
+    {
+      "id": "kafka",
+      "label": "Kafka",
+      "gambar": {
+        "ikon": "antrean"
+      },
+      "catatan": "penahan gelombang"
+    },
+    {
+      "id": "pg",
+      "label": "PostgreSQL",
+      "gambar": {
+        "logo": "postgresql"
+      },
+      "catatan": "tergembok"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "lb",
+      "ke": "app",
+      "label": "lalu lintas"
+    },
+    {
+      "dari": "app",
+      "ke": "redis",
+      "label": "baca"
+    },
+    {
+      "dari": "app",
+      "ke": "kafka",
+      "label": "tulis"
+    },
+    {
+      "dari": "kafka",
+      "ke": "pg",
+      "label": "alir tenang"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

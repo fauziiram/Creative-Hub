@@ -1,0 +1,33 @@
+{
+  "id": "s15-compare",
+  "jenis": "compare",
+  "sisi": [
+    {
+      "id": "ganti",
+      "judul": "AI menggantikan",
+      "gambar": {
+        "ikon": "silang"
+      },
+      "nada": "buruk",
+      "batang": 0.25,
+      "poin": [
+        "Peranmu diambil alih",
+        "Kamu jadi penonton"
+      ]
+    },
+    {
+      "id": "bantu",
+      "judul": "AI membantu",
+      "gambar": {
+        "ikon": "centang"
+      },
+      "nada": "baik",
+      "batang": 0.8,
+      "poin": [
+        "Kamu tetap yang pilih",
+        "Kerja jadi lebih cepat"
+      ]
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

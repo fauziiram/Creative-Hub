@@ -1,13 +1,14 @@
 import { describe, expect, it } from "vitest";
-import { ARAHAN, bingkaiFokus, bingkaiKe, FONT, lintasKamera, rangkaiKanvas, SceneSchema, tataKanvas, type BlokScene, type Ketukan, type Scene, FONT_IDS, GAYA_CAPTION, GAYA_IKON, TEMA, BibleSchema, GERAK, gayaTransisi, kameraPada, SKALA_KAMERA_MAKS, TEMA_IDS, TEMPLATE_IDS, TRANSISI_IDS, transisiAktif, type TemaId } from "../src";
+import { ARAHAN, bingkaiFokus, bingkaiKe, FONT, lintasKamera, rangkaiKanvas, SceneSchema, tataKanvas, type BlokScene, type Ketukan, type Scene, FONT_IDS, GAYA_CAPTION, GAYA_IKON, TEMA, BibleSchema, GERAK, gayaTransisi, kameraPada, SKALA_KAMERA_MAKS, TEMA_IDS, TEMPLATE_IDS, TRANSISI_IDS, transisiAktif, type TemaId, type TemplateId } from "../src";
 import { buatContoh } from "./contoh";
 import { skillAset, skillStoryboard, type MasukanStoryboard, type SceneStoryboard } from "../src/llm/skills";
 
-const masukan = (tema: TemaId, n: number): MasukanStoryboard => ({
+/** Bawaan tanpa adegan: aturan gaya lama diuji terpisah dari aturan porsi adegan. */
+const masukan = (tema: TemaId, n: number, template_aktif: TemplateId[] = TEMPLATE_IDS.filter((t) => t !== "adegan")): MasukanStoryboard => ({
   kalimat: Array.from({ length: n }, (_, i) => ({ i, teks: "Kalimat pendek untuk uji ritme scene.", bagian: "Isi" })),
   bible: BibleSchema.parse({ tema, kecepatan_bicara_kpd: 2.5, rasio_bawaan: ["16:9"] }),
   rasio: "16:9",
-  template_aktif: [...TEMPLATE_IDS],
+  template_aktif,
 });
 
 type Spek = Pick<SceneStoryboard, "template" | "shot"> & Partial<SceneStoryboard>;
@@ -46,22 +47,20 @@ describe("arahan gaya", () => {
 describe("validator storyboard anti-slop", () => {
   const m = masukan("cetak-biru", 8);
 
-  it("menolak rotasi template generik yang didominasi maskot", () => {
+  it("menolak rotasi template generik berbasis teks", () => {
     const sc = susun([
-      { template: "character", shot: "dekat", karakter: { id: "kursor", ekspresi: "kaget" } },
+      { template: "title", shot: "dekat" },
       { template: "list", shot: "sedang" },
       { template: "terminal", shot: "dekat" },
-      { template: "character", shot: "sedang", karakter: { id: "kursor", ekspresi: "bicara" } },
+      { template: "compare", shot: "sedang" },
       { template: "chat", shot: "dekat" },
-      { template: "character", shot: "sedang", karakter: { id: "kursor", ekspresi: "bicara" } },
+      { template: "compare", shot: "sedang" },
       { template: "list", shot: "lebar" },
-      { template: "character", shot: "sedang", karakter: { id: "kursor", ekspresi: "senang" } },
+      { template: "compare", shot: "sedang" },
     ]);
     const e = skillStoryboard.periksa!({ scenes: sc }, m).join("\n");
-    expect(e).toMatch(/Terlalu banyak scene character/);
     expect(e).toMatch(/Template list jarang/);
     expect(e).toMatch(/template utama gaya ini/);
-    expect(e).toMatch(/ekspresi maskot sama/);
   });
 
   it("menerima diagram yang tumbuh bersambung dengan ritme shot bervariasi", () => {
@@ -191,8 +190,49 @@ describe("storyboard ilustratif sesuai naskah", () => {
     expect(e).toMatch(/Template list dipakai 3 kali; maksimal 2/);
   });
 
-  it("prompt menegaskan video harus bisa dipahami tanpa suara dan caption", () => {
-    expect(skillStoryboard.sistem(masukan("stickman", 6))).toMatch(/TANPA suara dan TANPA caption/);
+  it("prompt menegaskan teks minimal (bukan tanpa teks) dan heading tidak digambar", () => {
+    const p = skillStoryboard.sistem(masukan("stickman", 6));
+    expect(p).toMatch(/TEKS MINIMAL, BUKAN TANPA TEKS/);
+    expect(p).toMatch(/TIDAK digambar di layar/);
+  });
+});
+
+describe("adegan: ilustrasi animasi sebagai bentuk utama", () => {
+  const m = masukan("cetak-biru", 8, [...TEMPLATE_IDS]);
+  const adegan = (shot: SceneStoryboard["shot"]): Spek => ({ template: "adegan", shot });
+
+  it("prompt menjadikan adegan bentuk utama di semua gaya", () => {
+    for (const tema of ["cetak-biru", "terminal-malam", "stickman"] as TemaId[]) {
+      const p = skillStoryboard.sistem(masukan(tema, 8, [...TEMPLATE_IDS]));
+      expect(p).toMatch(/adegan \[utama\]/);
+      expect(p).toMatch(/BENTUK UTAMA video/);
+    }
+  });
+
+  it("menerima storyboard yang didominasi adegan dengan selingan diagram", () => {
+    const sc = susun([adegan("lebar"), adegan("sedang"), adegan("dekat"), { template: "diagram", shot: "lebar" }, adegan("sedang"), adegan("dekat"), { template: "compare", shot: "sedang" }, adegan("lebar")]);
+    expect(skillStoryboard.periksa!({ scenes: sc }, m)).toEqual([]);
+  });
+
+  it("menolak scene isi yang kebanyakan bukan adegan", () => {
+    const sc = susun([adegan("lebar"), { template: "diagram", shot: "sedang" }, { template: "alur", shot: "dekat" }, { template: "diagram", shot: "lebar" }, { template: "compare", shot: "sedang" }, adegan("dekat"), { template: "alur", shot: "sedang" }, adegan("lebar")]);
+    expect(skillStoryboard.periksa!({ scenes: sc }, m).join("\n")).toMatch(/scene isi memakai adegan; minimal 50%/);
+  });
+
+  it("membatasi template berbasis teks dan heading yang tampil", () => {
+    const sc = susun([
+      { ...adegan("lebar"), heading_tampil: true },
+      { template: "code", shot: "dekat", heading_tampil: true },
+      adegan("sedang"),
+      { template: "terminal", shot: "lebar", heading_tampil: true },
+      adegan("dekat"),
+      { template: "chat", shot: "sedang" },
+      adegan("lebar"),
+      adegan("dekat"),
+    ]);
+    const e = skillStoryboard.periksa!({ scenes: sc }, m).join("\n");
+    expect(e).toMatch(/Template berbasis teks .* dipakai 3 kali; maksimal 2/);
+    expect(e).toMatch(/heading_tampil true di 3 scene; maksimal 2/);
   });
 });
 

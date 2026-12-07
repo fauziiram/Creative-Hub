@@ -1,0 +1,29 @@
+{
+  "id": "s12-alur",
+  "jenis": "alur",
+  "node": [
+    {
+      "id": "lama",
+      "label": "Tugas junior lama",
+      "gambar": {
+        "ikon": "dokumen"
+      }
+    },
+    {
+      "id": "baru",
+      "label": "Tugas junior baru",
+      "gambar": {
+        "ikon": "centang"
+      }
+    }
+  ],
+  "langkah": [
+    {
+      "dari": "lama",
+      "ke": "baru",
+      "label": "review dan testing",
+      "ikon": "centang",
+      "pada_kata": 120
+    }
+  ]
+}

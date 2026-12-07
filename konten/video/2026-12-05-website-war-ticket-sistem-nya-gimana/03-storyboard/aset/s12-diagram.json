@@ -1,0 +1,53 @@
+{
+  "id": "s12-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "app",
+      "label": "Aplikasi",
+      "gambar": {
+        "ikon": "laptop"
+      }
+    },
+    {
+      "id": "p",
+      "label": "Primary",
+      "gambar": {
+        "logo": "postgresql"
+      }
+    },
+    {
+      "id": "r1",
+      "label": "Replica 1",
+      "gambar": {
+        "ikon": "database"
+      }
+    },
+    {
+      "id": "r2",
+      "label": "Replica 2",
+      "gambar": {
+        "ikon": "database"
+      }
+    }
+  ],
+  "edge": [
+    {
+      "dari": "app",
+      "ke": "p",
+      "label": "WRITE"
+    },
+    {
+      "dari": "app",
+      "ke": "r1",
+      "label": "READ"
+    },
+    {
+      "dari": "app",
+      "ke": "r2",
+      "label": "READ"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

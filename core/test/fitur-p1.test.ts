@@ -107,7 +107,7 @@ describe("F26: jalur rekaman tanpa naskah", () => {
   });
 
   it("terimaTranskripTanpaNaskah mengunci naskah hasil koreksi dan menyelaraskan ke storyboard", () => {
-    const folder = node.buatVideo({ ide: "Video spontan dari rekaman", seri: "uji" });
+    const folder = node.buatVideo({ ide: "Video spontan dari rekaman" });
     const fSuara = path.join(folder, "04-suara");
     writeFileSync(path.join(fSuara, "narasi-mentah.wav"), wavTiruan(3));
     const kata = [

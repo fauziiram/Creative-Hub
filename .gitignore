@@ -7,3 +7,4 @@ dist/
 
 # Folder kerja aplikasi Claude
 Claude outputs/
+*.tsbuildinfo

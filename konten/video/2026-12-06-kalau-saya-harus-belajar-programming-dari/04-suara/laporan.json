@@ -1,0 +1,160 @@
+{
+ "skor": 1,
+ "jumlah_kata": 227,
+ "mirip": [
+  {
+   "i": 80,
+   "naskah": "variabel,",
+   "terdengar": "variable,",
+   "cocok": 0.83
+  }
+ ],
+ "interpolasi": [],
+ "tambahan": [],
+ "kalimat": [
+  {
+   "i": 0,
+   "skor": 1,
+   "mulai_ms": 60,
+   "selesai_ms": 5440
+  },
+  {
+   "i": 1,
+   "skor": 1,
+   "mulai_ms": 5440,
+   "selesai_ms": 6960
+  },
+  {
+   "i": 2,
+   "skor": 1,
+   "mulai_ms": 6960,
+   "selesai_ms": 10000
+  },
+  {
+   "i": 3,
+   "skor": 1,
+   "mulai_ms": 10000,
+   "selesai_ms": 17120
+  },
+  {
+   "i": 4,
+   "skor": 1,
+   "mulai_ms": 17120,
+   "selesai_ms": 22160
+  },
+  {
+   "i": 5,
+   "skor": 1,
+   "mulai_ms": 22160,
+   "selesai_ms": 26160
+  },
+  {
+   "i": 6,
+   "skor": 1,
+   "mulai_ms": 26220,
+   "selesai_ms": 31920
+  },
+  {
+   "i": 7,
+   "skor": 1,
+   "mulai_ms": 31920,
+   "selesai_ms": 38960
+  },
+  {
+   "i": 8,
+   "skor": 1,
+   "mulai_ms": 38960,
+   "selesai_ms": 42880
+  },
+  {
+   "i": 9,
+   "skor": 1,
+   "mulai_ms": 42880,
+   "selesai_ms": 48080
+  },
+  {
+   "i": 10,
+   "skor": 1,
+   "mulai_ms": 48080,
+   "selesai_ms": 52240
+  },
+  {
+   "i": 11,
+   "skor": 1,
+   "mulai_ms": 52300,
+   "selesai_ms": 56240
+  },
+  {
+   "i": 12,
+   "skor": 1,
+   "mulai_ms": 56240,
+   "selesai_ms": 61840
+  },
+  {
+   "i": 13,
+   "skor": 1,
+   "mulai_ms": 61840,
+   "selesai_ms": 65760
+  },
+  {
+   "i": 14,
+   "skor": 1,
+   "mulai_ms": 65760,
+   "selesai_ms": 70400
+  },
+  {
+   "i": 15,
+   "skor": 1,
+   "mulai_ms": 70400,
+   "selesai_ms": 73760
+  },
+  {
+   "i": 16,
+   "skor": 1,
+   "mulai_ms": 73760,
+   "selesai_ms": 76160
+  },
+  {
+   "i": 17,
+   "skor": 1,
+   "mulai_ms": 76160,
+   "selesai_ms": 79840
+  },
+  {
+   "i": 18,
+   "skor": 1,
+   "mulai_ms": 79900,
+   "selesai_ms": 88880
+  },
+  {
+   "i": 19,
+   "skor": 1,
+   "mulai_ms": 88880,
+   "selesai_ms": 92640
+  },
+  {
+   "i": 20,
+   "skor": 1,
+   "mulai_ms": 92640,
+   "selesai_ms": 94560
+  },
+  {
+   "i": 21,
+   "skor": 1,
+   "mulai_ms": 94560,
+   "selesai_ms": 97360
+  }
+ ],
+ "rekaman": "elevenlabs-2026-12-06t01-56-49-ezan-natural-pvc-s50-sim75-v4.mp3",
+ "model": "medium",
+ "kpd": 2.3329907502569376,
+ "kpd_seri": 2.5,
+ "durasi_ms": 97280,
+ "potong": {
+  "awal_ms": 0,
+  "akhir_ms": 0
+ },
+ "batas": 0.8,
+ "diterima": true,
+ "dibuat": "2026-12-06T02:04:52.479Z"
+}

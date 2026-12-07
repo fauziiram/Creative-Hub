@@ -9,19 +9,17 @@ import {
   useCurrentFrame,
   useVideoConfig,
 } from "remotion";
-import { useAudioData } from "@remotion/media-utils";
 import { RASIO } from "@creative-hub/core";
 import { Caption } from "./components/Caption";
 import { Latar } from "./components/Latar";
 import { GayaIkonContext } from "./ikon";
 import { SafeZoneOverlay } from "./components/SafeZoneOverlay";
-import { LipsyncContext } from "./lib/lipsync";
 import { useTataLetak } from "./lib/tata-letak";
 import { hitungWaktuScene, jendelaNarasi, msKeFrame, totalMs, volumeMusikPadaMs, type WaktuScene } from "@creative-hub/core";
 import { VideoPropsSchema, type VideoProps } from "@creative-hub/core";
 import { formatHasil, periksaVideo } from "@creative-hub/core";
 import { TEMPLATE } from "./templates";
-import { adaCaption, GERAK, gayaTransisi, kameraPada, rangkaiKanvas, TEMA, transisiAktif, type BlokScene, type ShotId } from "@creative-hub/core";
+import { adaCaption, GERAK, gayaTransisi, kameraPada, rangkaiKanvas, TEMA, transisiAktif, type BlokScene, type EfekKameraId, type ShotId } from "@creative-hub/core";
 import { KanvasScene } from "./templates/KanvasScene";
 
 type TransisiAktif = ReturnType<typeof transisiAktif>;
@@ -70,30 +68,33 @@ const LapisanIsi: React.FC<{
   durasi: number;
   seed: string;
   shot?: ShotId;
+  efek?: EfekKameraId;
   hook: boolean;
   kameraPenuh: boolean;
   props: VideoProps;
   pertama: boolean;
   terakhir: boolean;
-  transisi: TransisiAktif;
+  transisiMasuk: TransisiAktif;
+  transisiKeluar: TransisiAktif;
   children: React.ReactNode;
-}> = ({ durasi, seed, shot, hook, kameraPenuh, props, pertama, terakhir, transisi, children }) => {
+}> = ({ durasi, seed, shot, efek, hook, kameraPenuh, props, pertama, terakhir, transisiMasuk, transisiKeluar, children }) => {
   const frame = useCurrentFrame();
   const { fps, width, height } = useVideoConfig();
   const tata = useTataLetak(props.rasio);
-  const fade = msKeFrame(transisi.ms, fps);
+  const fadeMasuk = msKeFrame(transisiMasuk.ms, fps);
+  const fadeKeluar = msKeFrame(transisiKeluar.ms, fps);
   const ukuran = { width, height, s: tata.s, frame };
 
   // Blok baru berada di atas blok lama, jadi efek masuk dipakai untuk blok ini
   // dan efek keluar dipakai saat blok berikutnya sedang masuk.
   const gaya =
-    !pertama && fade > 0 && frame < fade
-      ? gayaTransisi(transisi.jenis, "masuk", frame / fade, ukuran)
-      : !terakhir && fade > 0 && frame >= durasi
-        ? gayaTransisi(transisi.jenis, "keluar", (frame - durasi) / fade, ukuran)
+    !pertama && fadeMasuk > 0 && frame < fadeMasuk
+      ? gayaTransisi(transisiMasuk.jenis, "masuk", frame / fadeMasuk, ukuran)
+      : !terakhir && fadeKeluar > 0 && frame >= durasi
+        ? gayaTransisi(transisiKeluar.jenis, "keluar", (frame - durasi) / fadeKeluar, ukuran)
         : {};
 
-  const kamera = kameraPada({ gerak: GERAK[props.bible.tema], shot, hook, frame, durasi: durasi + fade, fps, s: tata.s, seed });
+  const kamera = kameraPada({ gerak: GERAK[props.bible.tema], shot, efek, hook, frame, durasi: durasi + fadeKeluar, fps, s: tata.s, seed });
   const skala = kameraPenuh ? kamera.skala : 1;
   const pusatX = tata.konten.x + tata.konten.lebar / 2;
   const pusatY = tata.konten.y + tata.konten.tinggi / 2;
@@ -140,6 +141,7 @@ const LatarScene: React.FC<{ waktu: WaktuScene; props: VideoProps; pertama: bool
   const kamera = kameraPada({
     gerak: GERAK[props.bible.tema],
     shot: waktu.scene.shot,
+    efek: waktu.scene.efek,
     hook: false,
     frame,
     durasi: waktu.durasi_frame + fade,
@@ -161,7 +163,7 @@ const LatarScene: React.FC<{ waktu: WaktuScene; props: VideoProps; pertama: bool
   );
 };
 
-const IntiVideo: React.FC<VideoProps & { audioData: ReturnType<typeof useAudioData> }> = ({ audioData, ...props }) => {
+export const Video: React.FC<VideoProps> = (props) => {
   const { fps } = useVideoConfig();
   const tata = useTataLetak(props.rasio);
   const { transkrip, scenes, musik } = props;
@@ -179,8 +181,7 @@ const IntiVideo: React.FC<VideoProps & { audioData: ReturnType<typeof useAudioDa
   const blok = useMemo(() => rangkaiKanvas(scenes, GERAK[props.bible.tema].kanvas), [scenes, props.bible.tema]);
 
   return (
-    <LipsyncContext.Provider value={{ kata: transkrip.kata, audioData }}>
-      <GayaIkonContext.Provider value={TEMA[props.bible.tema].ikon}>
+    <GayaIkonContext.Provider value={TEMA[props.bible.tema].ikon}>
         {/* fontSynthesis none: font dengan sedikit ketebalan (Bangers, Patrick Hand) tidak ditebalkan palsu. */}
         <AbsoluteFill style={{ backgroundColor: TEMA[props.bible.tema].warna.latar[0], fontSynthesis: "none" }}>
           {waktu.map((w, i) => (
@@ -199,11 +200,16 @@ const IntiVideo: React.FC<VideoProps & { audioData: ReturnType<typeof useAudioDa
             const w0 = waktu[bl.jenis === "tunggal" ? bl.indeks : bl.mulai];
             const w1 = waktu[bl.jenis === "tunggal" ? bl.indeks : bl.selesai];
             const durasi = w1.mulai_frame + w1.durasi_frame - w0.mulai_frame;
+            const transisiMasuk = transisiAktif(props.bible.transisi, props.bible.tema, w0.scene.transisi);
+            const blBerikut = !terakhir ? blok[i + 1] : null;
+            const sceneBerikut = blBerikut ? waktu[blBerikut.jenis === "tunggal" ? blBerikut.indeks : blBerikut.mulai].scene : null;
+            const transisiKeluar = sceneBerikut ? transisiAktif(props.bible.transisi, props.bible.tema, sceneBerikut.transisi) : transisi;
+            const fadeKeluar = terakhir ? 0 : msKeFrame(transisiKeluar.ms, fps);
             return (
               <Sequence
                 key={w0.scene.id}
                 from={w0.mulai_frame}
-                durationInFrames={durasi + (terakhir ? 0 : fade)}
+                durationInFrames={durasi + fadeKeluar}
                 premountFor={fps}
                 name={bl.jenis === "tunggal" ? `${w0.scene.id} · ${w0.scene.template}` : `${w0.scene.id}–${w1.scene.id} · kanvas`}
               >
@@ -211,12 +217,14 @@ const IntiVideo: React.FC<VideoProps & { audioData: ReturnType<typeof useAudioDa
                   durasi={durasi}
                   seed={w0.scene.id}
                   shot={bl.jenis === "tunggal" ? w0.scene.shot : undefined}
+                  efek={bl.jenis === "tunggal" ? w0.scene.efek : undefined}
                   hook={w0.scene.peran === "hook"}
                   kameraPenuh={bl.jenis === "tunggal"}
                   props={props}
                   pertama={i === 0}
                   terakhir={terakhir}
-                  transisi={transisi}
+                  transisiMasuk={transisiMasuk}
+                  transisiKeluar={transisiKeluar}
                 >
                   {bl.jenis === "tunggal" ? (
                     <IsiScene waktu={w0} props={props} />
@@ -256,18 +264,6 @@ const IntiVideo: React.FC<VideoProps & { audioData: ReturnType<typeof useAudioDa
           )}
           {props.debug_safezone && <SafeZoneOverlay tata={tata} />}
         </AbsoluteFill>
-      </GayaIkonContext.Provider>
-    </LipsyncContext.Provider>
+    </GayaIkonContext.Provider>
   );
-};
-
-const VideoDenganAudio: React.FC<VideoProps & { berkas: string }> = ({ berkas, ...props }) => {
-  const audioData = useAudioData(staticFile(berkas));
-  return <IntiVideo {...props} audioData={audioData} />;
-};
-
-export const Video: React.FC<VideoProps> = (props) => {
-  const berkas = props.transkrip.audio.berkas;
-  if (berkas) return <VideoDenganAudio {...props} berkas={berkas} />;
-  return <IntiVideo {...props} audioData={null} />;
 };

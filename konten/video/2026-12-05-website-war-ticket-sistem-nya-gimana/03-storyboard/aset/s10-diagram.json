@@ -1,0 +1,64 @@
+{
+  "id": "s10-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "app",
+      "label": "Instance App",
+      "gambar": {
+        "ikon": "server"
+      }
+    },
+    {
+      "id": "kafka",
+      "label": "Kafka",
+      "gambar": {
+        "ikon": "antrean"
+      }
+    },
+    {
+      "id": "pg",
+      "label": "PostgreSQL",
+      "gambar": {
+        "logo": "postgresql"
+      }
+    },
+    {
+      "id": "rep1",
+      "label": "Replica 1",
+      "gambar": {
+        "ikon": "database"
+      }
+    },
+    {
+      "id": "rep2",
+      "label": "Replica 2",
+      "gambar": {
+        "ikon": "database"
+      }
+    }
+  ],
+  "edge": [
+    {
+      "dari": "app",
+      "ke": "kafka"
+    },
+    {
+      "dari": "kafka",
+      "ke": "pg",
+      "label": "tulis"
+    },
+    {
+      "dari": "app",
+      "ke": "rep1",
+      "label": "baca"
+    },
+    {
+      "dari": "app",
+      "ke": "rep2",
+      "label": "baca"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

@@ -198,7 +198,7 @@ const TabNaskah = ({ d, muat, aksi }: { d: DataVideo; muat: () => void; aksi: (f
   }
   const terkunci = n.terkunci;
   const minta_revisi = (indeks: number, instruksi: string) => aksi(() => minta(`/api/video/${d.video.id}/job`, { body: { jenis: "revisi", masukan: { indeks, instruksi } } }));
-  const istilah = d.seri?.glosarium ?? [];
+  const istilah = d.pengaturan.glosarium;
 
   return (
     <div className="dua">

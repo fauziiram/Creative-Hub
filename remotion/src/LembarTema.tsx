@@ -1,16 +1,15 @@
 import React from "react";
 import { AbsoluteFill } from "remotion";
-import { Karakter } from "./characters/Karakter";
 import { Heading } from "./components/Heading";
 import { Latar } from "./components/Latar";
 import { keluargaFont } from "./fonts";
 import { GayaIkonContext, Ikon } from "./ikon";
-import { EKSPRESI_IDS, FONT, IKON_IDS } from "@creative-hub/core";
+import { FONT, IKON_IDS } from "@creative-hub/core";
 import { TEMA, type Tema, type TemaId } from "@creative-hub/core";
 
 /**
  * Lembar tema: satu halaman yang menunjukkan semua aset sebuah tema
- * (warna, font, maskot, ikon, kode, terminal, caption) untuk ditinjau.
+ * (warna, font, ikon, kode, terminal, caption) untuk ditinjau.
  */
 export type LembarTemaProps = { tema: TemaId };
 
@@ -62,18 +61,6 @@ export const LembarTema: React.FC<LembarTemaProps> = ({ tema: id }) => {
                     <div style={{ height: 72, borderRadius: tema.sudut * 0.6, background: hex, border: `2px solid ${w.garis}` }} />
                     <div style={{ fontFamily: keluargaFont(tema.font.teks), fontWeight: 700, fontSize: 17 }}>{nama}</div>
                     <div style={{ fontFamily: keluargaFont(tema.font.kode), fontSize: 15, color: w.teksRedup }}>{hex}</div>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            <div style={{ display: "flex", flexDirection: "column", gap: 12 }}>
-              <Label tema={tema}>Maskot · {tema.maskot.id}</Label>
-              <div style={{ display: "flex", gap: 14, alignItems: "flex-end" }}>
-                {EKSPRESI_IDS.map((e) => (
-                  <div key={e} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 6 }}>
-                    <Karakter id={tema.maskot.id} ekspresi={e} tema={tema} mulaiFrame={0} lebar={150} diam mulutManual={e === "bicara" ? 0.7 : 0} />
-                    <div style={{ fontFamily: keluargaFont(tema.font.kode), fontSize: 16, color: w.teksRedup }}>{e}</div>
                   </div>
                 ))}
               </div>

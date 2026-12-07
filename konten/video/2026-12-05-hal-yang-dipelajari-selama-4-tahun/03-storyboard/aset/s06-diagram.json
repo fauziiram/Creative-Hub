@@ -1,0 +1,57 @@
+{
+  "id": "s06-diagram",
+  "jenis": "diagram",
+  "tata": "bertingkat",
+  "node": [
+    {
+      "id": "data",
+      "label": "Data",
+      "gambar": {
+        "ikon": "dokumen"
+      },
+      "catatan": "request"
+    },
+    {
+      "id": "app",
+      "label": "dibaca",
+      "gambar": {
+        "ikon": "laptop"
+      },
+      "catatan": "app"
+    },
+    {
+      "id": "redis",
+      "label": "Redis",
+      "gambar": {
+        "logo": "redis"
+      },
+      "catatan": "cache"
+    },
+    {
+      "id": "pg",
+      "label": "PostgreSQL",
+      "gambar": {
+        "logo": "postgresql"
+      },
+      "catatan": "sumber benar"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "data",
+      "ke": "app",
+      "label": "sering dibaca"
+    },
+    {
+      "dari": "app",
+      "ke": "redis",
+      "label": "cache"
+    },
+    {
+      "dari": "app",
+      "ke": "pg",
+      "label": "sumber"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

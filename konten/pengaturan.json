@@ -1,0 +1,25 @@
+{
+  "bahasa": "id",
+  "tema": "cetak-biru",
+  "format": "9:16",
+  "kecepatan_bicara_kpd": 2.5,
+  "transisi": "gaya",
+  "glosarium": [
+    "Redis",
+    "Kafka",
+    "Kubernetes",
+    "PostgreSQL",
+    "load balancer",
+    "event loop",
+    "sharding",
+    "replica",
+    "latency",
+    "throughput",
+    "thread",
+    "lock",
+    "SET",
+    "GET"
+  ],
+  "lafal": {},
+  "bahasa_aman": []
+}

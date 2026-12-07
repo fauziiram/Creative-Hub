@@ -1,0 +1,49 @@
+{
+  "versi": 1,
+  "judul": "Cukup Pandai Prompt? Risiko Programmer yang Cuma Pakai AI",
+  "hook": "Kalau satu-satunya skill kamu adalah menulis prompt, apa yang tersisa ketika AI-nya salah?",
+  "jenis_hook_terpilih": "Question Hook — pertanyaan reflektif dengan curiosity gap",
+  "alternatif_hook": [
+    {
+      "jenis": "Curiosity Hook",
+      "teks": "AI bisa bikin fitur login dalam hitungan detik. Tapi ada satu hal yang sering luput.",
+      "alasan": "Memancing rasa penasaran tanpa langsung membocorkan jawaban."
+    },
+    {
+      "jenis": "Storytelling Hook",
+      "teks": "Bayangkan kamu minta AI bikin login, semua jalan—sampai muncul bug yang tidak kamu pahami.",
+      "alasan": "Membuat situasi konkret yang mudah dibayangkan audiens."
+    },
+    {
+      "jenis": "Contrarian Hook",
+      "teks": "Bukan AI yang bikin programmer gagal, tapi ketergantungan tanpa kemampuan menilai hasilnya.",
+      "alasan": "Mematahkan asumsi umum bahwa AI sendiri penyebab masalahnya."
+    }
+  ],
+  "poin": [
+    {
+      "judul": "Opini di awal: bukan anti-AI",
+      "inti": "Buka dengan opini: AI itu alat kuat, tapi kalau satu-satunya skill cuma menulis prompt, kamu kehilangan kemampuan menilai saat hasilnya salah. Ini bukan soal menolak AI, tapi soal risiko bergantung tanpa dasar."
+    },
+    {
+      "judul": "Demo: AI bikin login, kita cari masalahnya",
+      "inti": "Minta AI buat fitur login sederhana, jalankan, lalu review sendiri: validasi input, manajemen sesi, error handling, dan dependensi. Tunjukkan di layar kode bagian yang perlu ditandai—isi temuan dari eksperimenmu sendiri, jangan pakai angka karangan."
+    },
+    {
+      "judul": "Kenapa harus paham: GPS vs peta",
+      "inti": "Ibarat pakai GPS tanpa pernah paham peta: selama sinyal ada aman, tapi saat salah arah kamu tidak sadar. Di kode, bug halus, dependensi tidak aman, dan arsitektur rapuh butuh pemahaman. Tanpa paham event loop, lock, atau latency, kamu sulit menilai output AI."
+    },
+    {
+      "judul": "Key insight: AI makin pintar, dasar tetap milikmu",
+      "inti": "Akui AI berkembang cepat dan bisa memperbaiki diri; sebagian proyek memang bisa jalan dengan bantuan AI. Tapi saat AI salah, yang menentukan arah tetap manusia yang paham dasar: debugging, review, dan keputusan arsitektur. Pakai AI, tapi bangun fondasinya."
+    }
+  ],
+  "penutup": "Jadi, menurutmu 'cukup pandai prompt' itu cukup atau tidak? Tulis di komentar, dan ikuti akun ini kalau mau bahas cara pakai AI tanpa kehilangan dasar.",
+  "perlu_dicek": [
+    "Pastikan hasil demo login—jumlah bug atau celah—diisi dari eksperimen sendiri, bukan angka karangan.",
+    "Sebutkan bahwa ini opini, dan akui AI berkembang cepat serta sebagian proyek bisa jalan dengan bantuan AI.",
+    "Jangan mengarang benchmark, kutipan, atau klaim keamanan spesifik tanpa bukti.",
+    "Cek istilah teknis yang dipakai dieja persis: event loop, lock, latency.",
+    "Pastikan transisi dari hook ke konteks terasa natural dan tidak clickbait."
+  ]
+}

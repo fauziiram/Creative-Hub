@@ -1,0 +1,32 @@
+{
+  "id": "s11-compare",
+  "jenis": "compare",
+  "sisi": [
+    {
+      "id": "ai",
+      "judul": "AI",
+      "gambar": {
+        "ikon": "cpu"
+      },
+      "nada": "buruk",
+      "poin": [
+        "chip",
+        "kode",
+        "trade-off"
+      ]
+    },
+    {
+      "id": "kamu",
+      "judul": "KAMU",
+      "gambar": {
+        "ikon": "penyeimbang"
+      },
+      "nada": "baik",
+      "poin": [
+        "timbangan keputusan",
+        "centang"
+      ]
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

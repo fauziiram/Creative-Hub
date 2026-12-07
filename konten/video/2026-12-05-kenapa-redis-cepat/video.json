@@ -1,7 +1,6 @@
 {
   "id": "2026-12-05-kenapa-redis-cepat",
   "judul": "Kenapa Redis cepat?",
-  "seri": "system-design-santai",
   "dibuat": "2026-12-05",
   "ide": {
     "teks": "Jelaskan kenapa Redis cepat: di memori, satu thread dengan event loop, struktur data sederhana. Tutup dengan kapan tidak pakai Redis.",
@@ -9,7 +8,8 @@
     "format": "16:9",
     "penonton": "pemula",
     "sumber_suara": "rekam",
-    "sensitif": false
+    "sensitif": false,
+    "bank": "hv-10"
   },
   "tahap_aktif": "suara",
   "gerbang": {
@@ -33,5 +33,8 @@
       "status": "belum",
       "pada": null
     }
+  },
+  "gaya": {
+    "tema": "cetak-biru"
   }
 }

@@ -1,0 +1,33 @@
+{
+  "id": "s16-compare",
+  "jenis": "compare",
+  "sisi": [
+    {
+      "id": "masak",
+      "judul": "masak sendiri",
+      "gambar": {
+        "ikon": "api"
+      },
+      "nada": "baik",
+      "batang": 0.8,
+      "poin": [
+        "sering latihan",
+        "hasil kelihatan"
+      ]
+    },
+    {
+      "id": "nonton",
+      "judul": "nonton resep",
+      "gambar": {
+        "ikon": "ponsel"
+      },
+      "nada": "buruk",
+      "batang": 0.2,
+      "poin": [
+        "cuma nonton video",
+        "tanpa hasil"
+      ]
+    }
+  ],
+  "status_cek": "dicek"
+}

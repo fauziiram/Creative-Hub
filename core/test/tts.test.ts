@@ -43,7 +43,7 @@ describe("suara AI dari naskah terkunci", async () => {
     const { laporan, transkrip } = await node.prosesTts(folder, { penyedia, suara: "nova", folderData });
     const p = node.bacaProyek(folder);
     expect(panggilan).toHaveLength(p.naskah.kalimat.length);
-    // Lafal seri dipakai untuk teks yang dikirim, transkrip tetap memakai teks naskah.
+    // Lafal dari pengaturan dipakai untuk teks yang dikirim, transkrip tetap memakai teks naskah.
     expect(panggilan[2]).toContain("kesy");
     expect(transkrip.kata.some((k) => k.teks.toLowerCase().startsWith("cache"))).toBe(true);
     expect(transkrip.perkiraan).toBe(false);

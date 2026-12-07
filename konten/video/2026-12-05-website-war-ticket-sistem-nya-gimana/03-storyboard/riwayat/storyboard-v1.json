@@ -1,0 +1,447 @@
+{
+  "versi": 1,
+  "scenes": [
+    {
+      "id": "s01",
+      "peran": "hook",
+      "template": "character",
+      "heading": "Kenapa War Ticket Tumbang",
+      "subjudul": "Kursor kaget melihat server overload",
+      "kalimat_mulai": 0,
+      "kalimat_selesai": 0,
+      "karakter": {
+        "id": "kursor",
+        "ekspresi": "kaget"
+      },
+      "latar": "bintik",
+      "ketukan": []
+    },
+    {
+      "id": "s02",
+      "peran": "isi",
+      "template": "diagram",
+      "heading": "Load Balancer Bagi Request",
+      "kalimat_mulai": 1,
+      "kalimat_selesai": 2,
+      "latar": "grid",
+      "brief_aset": "Diagram 9:16: di kiri tiga ikon user, panah ke kotak 'Load Balancer', lalu tiga panah bercabang ke tiga kotak 'App Instance 1/2/3'. Beri label 'request dibagi rata'.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 14,
+          "target": "lb"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 15,
+          "target": "lb"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 19,
+          "target": "users"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 19,
+          "target": "users->lb"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 19,
+          "target": "users->lb"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 21,
+          "target": "app1"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 21,
+          "target": "lb->app1"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 21,
+          "target": "app2"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 21,
+          "target": "lb->app2"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 22,
+          "target": "app3"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 22,
+          "target": "lb->app3"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 22,
+          "target": "app1"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 22,
+          "target": "app2"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 23,
+          "target": "app3"
+        }
+      ],
+      "aset": "s02-diagram"
+    },
+    {
+      "id": "s03",
+      "peran": "isi",
+      "template": "terminal",
+      "heading": "Scaling Cepat di Kubernetes",
+      "kalimat_mulai": 3,
+      "kalimat_selesai": 3,
+      "latar": "sirkuit",
+      "brief_aset": "Terminal gelap: ketik `kubectl get pods` output 3 pod Running; lalu `kubectl scale deployment ticket-app --replicas=10`; output `deployment.apps/ticket-app scaled`. Sorot baris scale.",
+      "ketukan": [],
+      "aset": "s03-terminal"
+    },
+    {
+      "id": "s04",
+      "peran": "isi",
+      "template": "character",
+      "heading": "Jangan Bebani PostgreSQL",
+      "subjudul": "Kursor memberi peringatan tegas",
+      "kalimat_mulai": 4,
+      "kalimat_selesai": 4,
+      "karakter": {
+        "id": "kursor",
+        "ekspresi": "kaget"
+      },
+      "latar": "polos",
+      "ketukan": []
+    },
+    {
+      "id": "s05",
+      "peran": "isi",
+      "template": "terminal",
+      "heading": "Baca Stok dengan GET",
+      "kalimat_mulai": 5,
+      "kalimat_selesai": 5,
+      "latar": "titik",
+      "brief_aset": "Terminal Redis: `redis-cli GET ticket:stock` lalu output `\"500\"`; beri label 'baca cepat dari Redis'.",
+      "ketukan": [],
+      "aset": "s05-terminal"
+    },
+    {
+      "id": "s06",
+      "peran": "isi",
+      "template": "code",
+      "heading": "Kurangi Stok Secara Atomik",
+      "kalimat_mulai": 6,
+      "kalimat_selesai": 6,
+      "latar": "grid",
+      "brief_aset": "Potongan kode Redis Lua di panel kode: `local s = tonumber(redis.call('GET', KEYS[1]))`; `if s and s > 0 then`; `redis.call('DECR', KEYS[1])`; `return s - 1`; `end`; `return -1`. Sorot baris DECR dan komentar 'atomik, bukan GET lalu SET'.",
+      "ketukan": [
+        {
+          "aksi": "sorot",
+          "pada_kata": 55,
+          "target": "4"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 60,
+          "target": "8"
+        }
+      ],
+      "aset": "s06-code"
+    },
+    {
+      "id": "s07",
+      "peran": "isi",
+      "template": "character",
+      "heading": "Stok Bisa Minus",
+      "subjudul": "Kursor panik melihat angka stok minus",
+      "kalimat_mulai": 7,
+      "kalimat_selesai": 7,
+      "karakter": {
+        "id": "kursor",
+        "ekspresi": "kaget"
+      },
+      "latar": "polos",
+      "ketukan": []
+    },
+    {
+      "id": "s08",
+      "peran": "isi",
+      "template": "diagram",
+      "heading": "Jangan Tulis Langsung ke Database",
+      "kalimat_mulai": 8,
+      "kalimat_selesai": 8,
+      "latar": "sirkuit",
+      "brief_aset": "Diagram 9:16: 'User klik beli' -> 'App Server'. Panah langsung App ke 'PostgreSQL' diberi tanda silang merah dan label 'jangan langsung'. Panah alternatif App ke 'Kafka/antrian' berlabel 'lewat antrian'.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 70,
+          "target": "user"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 71,
+          "target": "app"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 72,
+          "target": "user->app"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 73,
+          "target": "app->db"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 74,
+          "target": "app->db"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 75,
+          "target": "queue"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 76,
+          "target": "app->queue"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 77,
+          "target": "db"
+        }
+      ],
+      "aset": "s08-diagram"
+    },
+    {
+      "id": "s09",
+      "peran": "isi",
+      "template": "alur",
+      "heading": "Antrikan Pesanan ke Kafka",
+      "kalimat_mulai": 9,
+      "kalimat_selesai": 9,
+      "latar": "grid",
+      "brief_aset": "Alur 4 node: 'App' -> 'Kafka topic orders' -> 'Worker pool' -> 'PostgreSQL'. Animasi paket pesanan bergerak node demi node; label 'diproses sesuai kapasitas'.",
+      "ketukan": [],
+      "aset": "s09-alur"
+    },
+    {
+      "id": "s10",
+      "peran": "isi",
+      "template": "chat",
+      "heading": "Notifikasi Tiket Habis",
+      "kalimat_mulai": 10,
+      "kalimat_selesai": 10,
+      "latar": "gelembung",
+      "brief_aset": "Ilustrasi chat 9:16, bukan aplikasi tertentu. Bubble sistem: 'Maaf, tiket sudah habis.' Bubble user: 'Yah, aku kalah war.' Tampilkan ikon notifikasi.",
+      "ketukan": [],
+      "aset": "s10-chat"
+    },
+    {
+      "id": "s11",
+      "peran": "isi",
+      "template": "character",
+      "heading": "Database Tetap Aman",
+      "subjudul": "Kursor lega, database tidak jebol",
+      "kalimat_mulai": 11,
+      "kalimat_selesai": 11,
+      "karakter": {
+        "id": "kursor",
+        "ekspresi": "senang"
+      },
+      "latar": "polos",
+      "ketukan": []
+    },
+    {
+      "id": "s12",
+      "peran": "isi",
+      "template": "diagram",
+      "heading": "Beban Baca ke Replica",
+      "kalimat_mulai": 12,
+      "kalimat_selesai": 12,
+      "latar": "sirkuit",
+      "brief_aset": "Diagram PostgreSQL: satu 'Primary' di tengah, dua 'Replica' di kiri-kanan. Panah 'WRITE' hanya ke Primary; panah 'READ' dari aplikasi ke kedua Replica. Label 'beban baca diarahkan'.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 98,
+          "target": "app"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 98,
+          "target": "p"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 99,
+          "target": "r1"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 99,
+          "target": "r2"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 100,
+          "target": "app->r1"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 100,
+          "target": "app->r2"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 101,
+          "target": "app->p"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 102,
+          "target": "r1"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 102,
+          "target": "r2"
+        }
+      ],
+      "aset": "s12-diagram"
+    },
+    {
+      "id": "s13",
+      "peran": "isi",
+      "template": "compare",
+      "heading": "Sharding Event atau Region",
+      "kalimat_mulai": 13,
+      "kalimat_selesai": 13,
+      "latar": "grid",
+      "brief_aset": "Dua kartu perbandingan: 'Sharding by Event' (plus: query event lokal; minus: event populer hotspot) vs 'Sharding by Region' (plus: data dekat user; minus: region ramai). Tampilkan 9:16 vertikal.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 111,
+          "target": "event"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 113,
+          "target": "region"
+        }
+      ],
+      "aset": "s13-compare"
+    },
+    {
+      "id": "s14",
+      "peran": "isi",
+      "template": "list",
+      "heading": "Jaga Latency dan Throughput",
+      "kalimat_mulai": 14,
+      "kalimat_selesai": 14,
+      "latar": "titik",
+      "brief_aset": "Dua poin besar muncul berurutan: 'Latency tetap rendah' dan 'Throughput tetap naik'. Beri ikon speedometer dan grafik naik.",
+      "ketukan": [],
+      "poin": [
+        {
+          "teks": "Latency tetap rendah",
+          "pada_kata": 116
+        },
+        {
+          "teks": "Throughput tetap naik",
+          "pada_kata": 120
+        }
+      ]
+    },
+    {
+      "id": "s15",
+      "peran": "isi",
+      "template": "diagram",
+      "heading": "Tiga Lapis Pengaman",
+      "kalimat_mulai": 15,
+      "kalimat_selesai": 15,
+      "latar": "grid",
+      "brief_aset": "Diagram tiga lapis vertikal: Lapis 1 'Sebar Trafik' (Load Balancer + App), Lapis 2 'Antrikan Pesanan' (Kafka), Lapis 3 'Tulis Aman' (PostgreSQL replica/sharding). Panah dari atas ke bawah.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 124,
+          "target": "lb"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 126,
+          "target": "lb"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 127,
+          "target": "app"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 127,
+          "target": "lb->app"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 128,
+          "target": "kafka"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 128,
+          "target": "app->kafka"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 130,
+          "target": "db"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 130,
+          "target": "kafka->db"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 132,
+          "target": "db"
+        }
+      ],
+      "aset": "s15-diagram"
+    },
+    {
+      "id": "s16",
+      "peran": "penutup",
+      "template": "character",
+      "heading": "Ukur, Jangan Ditebak",
+      "subjudul": "Kursor menutup dengan data terukur",
+      "kalimat_mulai": 16,
+      "kalimat_selesai": 16,
+      "karakter": {
+        "id": "kursor",
+        "ekspresi": "bicara"
+      },
+      "latar": "polos",
+      "ketukan": []
+    }
+  ]
+}

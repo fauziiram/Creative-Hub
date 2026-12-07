@@ -1,17 +1,16 @@
 # Konten
 
-Semua bahan setiap seri dan video ada di folder ini. **Folder adalah sumber kebenaran.**
+Semua bahan setiap video ada di folder ini. **Folder adalah sumber kebenaran.**
 Database Creative Hub hanya indeks dan antrean job, dan bisa dibangun ulang dari folder ini.
 Artinya kamu, AI di Creative Hub, atau agen coding (misalnya OpenCode) bisa membaca dan
 mengubah isi video langsung lewat file.
 
 ```
 konten/
-├─ seri/<id-seri>/
-│  ├─ seri.json           bible: tema, maskot, format, glosarium
-│  └─ aset/               aset bersama seri (logo, ikon tambahan, musik) + aset.json
+├─ pengaturan.json        bawaan semua video: tema, format, kecepatan bicara, glosarium, lafal TTS
+├─ bank-ide/              daftar ide video
 └─ video/<tanggal>-<slug>/
-   ├─ video.json          ide, seri, format, durasi, tahap, status gerbang
+   ├─ video.json          ide, tema (gaya), format, durasi, tahap, status gerbang
    ├─ README.md           ringkasan video, dibuat ulang otomatis setiap ada perubahan
    ├─ 01-ide.md           ide dan catatan awal
    ├─ 02-naskah/          alur.json, naskah.md (boleh diedit tangan), riwayat/

@@ -1,0 +1,77 @@
+{
+  "id": "s10-adegan",
+  "jenis": "adegan",
+  "judul": "// jangan salin",
+  "aktor": [
+    {
+      "id": "ai",
+      "jenis": "robot",
+      "slot": "kiri",
+      "keadaan": "normal",
+      "skala": 1,
+      "label": "AI"
+    },
+    {
+      "id": "dev",
+      "jenis": "orang",
+      "slot": "kanan",
+      "keadaan": "normal",
+      "skala": 1.2,
+      "label": "Kamu"
+    },
+    {
+      "id": "jawaban",
+      "jenis": "dokumen",
+      "slot": "kiri-atas",
+      "keadaan": "normal",
+      "skala": 1,
+      "label": "jawaban jadi"
+    },
+    {
+      "id": "laptop",
+      "jenis": "laptop",
+      "slot": "kanan-bawah",
+      "keadaan": "normal",
+      "skala": 1
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "teks",
+      "pada_kata": 110,
+      "teks": "Jangan salin",
+      "dekat": "jawaban",
+      "nada": "buruk",
+      "sampai_kata": 116
+    },
+    {
+      "aksi": "pindah",
+      "pada_kata": 111,
+      "aktor": "jawaban",
+      "ke": "tengah"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 111,
+      "aktor": "dev",
+      "keadaan": "mengetik"
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 114,
+      "aktor": "jawaban"
+    },
+    {
+      "aksi": "pindah",
+      "pada_kata": 117,
+      "aktor": "jawaban",
+      "ke": "kiri-atas"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 119,
+      "aktor": "dev",
+      "keadaan": "menunjuk"
+    }
+  ]
+}

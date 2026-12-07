@@ -12,7 +12,7 @@ import { skillMetadata, type HasilMetadata } from "../llm/skills";
 import type { Naskah } from "../naskah";
 import type { Scene, Transkrip } from "../schema";
 import { hash, hitungSidik, type Sidik } from "./jejak";
-import { bacaSeri, bacaVideo, ideDari, jalankanLlm, type Konteks } from "./produksi";
+import { bacaVideo, ideDari, jalankanLlm, type Konteks } from "./produksi";
 import { bacaProyek, buatProps } from "./proyek";
 
 const M = ATURAN.metadata;
@@ -125,13 +125,12 @@ const tulis = (folder: string, m: MetadataJson, total_ms: number) => {
 export const tahapMetadata = async (folder: string, k: Konteks) => {
   const { p, props, bagian, total_ms, sidik } = bahan(folder);
   const v = bacaVideo(folder);
-  const seri = bacaSeri(v);
   const alur = existsSync(path.join(folder, "02-naskah", "alur.json")) ? (JSON.parse(readFileSync(path.join(folder, "02-naskah", "alur.json"), "utf8")) as { judul?: string }) : {};
   const { hasil, catatan } = await jalankanLlm(
     skillMetadata,
     {
       ide: ideDari(folder, v),
-      seri: seri && { nama: seri.nama, glosarium: seri.glosarium },
+      glosarium: p.pengaturan.glosarium,
       judul_kerja: alur.judul ?? v.judul,
       bagian: bagian.map((b) => ({
         judul: p.naskah.bagian[b.bagian].judul,

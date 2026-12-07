@@ -1,0 +1,130 @@
+{
+  "versi": 1,
+  "scenes": [
+    {
+      "id": "s01",
+      "peran": "hook",
+      "template": "character",
+      "heading": "Coding Bukan Cuma Nulis",
+      "subjudul": "4 tahun belajar coding: yang paling kepake cara mikir sistem.",
+      "kalimat_mulai": 0,
+      "kalimat_selesai": 1,
+      "karakter": {
+        "id": "stickman",
+        "ekspresi": "bicara"
+      },
+      "latar": "ui-kanvas",
+      "ketukan": []
+    },
+    {
+      "id": "s02",
+      "peran": "isi",
+      "template": "compare",
+      "heading": "Hafalan versus Cara Berpikir",
+      "kalimat_mulai": 2,
+      "kalimat_selesai": 3,
+      "latar": "grid",
+      "brief_aset": "Dua kolom 9:16. Kiri 'Hafal Syntax': ikon buku, minus 'cepat usang, AI bisa generate'. Kanan 'Pola Pikir Sistem': ikon jaringan, plus 'tahan perubahan, membantu debug'. Sorot kolom kanan saat kalimat 3.",
+      "ketukan": []
+    },
+    {
+      "id": "s03",
+      "peran": "isi",
+      "template": "title",
+      "heading": "Empat Tahun Tetap Berharga",
+      "subjudul": "Bukan hafalan syntax, tapi cara berpikir.",
+      "kalimat_mulai": 4,
+      "kalimat_selesai": 4,
+      "latar": "polos",
+      "ketukan": []
+    },
+    {
+      "id": "s04",
+      "peran": "isi",
+      "template": "alur",
+      "heading": "Debug Itu Membaca Konteks",
+      "kalimat_mulai": 5,
+      "kalimat_selesai": 6,
+      "latar": "titik",
+      "brief_aset": "Alur 3 node vertikal 9:16: 'AI kasih kode' -> 'Error di kondisi nyata' -> 'Kamu baca log, tebak, buktikan'. Node kedua diberi tanda tanya besar; node ketiga diberi centang. Panah bergerak mengikuti narasi.",
+      "ketukan": []
+    },
+    {
+      "id": "s05",
+      "peran": "isi",
+      "template": "diagram",
+      "heading": "Cache dan Sumber Kebenaran",
+      "kalimat_mulai": 7,
+      "kalimat_selesai": 7,
+      "latar": "sirkuit",
+      "brief_aset": "Diagram ringkas: Request/Client menuju Cache Redis untuk 'data sering dibaca'; panah putus-putus ke PostgreSQL berlabel 'source of truth'. Tampilkan Redis di depan, PostgreSQL di belakang dengan ikon database.",
+      "ketukan": []
+    },
+    {
+      "id": "s06",
+      "peran": "isi",
+      "template": "alur",
+      "heading": "Load Balancer dan Kafka",
+      "kalimat_mulai": 8,
+      "kalimat_selesai": 8,
+      "latar": "grid",
+      "brief_aset": "Alur request 9:16: banyak Request -> Load Balancer -> Worker. Worker cepat lanjut; proses lambat diarahkan ke Kafka queue. Empat node dengan panah animasi dan label 'proses lambat' di Kafka.",
+      "ketukan": []
+    },
+    {
+      "id": "s07",
+      "peran": "isi",
+      "template": "list",
+      "heading": "Paham Kenapa Sistem Lambat",
+      "kalimat_mulai": 9,
+      "kalimat_selesai": 9,
+      "latar": "titik",
+      "brief_aset": "Tiga poin muncul berurutan: Thread (ikon utas CPU), Event Loop (lingkaran antrean), Lock (gembok). Tiap poin punya keterangan pendek tentang sumber lambat; muncul saat disebut narasi.",
+      "ketukan": []
+    },
+    {
+      "id": "s08",
+      "peran": "isi",
+      "template": "title",
+      "heading": "Keputusan Lebih Mahal",
+      "subjudul": "AI membantu menulis kode, bukan menanggung trade-off.",
+      "kalimat_mulai": 10,
+      "kalimat_selesai": 10,
+      "latar": "polos",
+      "ketukan": []
+    },
+    {
+      "id": "s09",
+      "peran": "isi",
+      "template": "compare",
+      "heading": "Tiga Keputusan Arsitektur",
+      "kalimat_mulai": 11,
+      "kalimat_selesai": 12,
+      "latar": "grid",
+      "brief_aset": "Tiga kartu sejajar: Cache (cepat, risiko data basi), Sharding (skala besar, risiko kompleks), Replica (baca tersebar, risiko konsistensi). Banner bawah: 'AI tidak menanggung trade-off'. Sorot kartu saat disebut.",
+      "ketukan": []
+    },
+    {
+      "id": "s10",
+      "peran": "penutup",
+      "template": "title",
+      "heading": "Empat Tahun Memilih Trade-off",
+      "subjudul": "Bukan hafal syntax, tapi memilih kompromi.",
+      "kalimat_mulai": 13,
+      "kalimat_selesai": 13,
+      "latar": "polos",
+      "ketukan": []
+    },
+    {
+      "id": "s11",
+      "peran": "penutup",
+      "template": "chat",
+      "heading": "Redis, Kafka, atau PostgreSQL?",
+      "kalimat_mulai": 14,
+      "kalimat_selesai": 15,
+      "latar": "ui-kanvas",
+      "brief_aset": "Tampilan chat 9:16 dengan tiga gelembung masuk: 'Redis', 'Kafka', 'PostgreSQL'. Gelembung keluar: 'Tulis di komen!'. Banner kecil 'System Design Santai'. Jangan meniru aplikasi tertentu.",
+      "ketukan": []
+    }
+  ]
+}

@@ -1,0 +1,135 @@
+{
+  "id": "2026-12-06-kalau-saya-harus-belajar-programming-dari",
+  "judul": "Belajar Programming dari Nol 2026: Roadmap Versi Engineer",
+  "ide": {
+    "teks": "Kalau saya harus belajar programming dari nol di tahun 2026, ini yang akan saya lakukan.\nHook: Kalau besok saya harus mulai belajar programming dari nol, saya tidak akan mulai dari tutorial 40 jam.\nSudut: Roadmap versi engineer yang sudah kerja: belajar lewat proyek kecil dengan AI sebagai mentor, bukan sebagai joki.\nMasalah: Roadmap di internet terlalu banyak dan saling bertentangan. Pemula akhirnya cuma kumpulin tutorial.\nPertanyaan: Kalau mulai dari nol tahun 2026, urutan belajar yang paling masuk akal itu apa?\nAlur:\n- Pilih satu bahasa dan jangan pindah-pindah dulu.\n- Pelajari fundamental secukupnya, lalu langsung bikin proyek kecil.\n- Pakai AI untuk menjelaskan, bukan untuk menyalin jawaban.\n- Biasakan Git dan membaca error message.\n- Pamerkan hasil di GitHub atau di konten.\nPenutup: Kamu sekarang ada di langkah yang mana? Komen, nanti saya bantu arahkan.",
+    "durasi_detik": 90,
+    "format": "9:16",
+    "penonton": "pemula",
+    "jenis_hook": "contrarian",
+    "sensitif": false,
+    "bank": "pj-02"
+  },
+  "tahap_aktif": "render",
+  "gerbang": {
+    "alur": {
+      "status": "disetujui",
+      "versi": 1,
+      "pada": "2026-12-06T00:37:00.370Z"
+    },
+    "naskah": {
+      "status": "disetujui",
+      "versi": 1,
+      "terkunci": true,
+      "pada": "2026-12-06T00:59:20.038Z"
+    },
+    "storyboard": {
+      "status": "disetujui",
+      "versi": 1,
+      "pada": "2026-12-06T01:56:06.980Z"
+    },
+    "render": {
+      "status": "belum"
+    },
+    "suara": {
+      "status": "lolos",
+      "kecocokan": 1,
+      "pada": "2026-12-06T02:04:52.515Z"
+    }
+  },
+  "jejak": {
+    "alur": {
+      "ide": "93b846c5e276"
+    },
+    "naskah": {
+      "alur": "5035d8e87d28"
+    },
+    "storyboard": {
+      "disetujui": true,
+      "scene": {
+        "s01": {
+          "kalimat": "8a050180957b",
+          "isi": "6ddb2c1f26c1"
+        },
+        "s02": {
+          "kalimat": "42bc5fc675ce",
+          "isi": "d13db3d337a3"
+        },
+        "s03": {
+          "kalimat": "04a82798a1dc",
+          "isi": "6af32dcd30d3"
+        },
+        "s04": {
+          "kalimat": "424af01f2880",
+          "isi": "d05c7fa489fd"
+        },
+        "s05": {
+          "kalimat": "e79b7395c3fc",
+          "isi": "27788cf5d5f7"
+        },
+        "s06": {
+          "kalimat": "9a6021f674e4",
+          "isi": "845066240fd0"
+        },
+        "s07": {
+          "kalimat": "3d152b8f2447",
+          "isi": "0773e38c7193"
+        },
+        "s08": {
+          "kalimat": "9ba8f4f4c270",
+          "isi": "e5b5ae6a457d"
+        },
+        "s09": {
+          "kalimat": "ef4877e53be0",
+          "isi": "54d7359e9bcd"
+        },
+        "s10": {
+          "kalimat": "7859100e63f5",
+          "isi": "43cb0bf4e294"
+        },
+        "s11": {
+          "kalimat": "2742a58d11da",
+          "isi": "69e7dbbd84e7"
+        },
+        "s12": {
+          "kalimat": "c20f66cd768d",
+          "isi": "cba9b4d70827"
+        },
+        "s13": {
+          "kalimat": "fde47b37b6ff",
+          "isi": "8f0d6286e8a3"
+        },
+        "s14": {
+          "kalimat": "55ce2c597421",
+          "isi": "da8dcc0b46bb"
+        },
+        "s15": {
+          "kalimat": "44507294d1e6",
+          "isi": "6591ca91eee2"
+        },
+        "s16": {
+          "kalimat": "d4f1cf2e19ed",
+          "isi": "ae3bc433e6b3"
+        },
+        "s17": {
+          "kalimat": "dd6bde27c7c0",
+          "isi": "7a1ae1474114"
+        },
+        "s18": {
+          "kalimat": "3c317e320f89",
+          "isi": "2d74fe44b4e7"
+        },
+        "s19": {
+          "kalimat": "aea8416bad04",
+          "isi": "1abea58cdf85"
+        }
+      }
+    },
+    "suara": {
+      "naskah": "f5d22878232e"
+    }
+  },
+  "gaya": {
+    "tema": "terminal-malam"
+  }
+}

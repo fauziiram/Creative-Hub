@@ -1,0 +1,54 @@
+{
+  "id": "s10-diagram",
+  "jenis": "diagram",
+  "tata": "bertingkat",
+  "node": [
+    {
+      "id": "keputusan",
+      "label": "keputusan",
+      "gambar": {
+        "ikon": "cabang"
+      },
+      "catatan": "tiga arah"
+    },
+    {
+      "id": "cache",
+      "label": "cache?",
+      "gambar": {
+        "ikon": "cache"
+      },
+      "catatan": "baca sering"
+    },
+    {
+      "id": "sharding",
+      "label": "sharding?",
+      "gambar": {
+        "ikon": "database"
+      },
+      "catatan": "data membesar"
+    },
+    {
+      "id": "replica",
+      "label": "replica?",
+      "gambar": {
+        "ikon": "server"
+      },
+      "catatan": "read berat"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "keputusan",
+      "ke": "cache"
+    },
+    {
+      "dari": "keputusan",
+      "ke": "sharding"
+    },
+    {
+      "dari": "keputusan",
+      "ke": "replica"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

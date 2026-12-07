@@ -1,10 +1,10 @@
 import { jobAktif, useData, type DataVideo } from "./api";
 import { Bilah, Galat, Rel } from "./komponen/umum";
+import { BankIde } from "./layar/BankIde";
 import { Beranda } from "./layar/Beranda";
 import { Ide } from "./layar/Ide";
 import { Naskah } from "./layar/Naskah";
 import { Render } from "./layar/Render";
-import { Seri, SeriBaru } from "./layar/Seri";
 import { Storyboard } from "./layar/Storyboard";
 import { Suara } from "./layar/Suara";
 import { Turunan } from "./layar/Turunan";
@@ -27,7 +27,7 @@ const LayarVideo = ({ id, tahap, rasio }: { id: string; tahap?: string; rasio?: 
       <Bilah
         remah={
           <>
-            {d?.seri ? <a href={`#/seri/${d.seri.id}`}>{d.seri.nama}</a> : "Studio"} / <span style={{ color: "var(--tinta)" }}>{d?.video.judul ?? id}</span>
+            <a href="#/">Studio</a> / <span style={{ color: "var(--tinta)" }}>{d?.video.judul ?? id}</span>
           </>
         }
       />
@@ -55,8 +55,7 @@ export const App = () => {
   const [a, b, c, e] = useRute();
   if (!a) return <Beranda />;
   if (a === "baru") return <Ide />;
-  if (a === "seri-baru") return <SeriBaru />;
-  if (a === "seri" && b) return <Seri key={b} id={b} />;
+  if (a === "bank-ide") return <BankIde />;
   if (a === "video" && b) return <LayarVideo key={b} id={b} tahap={c} rasio={e} />;
   return (
     <>

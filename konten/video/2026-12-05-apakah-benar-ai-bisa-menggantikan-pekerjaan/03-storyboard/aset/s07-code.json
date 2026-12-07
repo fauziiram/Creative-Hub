@@ -1,0 +1,45 @@
+{
+  "id": "s07-code",
+  "jenis": "kode",
+  "bahasa": "diff",
+  "baris": [
+    "1 +function isAdult(age) {",
+    "2 +  return age >= 18;",
+    "3 +}",
+    "4 -if (age > 18) {",
+    "5 -  return false;"
+  ],
+  "token": [
+    [
+      [
+        "1 +function isAdult(age) {",
+        "teks"
+      ]
+    ],
+    [
+      [
+        "2 +  return age >= 18;",
+        "teks"
+      ]
+    ],
+    [
+      [
+        "3 +}",
+        "teks"
+      ]
+    ],
+    [
+      [
+        "4 -if (age > 18) {",
+        "teks"
+      ]
+    ],
+    [
+      [
+        "5 -  return false;",
+        "teks"
+      ]
+    ]
+  ],
+  "status_cek": "perlu-cek"
+}

@@ -1,0 +1,37 @@
+{
+  "id": "2026-12-06-kenapa-vibe-coding-bisa-berbahaya-jika",
+  "judul": "Vibe Coding Bukan Musuh — Selama Kamu Bisa Verifikasi",
+  "ide": {
+    "teks": "Kenapa vibe coding bisa berbahaya jika tidak memahami fundamental?.\nHook: Vibe coding itu asyik, sampai aplikasimu error dan kamu tidak tahu satu baris pun yang harus dibuka.\nSudut: Peringatan yang adil: vibe coding bagus untuk prototype, berbahaya saat fundamental diabaikan.\nMasalah: Pemula bisa membuat aplikasi cepat lewat vibe coding, tapi macet total ketika ada error yang tidak bisa dijelaskan.\nPertanyaan: Kenapa vibe coding berbahaya jika tidak paham fundamental?\nAlur:\n- Vibe coding berhasil membuat prototype.\n- Bug muncul dan sumbernya tidak jelas.\n- Kenapa fundamental membantu memverifikasi.\n- Akui sisi lawan: untuk prototype dan hobi, vibe coding cukup.\n- Saran: pelajari fundamental secara bertahap.\nPenutup: Kamu tim vibe coding atau belajar dulu? Debat di komentar.",
+    "durasi_detik": 60,
+    "format": "9:16",
+    "penonton": "pemula",
+    "jenis_hook": "contrarian",
+    "sensitif": false,
+    "bank": "ai-16"
+  },
+  "gaya": {
+    "tema": "papan-tulis"
+  },
+  "tahap_aktif": "alur",
+  "gerbang": {
+    "alur": {
+      "status": "menunggu review",
+      "versi": 1
+    },
+    "naskah": {
+      "status": "belum"
+    },
+    "storyboard": {
+      "status": "belum"
+    },
+    "render": {
+      "status": "belum"
+    }
+  },
+  "jejak": {
+    "alur": {
+      "ide": "5801daa33adf"
+    }
+  }
+}

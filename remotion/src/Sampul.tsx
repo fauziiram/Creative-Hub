@@ -1,11 +1,10 @@
-import React, { useMemo } from "react";
-import { AbsoluteFill, Sequence, useVideoConfig, type CalculateMetadataFunction } from "remotion";
+import React, { useLayoutEffect, useMemo, useRef, useState } from "react";
+import { AbsoluteFill, continueRender, delayRender, Sequence, useVideoConfig, type CalculateMetadataFunction } from "remotion";
 import { measureText } from "@remotion/layout-utils";
 import {
   FONT,
   GERAK,
   hitungWaktuScene,
-  karakterUtama,
   modeSketsa,
   RASIO,
   rangkaiKanvas,
@@ -18,8 +17,6 @@ import {
   type Tema,
   type VideoProps,
 } from "@creative-hub/core";
-import { Karakter } from "./characters/Karakter";
-import { REGISTRI_KARAKTER } from "./characters/registry";
 import { Latar } from "./components/Latar";
 import { GarisBawahSketsa, KotakSketsa, PanahSketsa } from "./components/Sketsa";
 import { keluargaFont, koreksiFont } from "./fonts";
@@ -42,8 +39,27 @@ export const hitungMetadataSampul: CalculateMetadataFunction<SampulProps> = ({ p
 const normal = (t: string) => t.toLowerCase().replace(/[^\p{L}\p{N}]+/gu, "");
 const alfa = (hex: string, a: number) => `${hex}${Math.round(a * 255).toString(16).padStart(2, "0")}`;
 
+/** Membagi kata ke n baris berurutan dengan baris terpanjang sependek mungkin (teks thumbnail pendek: coba semua potongan). */
+const seimbangkan = (kata: string[], n: number, lebar: (k: string) => number, spasi: number, minAwal = 1): string[][] => {
+  const lb = kata.map(lebar);
+  const lebarBaris = (a: number, b: number) => lb.slice(a, b).reduce((x, y) => x + y, 0) + spasi * (b - a - 1);
+  let terbaik: { baris: string[][]; maks: number } | null = null;
+  const cari = (mulai: number, sisa: number, acc: string[][], maks: number) => {
+    if (sisa === 1) {
+      const m = Math.max(maks, lebarBaris(mulai, kata.length));
+      if (!terbaik || m < terbaik.maks) terbaik = { baris: [...acc, kata.slice(mulai)], maks: m };
+      return;
+    }
+    for (let akhir = mulai + (mulai === 0 ? minAwal : 1); akhir <= kata.length - sisa + 1; akhir++) cari(akhir, sisa - 1, [...acc, kata.slice(mulai, akhir)], Math.max(maks, lebarBaris(mulai, akhir)));
+  };
+  if (n <= 1) return [kata];
+  cari(0, n, [], 0);
+  return (terbaik as { baris: string[][] } | null)?.baris ?? [kata];
+};
+
 /** Ukuran huruf terbesar yang membuat teks muat dalam kotak, dengan pembungkusan per kata. */
-const susunTeks = (o: { kata: string[]; font: FontId; berat: number; lebar: number; tinggi: number; maks: number; min: number; maksBaris: number; spasi: number }) => {
+/** `minAwal`: jumlah kata minimal di baris pertama (2 untuk tanda prompt "›" + kata pertama). */
+const susunTeks = (o: { kata: string[]; font: FontId; berat: number; lebar: number; tinggi: number; maks: number; min: number; maksBaris: number; spasi: number; minAwal?: number }) => {
   const lebarKata = (k: string, u: number) => measureText({ text: k, fontFamily: keluargaFont(o.font), fontWeight: o.berat, fontSize: u }).width;
   for (let u = o.maks; u >= o.min; u *= 0.96) {
     const spasi = lebarKata(" ", u) + o.spasi * u;
@@ -62,7 +78,7 @@ const susunTeks = (o: { kata: string[]; font: FontId; berat: number; lebar: numb
         lebarBaris += tambah;
       }
     }
-    if (muat && baris.length <= o.maksBaris && baris.length * u * 1.08 <= o.tinggi) return { ukuran: u, baris };
+    if (muat && baris.length <= o.maksBaris && baris.length * u * 1.08 <= o.tinggi) return { ukuran: u, baris: o.kata.length <= 12 ? seimbangkan(o.kata, baris.length, (k) => lebarKata(k, u) + o.spasi * u, spasi, o.minAwal) : baris };
   }
   return { ukuran: o.min, baris: [o.kata] };
 };
@@ -92,7 +108,13 @@ const TeksSampul: React.FC<{ desain: DesainThumbnail; tema: Tema; lebar: number;
   const awalSorot = frasa.length ? kataNormal.findIndex((_, i) => frasa.every((f, j) => kataNormal[i + j] === f)) : -1;
   const indeksSorot = new Set(awalSorot < 0 ? [] : frasa.map((_, j) => awalSorot + j));
   const koreksi = koreksiFont(font);
-  const { ukuran, baris } = susunTeks({ kata: terminal ? ["›", ...kata] : kata, font, berat, lebar: lebar * 0.94, tinggi, maks: 210 * s * koreksi, min: 60 * s, maksBaris: 4, spasi: besar ? 0.02 : 0 });
+  // Teks pendek tidak dipecah satu kata per baris (kata raksasa bertumpuk sulit dibaca sebagai kalimat).
+  const maksBaris = kata.length <= 3 ? 2 : kata.length <= 5 ? 3 : 4;
+  const susun = (n: number) => susunTeks({ kata: terminal ? ["›", ...kata] : kata, font, berat, lebar: lebar * 0.94, tinggi, maks: (terminal ? 170 : 210) * s * koreksi, min: 60 * s, maksBaris: n, spasi: besar ? 0.02 : 0, minAwal: terminal ? 2 : 1 });
+  // Lebih sedikit baris lebih mudah dibaca sekilas: dipilih kalau hurufnya hanya sedikit lebih kecil.
+  const banyak = susun(maksBaris);
+  const sedikit = maksBaris > 2 ? susun(maksBaris - 1) : banyak;
+  const { ukuran, baris } = sedikit.baris.length < banyak.baris.length && sedikit.ukuran >= banyak.ukuran * 0.85 ? sedikit : banyak;
 
   const dasar: React.CSSProperties = {
     fontFamily: keluargaFont(font),
@@ -127,7 +149,7 @@ const TeksSampul: React.FC<{ desain: DesainThumbnail; tema: Tema; lebar: number;
   return (
     <div style={{ display: "flex", flexDirection: "column", alignItems: rata === "left" ? "flex-start" : rata === "right" ? "flex-end" : "center", gap: ukuran * 0.04, transform: gaya === "komik" ? "rotate(-3deg)" : undefined }}>
       {baris.map((b, i) => (
-        <div key={i} style={{ ...dasar, display: "flex", gap: `0 ${ukuran * 0.26}px`, whiteSpace: "nowrap", alignItems: "baseline" }}>
+        <div key={i} style={{ ...dasar, display: "flex", gap: `0 ${ukuran * (terminal ? 0.34 : 0.26)}px`, whiteSpace: "nowrap", alignItems: "baseline" }}>
           {b.map((k, j) => {
             if (terminal && i === 0 && j === 0) return <span key={j} style={{ color: w.aksen }}>{k}</span>;
             const indeks = baris.slice(0, i).reduce((n, x) => n + x.length, 0) + j - (terminal ? 1 : 0);
@@ -143,7 +165,7 @@ const TeksSampul: React.FC<{ desain: DesainThumbnail; tema: Tema; lebar: number;
               </span>
             );
           })}
-          {terminal && i === baris.length - 1 && <span style={{ display: "inline-block", width: ukuran * 0.5, height: ukuran * 0.85, background: w.aksen, alignSelf: "center" }} />}
+          {terminal && i === baris.length - 1 && <span style={{ display: "inline-block", width: ukuran * 0.34, height: ukuran * 0.72, background: alfa(w.aksen, 0.85), alignSelf: "center", marginLeft: -ukuran * 0.1 }} />}
         </div>
       ))}
     </div>
@@ -210,24 +232,62 @@ type Area = { x: number; y: number; lebar: number; tinggi: number };
  * jadi judulnya). Scene yang bagian dari kanvas bersambung memakai keadaan
  * kanvas di akhir scene itu.
  */
-const KartuScene: React.FC<{ video: VideoProps; scene: string; area: Area; tema: Tema; s: number }> = ({ video, scene, area, tema, s }) => {
+const KartuScene: React.FC<{ video: VideoProps; scene: string; fokus?: string[]; area: Area; tema: Tema; s: number }> = ({ video, scene, fokus, area, tema, s }) => {
   const { width, height, fps } = useVideoConfig();
   const tata = useTataLetak(video.rasio);
   const waktu = useMemo(() => hitungWaktuScene(video.scenes, video.transkrip, fps), [video, fps]);
   const blok = useMemo(() => rangkaiKanvas(video.scenes, GERAK[video.bible.tema].kanvas), [video.scenes, video.bible.tema]);
   const iScene = waktu.findIndex((x) => x.scene.id === scene);
-  if (iScene < 0) return null;
-  const w = waktu[iScene];
-  const kanvas = blok.find((b): b is Extract<BlokScene, { jenis: "kanvas" }> => b.jenis === "kanvas" && b.mulai <= iScene && iScene <= b.selesai);
-  const Template = TEMPLATE[w.scene.template];
 
   const ruangHeading = 200 * tata.s;
   const isi = { x: tata.konten.x, y: tata.konten.y + ruangHeading, lebar: tata.konten.lebar, tinggi: tata.konten.tinggi - ruangHeading };
   // Kartu mengikuti bentuk area konten scene, sebesar mungkin di dalam area visual.
   const lebarKartu = Math.min(area.lebar, (area.tinggi * isi.lebar) / isi.tinggi);
   const kartu = { x: area.x + (area.lebar - lebarKartu) / 2, y: area.y + (area.tinggi - (lebarKartu * isi.tinggi) / isi.lebar) / 2, lebar: lebarKartu, tinggi: (lebarKartu * isi.tinggi) / isi.lebar };
-  const k = (kartu.lebar / isi.lebar) * 1.06;
+  const kDasar = (kartu.lebar / isi.lebar) * 1.06;
   const sketsa = modeSketsa(tema);
+  // Zoom ke node fokus: posisinya diukur dari DOM setelah scene dirender (tata letak diagram dihitung di template).
+  const label = useMemo(() => {
+    const sc = video.scenes.find((x) => x.id === scene);
+    return (fokus ?? []).map((f) => sc?.diagram?.node.find((n) => n.id === f)?.label).filter((x): x is string => Boolean(x));
+  }, [video.scenes, scene, fokus]);
+  const dalam = useRef<HTMLDivElement>(null);
+  const [zoom, setZoom] = useState<{ k: number; cx: number; cy: number } | null>(null);
+  const [tunda] = useState(() => (label.length ? delayRender("Mengukur node fokus thumbnail") : null));
+  useLayoutEffect(() => {
+    if (tunda === null) return;
+    // Dua frame animasi: font dan tata letak template sudah final.
+    const id = requestAnimationFrame(() =>
+      requestAnimationFrame(() => {
+        const el = dalam.current;
+        if (el) {
+          const c = el.getBoundingClientRect();
+          const skala = c.width / width; // piksel layar per piksel video (sudah termasuk scale k)
+          const kotak = [...el.querySelectorAll<HTMLElement>("[data-node-label]")]
+            .filter((x) => label.includes(x.dataset.nodeLabel ?? ""))
+            .map((x) => x.getBoundingClientRect())
+            .map((r) => ({ x0: (r.left - c.left) / skala, y0: (r.top - c.top) / skala, x1: (r.right - c.left) / skala, y1: (r.bottom - c.top) / skala }));
+          if (kotak.length) {
+            const b = kotak.reduce((a, r) => ({ x0: Math.min(a.x0, r.x0), y0: Math.min(a.y0, r.y0), x1: Math.max(a.x1, r.x1), y1: Math.max(a.y1, r.y1) }));
+            const pad = 0.12;
+            const lb = (b.x1 - b.x0) * (1 + pad * 2);
+            const tb = (b.y1 - b.y0) * (1 + pad * 2);
+            const k = Math.min(Math.max(Math.min(kartu.lebar / lb, kartu.tinggi / tb), kDasar), kDasar * 2.8);
+            setZoom({ k, cx: (b.x0 + b.x1) / 2, cy: (b.y0 + b.y1) / 2 });
+          }
+        }
+        continueRender(tunda);
+      }),
+    );
+    return () => cancelAnimationFrame(id);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+  if (iScene < 0) return null;
+  const w = waktu[iScene];
+  const kanvas = blok.find((b): b is Extract<BlokScene, { jenis: "kanvas" }> => b.jenis === "kanvas" && b.mulai <= iScene && iScene <= b.selesai);
+  const Template = TEMPLATE[w.scene.template];
+  const k = zoom?.k ?? kDasar;
+  const pusat = zoom ? { x: zoom.cx, y: zoom.cy } : { x: isi.x + isi.lebar / 2, y: isi.y + isi.tinggi / 2 };
   // Frame lokal yang dibekukan: akhir scene (atau akhir scene itu di dalam kanvas).
   const frameBeku = kanvas ? w.mulai_frame + w.durasi_frame - 1 - waktu[kanvas.mulai].mulai_frame : w.durasi_frame - 1;
   return (
@@ -246,10 +306,11 @@ const KartuScene: React.FC<{ video: VideoProps; scene: string; area: Area; tema:
       }}
     >
       <div
+        ref={dalam}
         style={{
           position: "absolute",
-          left: kartu.lebar / 2 - (isi.x + isi.lebar / 2) * k,
-          top: kartu.tinggi / 2 - (isi.y + isi.tinggi / 2) * k,
+          left: kartu.lebar / 2 - pusat.x * k,
+          top: kartu.tinggi / 2 - pusat.y * k,
           width,
           height,
           transform: `scale(${k})`,
@@ -272,6 +333,73 @@ const KartuScene: React.FC<{ video: VideoProps; scene: string; area: Area; tema:
   );
 };
 
+/** Angka hasil besar (opsional angka awal dicoret → angka akhir), dalam panel bergaya tema. */
+const VisualAngka: React.FC<{ v: Extract<DesainThumbnail["visual"], { jenis: "angka" }>; area: Area; tema: Tema; s: number }> = ({ v, area, tema, s }) => {
+  const w = tema.warna;
+  const sketsa = modeSketsa(tema);
+  const font = tema.font.judul;
+  const berat = Math.max(...FONT[font].berat);
+  const koreksi = koreksiFont(font);
+  const lebarPanel = area.lebar * 0.9;
+  const tinggiPanel = area.tinggi * 0.86;
+  const ukur = (t: string, u: number) => measureText({ text: t, fontFamily: keluargaFont(font), fontWeight: berat, fontSize: u }).width;
+  // Angka akhir sebesar mungkin; angka awal ~45% ukurannya.
+  const ruangAkhir = tinggiPanel * (v.sebelum ? 0.4 : 0.52) * koreksi;
+  const uAkhir = Math.min(ruangAkhir, (ruangAkhir * lebarPanel * 0.76) / Math.max(ukur(v.sesudah, ruangAkhir), 1));
+  const uAwal = v.sebelum ? Math.min(uAkhir * 0.45, (uAkhir * 0.45 * lebarPanel * 0.7) / Math.max(ukur(v.sebelum, uAkhir * 0.45), 1)) : 0;
+  const x = area.x + (area.lebar - lebarPanel) / 2;
+  const y = area.y + (area.tinggi - tinggiPanel) / 2;
+  return (
+    <div
+      style={{
+        position: "absolute",
+        left: x,
+        top: y,
+        width: lebarPanel,
+        height: tinggiPanel,
+        display: "flex",
+        flexDirection: "column",
+        alignItems: "center",
+        justifyContent: "center",
+        gap: 10 * s,
+        transform: "rotate(-2deg)",
+        background: sketsa ? "transparent" : w.panel,
+        border: sketsa ? "none" : `${6 * s}px solid ${w.aksen}`,
+        borderRadius: sketsa ? 0 : tema.sudut * 2.2 * s,
+        boxShadow: sketsa ? "none" : `0 0 ${80 * s}px ${alfa(w.aksen, 0.3)}, 0 ${18 * s}px ${40 * s}px rgba(0,0,0,0.35)`,
+        fontFamily: keluargaFont(font),
+        fontWeight: berat,
+        lineHeight: 1,
+      }}
+    >
+      {sketsa && (
+        <div style={{ position: "absolute", inset: 0 }}>
+          <KotakSketsa lebar={lebarPanel} tinggi={tinggiPanel} warnaGaris={w.teks} warnaIsi={alfa(w.panel, 0.85)} tebal={6 * s} sudut={tema.sudut * 2 * s} seed="sampul-angka" />
+        </div>
+      )}
+      {v.sebelum && (
+        <div style={{ position: "relative", fontSize: uAwal, color: w.teksRedup, display: "flex", alignItems: "center", gap: uAwal * 0.3 }}>
+          <span style={{ position: "relative" }}>
+            {v.sebelum}
+            <span style={{ position: "absolute", left: "-6%", right: "-6%", top: "52%", height: Math.max(6 * s, uAwal * 0.1), background: w.bahaya, transform: "rotate(-6deg)", borderRadius: 99 }} />
+          </span>
+        </div>
+      )}
+      {v.sebelum && (
+        <div style={{ position: "relative", display: "flex" }}>
+          <svg width={uAwal * 0.6} height={uAwal * 0.6} viewBox="0 0 24 24" fill="none" stroke={w.aksen} strokeWidth={3} strokeLinecap="round" strokeLinejoin="round">
+            <path d="M12 3v17M5 13l7 7 7-7" />
+          </svg>
+        </div>
+      )}
+      <div style={{ position: "relative", fontSize: uAkhir, color: w.aksen, textShadow: tema.gelap ? `0 0 ${40 * s}px ${alfa(w.aksen, 0.45)}` : undefined, whiteSpace: "nowrap" }}>{v.sesudah}</div>
+      {v.label && (
+        <div style={{ position: "relative", fontFamily: keluargaFont(tema.font.teks), fontWeight: 600, fontSize: 52 * s, color: w.teks, marginTop: 4 * s }}>{v.label}</div>
+      )}
+    </div>
+  );
+};
+
 const VisualSampul: React.FC<{ video: VideoProps; desain: DesainThumbnail; area: Area; tema: Tema; s: number }> = ({ video, desain, area, tema, s }) => {
   const v = desain.visual;
   const w = tema.warna;
@@ -280,29 +408,8 @@ const VisualSampul: React.FC<{ video: VideoProps; desain: DesainThumbnail; area:
   const cx = area.x + area.lebar / 2;
   const cy = area.y + area.tinggi / 2;
 
-  if (v.jenis === "scene") return <KartuScene video={video} scene={v.scene} area={{ x: area.x, y: area.y + area.tinggi * 0.05, lebar: area.lebar, tinggi: area.tinggi * 0.9 }} tema={tema} s={s} />;
-
-  if (v.jenis === "maskot") {
-    const id = karakterUtama(video.bible);
-    if (!id) return null;
-    const vb = REGISTRI_KARAKTER[id].viewbox;
-    // Maskot besar menempel di bawah, sedikit terpotong supaya terasa dekat.
-    const tinggi = area.tinggi * (v.ikon ? 0.92 : 1.02);
-    const lebar = Math.min(area.lebar * (v.ikon ? 0.7 : 0.95), (tinggi * vb.lebar) / vb.tinggi);
-    const ukuranIkon = sisi * 0.36;
-    return (
-      <>
-        <div style={{ position: "absolute", left: cx - lebar / 2 + (v.ikon ? -area.lebar * 0.12 : 0), top: area.y + area.tinggi - (lebar * vb.tinggi) / vb.lebar + area.tinggi * 0.06 }}>
-          <Karakter id={id} ekspresi={v.ekspresi} tema={tema} mulaiFrame={0} lebar={lebar} diam bisu />
-        </div>
-        {v.ikon && (
-          <div style={{ position: "absolute", left: area.x + area.lebar - ukuranIkon - area.lebar * 0.02, top: area.y + area.tinggi * 0.1 }}>
-            <PanelIkon ikon={v.ikon} ukuran={ukuranIkon} tema={tema} s={s} seed="sampul-maskot" miring={8} />
-          </div>
-        )}
-      </>
-    );
-  }
+  if (v.jenis === "angka") return <VisualAngka v={v} area={area} tema={tema} s={s} />;
+  if (v.jenis === "scene") return <KartuScene video={video} scene={v.scene} fokus={v.fokus} area={{ x: area.x, y: area.y + area.tinggi * 0.05, lebar: area.lebar, tinggi: area.tinggi * 0.9 }} tema={tema} s={s} />;
 
   const ikon = v.ikon;
   if (v.relasi === "tunggal" || ikon.length === 1) {

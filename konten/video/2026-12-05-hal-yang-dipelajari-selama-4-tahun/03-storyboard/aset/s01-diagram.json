@@ -1,0 +1,70 @@
+{
+  "id": "s01-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "root",
+      "label": "4 tahun coding",
+      "gambar": {
+        "ikon": "jam"
+      },
+      "catatan": "awal"
+    },
+    {
+      "id": "kode",
+      "label": "nulis kode",
+      "gambar": {
+        "ikon": "kode"
+      },
+      "catatan": "dicoret"
+    },
+    {
+      "id": "sistem",
+      "label": "cara mikir sistem",
+      "gambar": {
+        "ikon": "jaringan"
+      },
+      "catatan": "kunci"
+    },
+    {
+      "id": "ai",
+      "label": "AI",
+      "gambar": {
+        "ikon": "cpu"
+      },
+      "catatan": "bisa kode"
+    },
+    {
+      "id": "kamu",
+      "label": "kamu?",
+      "gambar": {
+        "ikon": "pengguna"
+      },
+      "catatan": "giliranmu"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "root",
+      "ke": "kode",
+      "label": "bukan"
+    },
+    {
+      "dari": "root",
+      "ke": "sistem",
+      "label": "tapi"
+    },
+    {
+      "dari": "ai",
+      "ke": "kode",
+      "label": "bisa"
+    },
+    {
+      "dari": "ai",
+      "ke": "kamu",
+      "label": "?"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

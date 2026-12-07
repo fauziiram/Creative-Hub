@@ -15,7 +15,7 @@ import { skillThumbnail } from "../llm/skills";
 import { DesainThumbnailSchema, type DesainThumbnail, type SampulProps } from "../schema";
 import { bacaMetadata } from "./metadata";
 import { jalankanRemotion, type Pelapor, type ThumbnailJson } from "./pipeline";
-import { bacaSeri, bacaVideo, ideDari, jalankanLlm, type Konteks } from "./produksi";
+import { bacaVideo, ideDari, jalankanLlm, type Konteks } from "./produksi";
 import { bacaProyek, buatProps, ROOT } from "./proyek";
 
 export type DesainThumbnailJson = { dibuat: string; varian: DesainThumbnail[] };
@@ -34,7 +34,6 @@ export const tahapDesainThumbnail = async (folder: string, k: Konteks) => {
   if (!p.scenes) throw new Error("Belum ada storyboard; thumbnail memakai tema dan scene video");
   const v = bacaVideo(folder);
   const props = buatProps(p);
-  const seri = bacaSeri(v);
   // ide_visual hanya ada di storyboard.json (tidak ikut skema scene render).
   const sb = JSON.parse(readFileSync(path.join(folder, "03-storyboard", "storyboard.json"), "utf8")) as { scenes: { id: string; ide_visual?: string }[] };
   const ideVisual = new Map(sb.scenes.map((s) => [s.id, s.ide_visual]));
@@ -42,11 +41,17 @@ export const tahapDesainThumbnail = async (folder: string, k: Konteks) => {
     skillThumbnail,
     {
       ide: ideDari(folder, v),
-      seri: seri && { nama: seri.nama, glosarium: seri.glosarium },
+      glosarium: p.pengaturan.glosarium,
       judul: bacaMetadata(folder)?.judul ?? v.judul,
       bible: props.bible,
       naskah: p.naskah.kalimat.map((x) => x.teks),
-      scenes: props.scenes.map((s) => ({ id: s.id, template: s.template, heading: s.heading, ide_visual: ideVisual.get(s.id) })),
+      scenes: props.scenes.map((s) => ({
+        id: s.id,
+        template: s.template,
+        heading: s.heading,
+        ide_visual: ideVisual.get(s.id),
+        node: s.diagram?.node.map((n) => ({ id: n.id, label: n.label })),
+      })),
     },
     k,
   );

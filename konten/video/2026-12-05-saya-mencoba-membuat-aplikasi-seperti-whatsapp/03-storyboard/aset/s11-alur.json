@@ -1,0 +1,57 @@
+{
+  "id": "s11-alur",
+  "jenis": "alur",
+  "node": [
+    {
+      "id": "laci",
+      "label": "Laci database",
+      "gambar": {
+        "ikon": "database"
+      }
+    },
+    {
+      "id": "ponsel",
+      "label": "Ponsel B",
+      "gambar": {
+        "ikon": "ponsel"
+      }
+    },
+    {
+      "id": "putus",
+      "label": "Kabel dicabut",
+      "gambar": {
+        "ikon": "silang"
+      }
+    },
+    {
+      "id": "sambung",
+      "label": "Dicolok lagi",
+      "gambar": {
+        "ikon": "centang"
+      }
+    }
+  ],
+  "langkah": [
+    {
+      "dari": "laci",
+      "ke": "ponsel",
+      "label": "5·6·7",
+      "ikon": "dokumen",
+      "pada_kata": 140
+    },
+    {
+      "dari": "putus",
+      "ke": "sambung",
+      "label": "cabut, colok",
+      "ikon": "api",
+      "pada_kata": 146
+    },
+    {
+      "dari": "sambung",
+      "ke": "ponsel",
+      "label": "sambung lagi",
+      "ikon": "centang",
+      "pada_kata": 150
+    }
+  ]
+}

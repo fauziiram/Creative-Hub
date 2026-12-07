@@ -1,0 +1,34 @@
+{
+  "id": "s13-compare",
+  "jenis": "compare",
+  "sisi": [
+    {
+      "id": "udah",
+      "judul": "udah",
+      "gambar": {
+        "ikon": "centang"
+      },
+      "nada": "baik",
+      "batang": 1,
+      "poin": [
+        "terkirim",
+        "terbaca"
+      ]
+    },
+    {
+      "id": "belum",
+      "judul": "belum",
+      "gambar": {
+        "ikon": "silang"
+      },
+      "nada": "buruk",
+      "batang": 0.15,
+      "poin": [
+        "grup",
+        "media",
+        "panggilan"
+      ]
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

@@ -1,0 +1,75 @@
+{
+  "id": "s01-adegan",
+  "jenis": "adegan",
+  "judul": "Jangan 40 jam",
+  "aktor": [
+    {
+      "id": "orang",
+      "jenis": "orang",
+      "slot": "kanan-bawah",
+      "keadaan": "normal",
+      "skala": 1.25
+    },
+    {
+      "id": "laptop",
+      "jenis": "laptop",
+      "slot": "tengah",
+      "keadaan": "normal",
+      "skala": 1.1
+    },
+    {
+      "id": "dokumen",
+      "jenis": "dokumen",
+      "slot": "kiri",
+      "keadaan": "normal",
+      "jumlah": 8,
+      "skala": 1.05,
+      "label": "tutorial"
+    },
+    {
+      "id": "jam",
+      "jenis": "jam",
+      "slot": "atas",
+      "keadaan": "lama",
+      "skala": 1.1,
+      "label": "40 jam"
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "ubah",
+      "pada_kata": 11,
+      "aktor": "laptop",
+      "keadaan": "sukses"
+    },
+    {
+      "aksi": "pindah",
+      "pada_kata": 12,
+      "aktor": "dokumen",
+      "ke": "kiri-bawah"
+    },
+    {
+      "aksi": "teks",
+      "pada_kata": 13,
+      "teks": "40 jam",
+      "dekat": "jam",
+      "nada": "buruk"
+    },
+    {
+      "aksi": "getar",
+      "pada_kata": 14,
+      "aktor": "jam"
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 15,
+      "aktor": "laptop"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 18,
+      "aktor": "orang",
+      "keadaan": "mengetik"
+    }
+  ]
+}

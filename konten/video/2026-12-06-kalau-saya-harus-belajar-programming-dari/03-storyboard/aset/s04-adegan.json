@@ -1,0 +1,117 @@
+{
+  "id": "s04-adegan",
+  "jenis": "adegan",
+  "judul": "Urutan yang jalan",
+  "aktor": [
+    {
+      "id": "orang",
+      "jenis": "orang",
+      "slot": "kiri-bawah",
+      "keadaan": "normal",
+      "skala": 1.3,
+      "label": "kamu"
+    },
+    {
+      "id": "laptop",
+      "jenis": "laptop",
+      "slot": "kanan-bawah",
+      "keadaan": "normal",
+      "skala": 1.1,
+      "label": "jalan"
+    },
+    {
+      "id": "dok1",
+      "jenis": "dokumen",
+      "slot": "kiri-atas",
+      "keadaan": "normal",
+      "jumlah": 3,
+      "skala": 0.9
+    },
+    {
+      "id": "dok2",
+      "jenis": "dokumen",
+      "slot": "atas",
+      "keadaan": "normal",
+      "jumlah": 2,
+      "skala": 0.9
+    },
+    {
+      "id": "dok3",
+      "jenis": "dokumen",
+      "slot": "kanan-atas",
+      "keadaan": "normal",
+      "jumlah": 3,
+      "skala": 0.9
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "ubah",
+      "pada_kata": 44,
+      "aktor": "orang",
+      "keadaan": "menunjuk"
+    },
+    {
+      "aksi": "bicara",
+      "pada_kata": 45,
+      "aktor": "orang",
+      "ikon": "silang"
+    },
+    {
+      "aksi": "keluar",
+      "pada_kata": 46,
+      "aktor": "dok3",
+      "ke": "kanan"
+    },
+    {
+      "aksi": "bicara",
+      "pada_kata": 49,
+      "aktor": "orang",
+      "ikon": "ide"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 50,
+      "aktor": "orang",
+      "keadaan": "senang"
+    },
+    {
+      "aksi": "pindah",
+      "pada_kata": 50,
+      "aktor": "dok1",
+      "ke": "kiri"
+    },
+    {
+      "aksi": "teks",
+      "pada_kata": 50,
+      "teks": "urutan",
+      "dekat": "dok1",
+      "nada": "baik",
+      "sampai_kata": 52
+    },
+    {
+      "aksi": "pindah",
+      "pada_kata": 51,
+      "aktor": "dok2",
+      "ke": "tengah"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 52,
+      "aktor": "laptop",
+      "keadaan": "sukses"
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 52,
+      "aktor": "laptop"
+    },
+    {
+      "aksi": "teks",
+      "pada_kata": 53,
+      "teks": "jalan",
+      "dekat": "laptop",
+      "nada": "baik"
+    }
+  ]
+}

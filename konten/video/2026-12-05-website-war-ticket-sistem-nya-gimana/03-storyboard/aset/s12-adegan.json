@@ -1,0 +1,52 @@
+{
+  "id": "s12-adegan",
+  "jenis": "adegan",
+  "aktor": [
+    {
+      "id": "arus",
+      "jenis": "kerumunan",
+      "slot": "kiri-bawah",
+      "keadaan": "senang",
+      "jumlah": 8,
+      "skala": 1.2,
+      "pada_kata": 114
+    },
+    {
+      "id": "gerbang",
+      "jenis": "gerbang",
+      "slot": "bawah",
+      "keadaan": "terbuka",
+      "skala": 1.3,
+      "pada_kata": 114
+    },
+    {
+      "id": "jam",
+      "jenis": "jam",
+      "slot": "kanan-bawah",
+      "keadaan": "normal",
+      "skala": 1.4,
+      "pada_kata": 114
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "sorot",
+      "pada_kata": 116,
+      "aktor": "jam"
+    },
+    {
+      "aksi": "alir",
+      "pada_kata": 120,
+      "dari": "arus",
+      "ke": "gerbang",
+      "deras": "banyak",
+      "sampai_kata": 122
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 122,
+      "aktor": "arus",
+      "jumlah": 12
+    }
+  ]
+}

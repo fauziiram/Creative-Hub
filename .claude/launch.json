@@ -4,8 +4,23 @@
     {
       "name": "studio",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "studio"],
+      "runtimeArgs": [
+        "run",
+        "studio"
+      ],
       "port": 4310
+    },
+    {
+      "name": "studio-uji",
+      "runtimeExecutable": "env",
+      "runtimeArgs": [
+        "CH_PORT=4311",
+        "CH_INDEKS=/tmp/claude-1000/s/315542960684/scratchpad/indeks-uji.sqlite",
+        "npm",
+        "run",
+        "studio"
+      ],
+      "port": 4311
     }
   ]
 }

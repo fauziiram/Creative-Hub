@@ -1,0 +1,26 @@
+{
+  "id": "s11-terminal",
+  "jenis": "terminal",
+  "prompt": "~/proyek-kecil $",
+  "baris": [
+    {
+      "tipe": "perintah",
+      "teks": "git add .",
+      "pada_kata": 124
+    },
+    {
+      "tipe": "perintah",
+      "teks": "git commit -m \"first commit\"",
+      "pada_kata": 125
+    },
+    {
+      "tipe": "output",
+      "teks": "[main (root-commit) 9f3c2a1] first commit"
+    },
+    {
+      "tipe": "output",
+      "teks": " 1 file changed, 12 insertions(+)"
+    }
+  ],
+  "status_cek": "dicek"
+}

@@ -1,0 +1,94 @@
+{
+  "id": "s03-adegan",
+  "jenis": "adegan",
+  "aktor": [
+    {
+      "id": "lb",
+      "jenis": "penyeimbang",
+      "slot": "atas",
+      "keadaan": "normal",
+      "skala": 1.1,
+      "label": "Kubernetes",
+      "pada_kata": 26
+    },
+    {
+      "id": "s1",
+      "jenis": "server",
+      "slot": "kiri",
+      "keadaan": "sibuk",
+      "pada_kata": 24
+    },
+    {
+      "id": "s2",
+      "jenis": "server",
+      "slot": "tengah",
+      "keadaan": "sibuk",
+      "pada_kata": 24
+    },
+    {
+      "id": "s3",
+      "jenis": "server",
+      "slot": "kanan",
+      "keadaan": "mati",
+      "pada_kata": 24
+    },
+    {
+      "id": "kr",
+      "jenis": "kerumunan",
+      "slot": "kiri-bawah",
+      "keadaan": "normal",
+      "jumlah": 9,
+      "skala": 1.2,
+      "pada_kata": 24
+    },
+    {
+      "id": "sN",
+      "jenis": "server",
+      "slot": "kanan-bawah",
+      "keadaan": "normal",
+      "skala": 0.9,
+      "pada_kata": 32
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "alir",
+      "pada_kata": 26,
+      "dari": "kr",
+      "ke": "lb",
+      "deras": "banyak",
+      "sampai_kata": 28
+    },
+    {
+      "aksi": "alir",
+      "pada_kata": 28,
+      "dari": "lb",
+      "ke": "s2",
+      "deras": "banyak",
+      "sampai_kata": 30
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 31,
+      "aktor": "s3"
+    },
+    {
+      "aksi": "keluar",
+      "pada_kata": 32,
+      "aktor": "s3"
+    },
+    {
+      "aksi": "pindah",
+      "pada_kata": 33,
+      "aktor": "sN",
+      "ke": "kanan"
+    },
+    {
+      "aksi": "alir",
+      "pada_kata": 33,
+      "dari": "lb",
+      "ke": "sN",
+      "deras": "banyak"
+    }
+  ]
+}

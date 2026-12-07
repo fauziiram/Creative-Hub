@@ -3,10 +3,10 @@
     {
       "id": "logo-redis",
       "jenis": "logo",
-      "asal": "seri",
-      "berkas": "../../seri/system-design-santai/aset/unduhan/logo-redis.svg",
+      "asal": "unduhan",
+      "berkas": "unduhan/logo-redis.svg",
       "status": "perlu dilengkapi",
-      "catatan": "Memakai aset seri; belum diunduh"
+      "catatan": "Belum diunduh: ambil dari brand kit resmi Redis, simpan sebagai unduhan/logo-redis.svg"
     },
     {
       "id": "ram-vs-disk",

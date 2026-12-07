@@ -1,0 +1,69 @@
+{
+  "id": "s02-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "kode",
+      "label": "nulis kode",
+      "gambar": {
+        "ikon": "kode"
+      }
+    },
+    {
+      "id": "ai",
+      "label": "AI",
+      "gambar": {
+        "ikon": "cpu"
+      },
+      "catatan": "ngebut"
+    },
+    {
+      "id": "fw22",
+      "label": "framework '22",
+      "gambar": {
+        "ikon": "dokumen"
+      },
+      "catatan": "coret"
+    },
+    {
+      "id": "fw24",
+      "label": "framework '24",
+      "gambar": {
+        "ikon": "dokumen"
+      },
+      "catatan": "coret"
+    },
+    {
+      "id": "fw25",
+      "label": "framework '25",
+      "gambar": {
+        "ikon": "dokumen"
+      },
+      "catatan": "baru"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "kode",
+      "ke": "fw22",
+      "label": "pakai"
+    },
+    {
+      "dari": "fw22",
+      "ke": "fw24",
+      "label": "ganti"
+    },
+    {
+      "dari": "fw24",
+      "ke": "fw25",
+      "label": "ganti"
+    },
+    {
+      "dari": "ai",
+      "ke": "kode",
+      "label": "generate"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

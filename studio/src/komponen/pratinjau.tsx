@@ -8,7 +8,6 @@ import { forwardRef, useMemo } from "react";
 import { msKeFrame, RASIO, totalMs, type DesainThumbnail, type VideoProps } from "@creative-hub/core";
 import "../../../remotion/src/fonts";
 import { Video } from "../../../remotion/src/Video";
-import { LembarTema } from "../../../remotion/src/LembarTema";
 import { Sampul } from "../../../remotion/src/Sampul";
 
 const ukuran = (p: VideoProps) => {
@@ -20,7 +19,7 @@ export const Pratinjau = forwardRef<PlayerRef, { video: string; props: VideoProp
   window.remotion_staticBase = `/media/${encodeURIComponent(video)}`;
   const u = ukuran(props);
   return (
-    <div className="pemutar">
+    <div className={`pemutar${u.compositionHeight > u.compositionWidth ? " tegak" : ""}`}>
       <Player
         ref={ref}
         component={Video}
@@ -69,17 +68,3 @@ export const GambarSampul = ({ props, desain }: { props: VideoProps; desain: Des
     />
   );
 };
-
-/** Lembar tema (warna, font, maskot) untuk halaman seri. */
-export const PratinjauTema = ({ tema }: { tema: string }) => (
-  <Thumbnail
-    component={LembarTema as never}
-    inputProps={{ tema }}
-    compositionWidth={1920}
-    compositionHeight={1080}
-    fps={30}
-    durationInFrames={90}
-    frameToDisplay={60}
-    style={{ width: "100%", aspectRatio: "16 / 9", display: "block", borderRadius: 6, overflow: "hidden" }}
-  />
-);

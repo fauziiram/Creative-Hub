@@ -1,0 +1,79 @@
+{
+  "id": "s08-adegan",
+  "jenis": "adegan",
+  "judul": "Stop teori, mulai ngoding",
+  "aktor": [
+    {
+      "id": "aku",
+      "jenis": "orang",
+      "slot": "kiri",
+      "keadaan": "normal",
+      "skala": 1.2
+    },
+    {
+      "id": "teori",
+      "jenis": "dokumen",
+      "slot": "kanan-atas",
+      "keadaan": "normal",
+      "jumlah": 3,
+      "skala": 0.9,
+      "label": "teori"
+    },
+    {
+      "id": "laptop",
+      "jenis": "laptop",
+      "slot": "kanan-bawah",
+      "keadaan": "memuat",
+      "skala": 1.3
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "bicara",
+      "pada_kata": 92,
+      "aktor": "teori",
+      "ikon": "silang"
+    },
+    {
+      "aksi": "keluar",
+      "pada_kata": 93,
+      "aktor": "teori",
+      "ke": "kanan"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 94,
+      "aktor": "aku",
+      "keadaan": "mengetik"
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 95,
+      "aktor": "laptop"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 96,
+      "aktor": "laptop",
+      "keadaan": "sukses"
+    },
+    {
+      "aksi": "bicara",
+      "pada_kata": 96,
+      "aktor": "laptop",
+      "ikon": "centang"
+    },
+    {
+      "aksi": "teks",
+      "pada_kata": 97,
+      "teks": "proyek kecil",
+      "dekat": "laptop",
+      "nada": "baik"
+    },
+    {
+      "aksi": "lompat",
+      "pada_kata": 97,
+      "aktor": "aku"
+    }
+  ]
+}

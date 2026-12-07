@@ -1,0 +1,43 @@
+{
+  "id": "s04-alur",
+  "jenis": "alur",
+  "node": [
+    {
+      "id": "log-error",
+      "label": "AI tidak tahu kondisi error",
+      "gambar": {
+        "ikon": "bug"
+      }
+    },
+    {
+      "id": "dugaan",
+      "label": "Dugaan penyebab",
+      "gambar": {
+        "ikon": "peringatan"
+      }
+    },
+    {
+      "id": "bukti",
+      "label": "Bukti/uji",
+      "gambar": {
+        "ikon": "centang"
+      }
+    }
+  ],
+  "langkah": [
+    {
+      "dari": "log-error",
+      "ke": "dugaan",
+      "label": "baca log",
+      "ikon": "dokumen",
+      "pada_kata": 61
+    },
+    {
+      "dari": "dugaan",
+      "ke": "bukti",
+      "label": "buktiin",
+      "ikon": "centang",
+      "pada_kata": 66
+    }
+  ]
+}

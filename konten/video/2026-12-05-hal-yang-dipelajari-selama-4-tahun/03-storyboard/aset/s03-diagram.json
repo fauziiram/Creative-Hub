@@ -1,0 +1,56 @@
+{
+  "id": "s03-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "root",
+      "label": "4 tahun coding",
+      "gambar": {
+        "ikon": "jam"
+      }
+    },
+    {
+      "id": "hafalan",
+      "label": "hafalan",
+      "gambar": {
+        "ikon": "dokumen"
+      },
+      "catatan": "coret"
+    },
+    {
+      "id": "cara",
+      "label": "cara berpikir",
+      "gambar": {
+        "ikon": "gir"
+      },
+      "catatan": "lingkari"
+    },
+    {
+      "id": "cek",
+      "label": "nggak sia-sia",
+      "gambar": {
+        "ikon": "centang"
+      },
+      "catatan": "4 tahun"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "root",
+      "ke": "hafalan",
+      "label": "bukan"
+    },
+    {
+      "dari": "cara",
+      "ke": "root",
+      "label": "arah"
+    },
+    {
+      "dari": "root",
+      "ke": "cek",
+      "label": "cek"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

@@ -13,46 +13,57 @@ import {
   type JenisHookId,
 } from "@creative-hub/core/llm";
 import {
-  BibleSchema,
   bacaNaskah,
+  EFEK_KAMERA_IDS,
   hitungWaktuScene,
-  KARAKTER,
-  KARAKTER_IDS,
   LATAR,
   LATAR_IDS,
   perkiraanTranskrip,
   RASIO,
   RASIO_IDS,
+  SHOT_IDS,
   TEMA,
   TEMA_IDS,
   TEMPLATE_IDS,
+  TRANSISI_IDS,
   teksKalimat,
+  type EfekKameraId,
   type GayaVideo,
-  type KarakterId,
   type LatarId,
   type RasioId,
+  type ShotId,
   type TemaId,
+  type TransisiId,
 } from "@creative-hub/core";
 import {
   aturGaya,
+  aturGambarScene,
   aturKunci,
   aturMusik,
+  aturCaption,
+  aturScene,
   bacaKeadaan,
+  bacaBankIde,
   bacaDesainThumbnail,
   bacaThumbnail,
+  keadaanBankIde,
+  tandaiIdeBank,
+  tautkanIdeBank,
   bacaTurunan,
   daftarkanAset,
   eksporSrt,
   keadaanMetadata,
   keadaanTurunan,
+  lengkapiAset,
   setujuiRenderTurunan,
   setujuiSceneTurunan,
   terimaTranskripTanpaNaskah,
   ubahTimpaTurunan,
   ubahMetadata,
+  bacaPengaturan,
   bacaProyek,
+  ubahPengaturan,
   buatProps,
-  buatSeri,
   buatVideo,
   EKSTENSI_AUDIO,
   GerbangDitolak,
@@ -86,7 +97,7 @@ const tulisJson = (f: string, isi: unknown) => {
   writeFileSync(f, JSON.stringify(isi, null, 2) + "\n");
 };
 
-/** Id video atau seri hanya huruf kecil, angka, tanda hubung: tidak bisa keluar dari konten/. */
+/** Id video hanya huruf kecil, angka, tanda hubung: tidak bisa keluar dari konten/. */
 const amanId = (id: string) => {
   if (!/^[a-z0-9][a-z0-9-]*$/.test(id)) throw new GalatApi(400, `Id "${id}" tidak valid`);
   return id;
@@ -141,14 +152,14 @@ const daftarBerkas = (dir: string, cocok: RegExp) =>
 
 const infoTema = (id: string) => {
   const t = TEMA[id as keyof typeof TEMA];
-  return t ? { id, nama: t.nama, untuk: t.untuk, gelap: t.gelap, warna: t.warna, kode: t.kode, maskot: t.maskot } : null;
+  return t ? { id, nama: t.nama, untuk: t.untuk, gelap: t.gelap, warna: t.warna, kode: t.kode } : null;
 };
 
 /** Semua yang dibutuhkan layar video, dalam satu jawaban. */
 export const dataVideo = (id: string, indeks: Indeks) => {
   const folder = folderVideo(id);
   const k = bacaKeadaan(folder);
-  const kpd = k.seri?.bible.kecepatan_bicara_kpd ?? 2.5;
+  const kpd = k.pengaturan.kecepatan_bicara_kpd;
 
   let naskah = null;
   const fNaskah = path.join(folder, "02-naskah", "naskah.md");
@@ -203,8 +214,10 @@ export const dataVideo = (id: string, indeks: Indeks) => {
 
   return {
     video: k.video,
-    seri: k.seri ? { ...k.seri, tema: infoTema(k.seri.bible.tema) } : null,
     gaya: (k.video as { gaya?: GayaVideo }).gaya ?? null,
+    /** Tema efektif: gaya.tema video, atau tema bawaan di pengaturan. */
+    tema: infoTema((k.video as { gaya?: GayaVideo }).gaya?.tema ?? k.pengaturan.tema)!,
+    pengaturan: dataPengaturan(),
     keadaan: { usang: k.usang, perluCek: k.perluCek, butuhAset: k.butuhAset, ada: k.ada, terkunci: k.terkunci, sensitif: k.sensitif, galat: k.galat, aset: k.aset },
     langkah: langkahBerikut(k),
     ide: { ...k.video.ide, catatan: catatanIde(folder) },
@@ -241,16 +254,10 @@ export const dataVideo = (id: string, indeks: Indeks) => {
   };
 };
 
-const dataSeri = (id: string, indeks: Indeks) => {
-  const f = path.join(KONTEN, "seri", amanId(id), "seri.json");
-  const s = bacaJson<Record<string, unknown> & { bible: { tema: string } }>(f);
-  if (!s) throw new GalatApi(404, `Seri ${id} tidak ditemukan`);
-  return {
-    seri: s,
-    tema: infoTema(s.bible.tema),
-    aset: bacaJson<{ aset: unknown[] }>(path.join(KONTEN, "seri", id, "aset", "aset.json"))?.aset ?? [],
-    video: indeks.daftarVideo().filter((v) => v.seri === id),
-  };
+/** Pengaturan bawaan semua video (konten/pengaturan.json), tanpa bible turunannya. */
+const dataPengaturan = () => {
+  const { bible: _bible, ...p } = bacaPengaturan();
+  return p;
 };
 
 // ---------- Rute ----------
@@ -293,7 +300,7 @@ const segarkan = (k: Konteks, id: string) => {
 };
 
 export const RUTE: [string, RegExp, Penangan][] = [
-  ["GET", /^\/api\/beranda$/, (_m, _r, k) => ({ video: k.indeks.daftarVideo(), seri: k.indeks.daftarSeri(), antrean: k.indeks.job.aktif() })],
+  ["GET", /^\/api\/beranda$/, (_m, _r, k) => ({ video: k.indeks.daftarVideo(), pengaturan: dataPengaturan(), antrean: k.indeks.job.aktif() })],
   [
     "GET",
     /^\/api\/pustaka$/,
@@ -301,43 +308,72 @@ export const RUTE: [string, RegExp, Penangan][] = [
       tema: TEMA_IDS.map(infoTema),
       rasio: RASIO_IDS.filter((r) => r === "9:16" || r === "16:9"),
       template: TEMPLATE_IDS,
-      karakter: KARAKTER_IDS.map((id) => ({ id, nama: KARAKTER[id].nama })),
       latar: LATAR_IDS.map((id) => ({ id, nama: LATAR[id].nama })),
       hook: JENIS_HOOK,
+      shot: SHOT_IDS,
+      efek: EFEK_KAMERA_IDS,
+      transisi: TRANSISI_IDS,
     }),
   ],
   ["GET", /^\/api\/antrean$/, (_m, _r, k) => ({ aktif: k.indeks.job.aktif(), terakhir: k.indeks.job.daftar(undefined, 20) })],
 
-  // Seri
-  ["GET", /^\/api\/seri\/([^/]+)$/, (m, _r, k) => dataSeri(m[1], k.indeks)],
+  // Pengaturan bawaan (pengganti seri): tema, format, kecepatan bicara, glosarium.
+  ["GET", /^\/api\/pengaturan$/, () => dataPengaturan()],
   [
-    "POST",
-    /^\/api\/seri$/,
+    "PUT",
+    /^\/api\/pengaturan$/,
     async (_m, req, k) => {
-      const b = await bacaBody<{ id: string; nama?: string; tema?: string; format?: RasioId; kategori?: string; karakter_utama?: KarakterId; tanpa_maskot?: boolean }>(req);
-      buatSeri({ ...b, id: amanId(b.id ?? "") });
-      k.indeks.segarkanSeri();
-      return { id: b.id };
+      const b = await bacaBody<{ tema?: TemaId; format?: RasioId; kecepatan_bicara_kpd?: number; glosarium?: string[]; bahasa_aman?: string[] }>(req);
+      const bersih = (xs?: string[]) => (xs ? [...new Set(xs.map((x) => x.trim()).filter(Boolean))] : undefined);
+      try {
+        ubahPengaturan({ ...b, glosarium: bersih(b.glosarium), bahasa_aman: bersih(b.bahasa_aman)?.map((x) => x.toLowerCase()) });
+      } catch (e) {
+        throw new GalatApi(400, e instanceof Error ? e.message : String(e));
+      }
+      k.indeks.bangunUlang();
+      return dataPengaturan();
+    },
+  ],
+
+  // Bank ide
+  [
+    "GET",
+    /^\/api\/bank-ide$/,
+    () => {
+      try {
+        const bank = bacaBankIde();
+        return bank ? { bank, keadaan: keadaanBankIde(bank) } : { bank: null, keadaan: null };
+      } catch (e) {
+        throw new GalatApi(500, e instanceof Error ? e.message : String(e));
+      }
     },
   ],
   [
     "PUT",
-    /^\/api\/seri\/([^/]+)$/,
+    /^\/api\/bank-ide\/([a-z0-9-]+)$/,
+    async (m, req) => {
+      const b = await bacaBody<{ selesai: boolean }>(req);
+      try {
+        tandaiIdeBank(m[1], Boolean(b.selesai));
+      } catch (e) {
+        throw new GalatApi(404, e instanceof Error ? e.message : String(e));
+      }
+      return { ok: true };
+    },
+  ],
+  [
+    "PUT",
+    /^\/api\/video\/([^/]+)\/bank$/,
     async (m, req, k) => {
-      const id = amanId(m[1]);
-      const f = path.join(KONTEN, "seri", id, "seri.json");
-      const lama = bacaJson<Record<string, unknown>>(f);
-      if (!lama) throw new GalatApi(404, `Seri ${id} tidak ditemukan`);
-      const b = await bacaBody<{ nama: string; kategori?: string; bible: unknown; template_aktif: string[]; glosarium: string[]; bahasa_aman: string[] }>(req);
-      const bible = BibleSchema.safeParse(b.bible);
-      if (!bible.success) throw new GalatApi(400, `Bible tidak valid: ${bible.error.issues.map((i) => `${i.path.join(".")}: ${i.message}`).join("; ")}`);
-      if (!b.nama?.trim()) throw new GalatApi(400, "Nama seri wajib diisi");
-      const tpl = (b.template_aktif ?? []).filter((t) => (TEMPLATE_IDS as readonly string[]).includes(t));
-      if (!tpl.length) throw new GalatApi(400, "Pilih minimal satu template");
-      const bersih = (xs: string[] = []) => [...new Set(xs.map((x) => x.trim()).filter(Boolean))];
-      tulisJson(f, { ...lama, nama: b.nama.trim(), kategori: b.kategori, bible: bible.data, template_aktif: tpl, glosarium: bersih(b.glosarium), bahasa_aman: bersih(b.bahasa_aman).map((x) => x.toLowerCase()) });
-      k.indeks.segarkanSeri();
-      return dataSeri(id, k.indeks);
+      const folder = folderVideo(m[1]);
+      const b = await bacaBody<{ bank: string | null }>(req);
+      try {
+        tautkanIdeBank(folder, b.bank || null);
+      } catch (e) {
+        throw new GalatApi(400, e instanceof Error ? e.message : String(e));
+      }
+      segarkan(k, m[1]);
+      return { ok: true };
     },
   ],
 
@@ -348,7 +384,6 @@ export const RUTE: [string, RegExp, Penangan][] = [
     async (_m, req, k) => {
       const b = await bacaBody<{
         ide: string;
-        seri?: string;
         format?: RasioId;
         durasi?: number;
         penonton?: string;
@@ -359,9 +394,11 @@ export const RUTE: [string, RegExp, Penangan][] = [
         tujuan_konten?: string;
         gaya_komunikasi?: string;
         gaya?: GayaVideo;
+        bank?: string;
       }>(req);
       if (!b.ide?.trim()) throw new GalatApi(400, "Ide wajib diisi");
-      const folder = buatVideo({ ...b, ide: b.ide.trim(), seri: b.seri || undefined });
+      if (b.bank && !bacaBankIde()?.ide.some((x) => x.id === b.bank)) throw new GalatApi(400, `Ide bank "${b.bank}" tidak ada`);
+      const folder = buatVideo({ ...b, ide: b.ide.trim(), bank: b.bank || undefined });
       if (b.catatan?.trim()) writeFileSync(path.join(folder, "01-ide.md"), readFileSync(path.join(folder, "01-ide.md"), "utf8") + b.catatan.trim() + "\n");
       const id = path.basename(folder);
       segarkan(k, id);
@@ -409,9 +446,24 @@ export const RUTE: [string, RegExp, Penangan][] = [
     /^\/api\/video\/([^/]+)\/gaya$/,
     async (m, req, k) => {
       const folder = folderVideo(m[1]);
-      const b = await bacaBody<{ seri?: string | null; tema?: TemaId | null; karakter_utama?: KarakterId | "tanpa" | null; tanpa_maskot?: boolean | null; latar?: LatarId | null; reset?: boolean }>(req);
+      const b = await bacaBody<{ tema?: TemaId | null; latar?: LatarId | null; reset?: boolean }>(req);
       try {
         aturGaya(folder, b);
+      } catch (e) {
+        throw new GalatApi(400, e instanceof Error ? e.message : String(e));
+      }
+      segarkan(k, m[1]);
+      return dataVideo(m[1], k.indeks);
+    },
+  ],
+  [
+    "PUT",
+    /^\/api\/video\/([^/]+)\/scene\/([^/]+)$/,
+    async (m, req, k) => {
+      const folder = folderVideo(m[1]);
+      const b = await bacaBody<{ shot?: ShotId | null; efek?: EfekKameraId | null; transisi?: TransisiId | null }>(req);
+      try {
+        aturScene(folder, m[2], b);
       } catch (e) {
         throw new GalatApi(400, e instanceof Error ? e.message : String(e));
       }
@@ -594,6 +646,52 @@ export const RUTE: [string, RegExp, Penangan][] = [
     },
   ],
   [
+    "POST",
+    /^\/api\/video\/([^/]+)\/gambar-unggah$/,
+    async (m, req, k) => {
+      const folder = folderVideo(m[1]);
+      const q = new URL(req.url ?? "", "http://x").searchParams;
+      const nama = q.get("nama") ?? "gambar.png";
+      const scene = q.get("scene");
+      const ext = path.extname(nama).toLowerCase();
+      if (!/\.(png|jpe?g|webp|gif|svg)$/i.test(nama)) throw new GalatApi(400, "Format gambar harus PNG, JPG, WEBP, GIF, atau SVG");
+      const dasar = path.basename(nama, ext).toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-+|-+$/g, "") || "gambar";
+      const berkas = `aset/manual/${dasar}${ext}`;
+      const tujuan = path.join(folder, berkas);
+      mkdirSync(path.dirname(tujuan), { recursive: true });
+      await pipeline(req, createWriteStream(tujuan));
+      daftarkanAset(path.join(folder, "aset"));
+      const lisensi = q.get("lisensi")?.trim();
+      const sumber = q.get("sumber")?.trim();
+      if (lisensi) lengkapiAset(path.join(folder, "aset"), `manual/${dasar}${ext}`, { lisensi, ...(sumber ? { sumber } : {}) });
+      if (scene) {
+        try {
+          aturGambarScene(folder, scene, berkas);
+        } catch (e) {
+          throw new GalatApi(400, e instanceof Error ? e.message : String(e));
+        }
+      }
+      segarkan(k, m[1]);
+      return { berkas };
+    },
+  ],
+  [
+    "PUT",
+    /^\/api\/video\/([^/]+)\/aset-lisensi$/,
+    async (m, req, k) => {
+      const folder = folderVideo(m[1]);
+      const b = await bacaBody<{ kunci: string; lisensi?: string; sumber?: string }>(req);
+      if (!b.kunci) throw new GalatApi(400, "Kunci aset wajib diisi");
+      try {
+        const aset = lengkapiAset(path.join(folder, "aset"), b.kunci, { lisensi: b.lisensi, sumber: b.sumber });
+        segarkan(k, m[1]);
+        return { aset };
+      } catch (e) {
+        throw new GalatApi(400, e instanceof Error ? e.message : String(e));
+      }
+    },
+  ],
+  [
     "PUT",
     /^\/api\/video\/([^/]+)\/musik$/,
     async (m, req, k) => {
@@ -604,6 +702,17 @@ export const RUTE: [string, RegExp, Penangan][] = [
       } catch (e) {
         throw new GalatApi(400, e instanceof Error ? e.message : String(e));
       }
+      segarkan(k, m[1]);
+      return dataVideo(m[1], k.indeks);
+    },
+  ],
+  [
+    "PUT",
+    /^\/api\/video\/([^/]+)\/caption$/,
+    async (m, req, k) => {
+      const folder = folderVideo(m[1]);
+      const b = await bacaBody<{ tampil: boolean }>(req);
+      aturCaption(folder, b.tampil !== false);
       segarkan(k, m[1]);
       return dataVideo(m[1], k.indeks);
     },

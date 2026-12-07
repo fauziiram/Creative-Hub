@@ -1,0 +1,43 @@
+{
+  "id": "s09-alur",
+  "jenis": "alur",
+  "node": [
+    {
+      "id": "a",
+      "label": "Ponsel A",
+      "gambar": {
+        "ikon": "ponsel"
+      }
+    },
+    {
+      "id": "b",
+      "label": "Penerima",
+      "gambar": {
+        "ikon": "ponsel"
+      }
+    },
+    {
+      "id": "c",
+      "label": "Mati Koneksi",
+      "gambar": {
+        "ikon": "peringatan"
+      }
+    }
+  ],
+  "langkah": [
+    {
+      "dari": "a",
+      "ke": "b",
+      "label": "kirim amplop",
+      "ikon": "dokumen",
+      "pada_kata": 110
+    },
+    {
+      "dari": "b",
+      "ke": "c",
+      "label": "koneksi putus",
+      "ikon": "silang",
+      "pada_kata": 113
+    }
+  ]
+}

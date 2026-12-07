@@ -1,0 +1,520 @@
+{
+  "versi": 1,
+  "scenes": [
+    {
+      "id": "s01",
+      "peran": "hook",
+      "ide_visual": "Doodle ponsel chat besar dengan jam 24:00 di pojok; layar UI-nya digambar cepat lalu dicoret tipis, sementara tiga ikon—kilat real-time, tumpukan bernomor 1-2-3, dan centang 'sampai'—dilingkari tebal.",
+      "shot": "lebar",
+      "template": "compare",
+      "heading": "bukan tampilan doang",
+      "kalimat_mulai": 0,
+      "kalimat_selesai": 1,
+      "latar": "sketsa",
+      "brief_aset": "Dua panel sketchnote. Panel kiri: ponsel dengan gelembung chat dan jam 24:00, diberi coretan tipis. Panel kanan: tiga doodle—kilat berlabel real-time, tumpukan amplop bernomor 1-2-3, dan centang berlabel sampai. Kamera lebar dulu ke ponsel, lalu geser dan lingkari panel kanan saat kalimat 1.",
+      "ketukan": [
+        {
+          "aksi": "coret",
+          "pada_kata": 8,
+          "target": "tampilan"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 11,
+          "target": "pesan"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 13,
+          "target": "pesan"
+        }
+      ],
+      "aset": "s01-compare"
+    },
+    {
+      "id": "s02",
+      "peran": "isi",
+      "ide_visual": "Checklist sketsa: kalender '1 hari', kotak '1 server', dan ponsel 'chat mini' dicentang satu per satu; di sampingnya gelembung WhatsApp dicoret serta gembok dan awan skala besar diberi silang kecil.",
+      "shot": "sedang",
+      "template": "list",
+      "heading": "24 jam, versi mini",
+      "kalimat_mulai": 2,
+      "kalimat_selesai": 3,
+      "latar": "papan-tulis",
+      "brief_aset": "List centang tiga item: kalender '1 hari', kotak server '1 server', ponsel 'chat mini'. Di kanan, gelembung WhatsApp dicoret; dua label kecil 'tanpa enkripsi' dengan ikon gembok dan 'tanpa skala' dengan awan besar diberi silang. Kamera sorot checklist saat kalimat 2, lalu geser ke WhatsApp dicoret saat kalimat 3.",
+      "ketukan": [
+        {
+          "aksi": "sorot",
+          "pada_kata": 21,
+          "target": "1"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 26,
+          "target": "3"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 31,
+          "target": "4"
+        }
+      ],
+      "poin": [
+        {
+          "teks": "Kalender: 1 hari",
+          "pada_kata": 21
+        },
+        {
+          "teks": "Server: 1 server",
+          "pada_kata": 23
+        },
+        {
+          "teks": "Ponsel: chat mini",
+          "pada_kata": 26
+        },
+        {
+          "teks": "WhatsApp dicoret",
+          "pada_kata": 31
+        },
+        {
+          "teks": "Tanpa enkripsi atau skala",
+          "pada_kata": 32
+        }
+      ]
+    },
+    {
+      "id": "s03",
+      "peran": "isi",
+      "ide_visual": "Ponsel chat mini di tengah kanvas; jam 24:00 besar di pojok layar berdetak dengan panah melingkar, dan garis timer menembus seluruh layar.",
+      "shot": "dekat",
+      "template": "diagram",
+      "heading": "timer udah jalan!",
+      "kalimat_mulai": 4,
+      "kalimat_selesai": 4,
+      "latar": "sketsa",
+      "brief_aset": "Diagram doodle: ponsel persegi dengan dua gelembung chat sederhana, timer 24:00 besar di pojok kanan atas berdetak, panah melingkar di sekitarnya. Kamera dekat ke timer saat kalimat 4; lingkari angka 24:00.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 39,
+          "target": "timer"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 40,
+          "target": "timer"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 44,
+          "target": "ponsel->timer"
+        }
+      ],
+      "aset": "s03-diagram"
+    },
+    {
+      "id": "s04",
+      "peran": "isi",
+      "ide_visual": "Panel kiri: layar chat sederhana hanya dua gelembung; panel kanan: tiga tanda tanya berat—kilat real-time, angka 1-2-3, centang tidak hilang—dilingkari tebal.",
+      "shot": "sedang",
+      "template": "compare",
+      "heading": "tampilan vs pertanyaan",
+      "kalimat_mulai": 5,
+      "kalimat_selesai": 5,
+      "latar": "papan-tulis",
+      "brief_aset": "Compare dua panel. Kiri: UI chat sederhana dengan dua gelembung, label 'sederhana'. Kanan: tiga tanda tanya berisi ikon kilat, angka 1-2-3, dan centang, label 'berat'. Kamera mulai dari panel kiri, lalu geser dan lingkari tiga tanda tanya saat kalimat 5.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 47,
+          "target": "sederhana"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 49,
+          "target": "berat"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 50,
+          "target": "berat"
+        }
+      ],
+      "aset": "s04-compare"
+    },
+    {
+      "id": "s05",
+      "peran": "isi",
+      "ide_visual": "Dua kartu centang: '1-on-1' dan 'terkirim/terbaca'; tiga ikon—grup, foto, telepon—dilempar ke keranjang coret.",
+      "shot": "lebar",
+      "template": "list",
+      "heading": "scope: 1-on-1 aja",
+      "kalimat_mulai": 6,
+      "kalimat_selesai": 7,
+      "latar": "papan-tulis",
+      "brief_aset": "List centang dua item: '1-on-1' dengan dua ponsel kecil, 'terkirim/terbaca' dengan dua centang. Tiga item lain—ikon grup, foto, telepon—bergerak ke keranjang dan dicoret. Kamera sorot dua centang saat kalimat 6, lalu pan ke tiga ikon yang dicoret saat kalimat 7.",
+      "ketukan": [
+        {
+          "aksi": "sorot",
+          "pada_kata": 63,
+          "target": "1"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 65,
+          "target": "2"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 73,
+          "target": "3"
+        }
+      ],
+      "poin": [
+        {
+          "teks": "chat 1-on-1 aja",
+          "pada_kata": 63
+        },
+        {
+          "teks": "terkirim dan terbaca: dua centang",
+          "pada_kata": 65
+        },
+        {
+          "teks": "grup, media, panggilan: buang dulu",
+          "pada_kata": 68
+        }
+      ]
+    },
+    {
+      "id": "s06",
+      "peran": "isi",
+      "ide_visual": "Dua ponsel digambar kiri-kanan, dihubungkan pipa terbuka dua arah dengan panah bolak-balik; label 'WebSocket' di pipa, sementara jalur request-reply putus-putus dicoret.",
+      "shot": "sedang",
+      "template": "alur",
+      "heading": "jalur dua arah",
+      "kalimat_mulai": 8,
+      "kalimat_selesai": 8,
+      "latar": "sketsa",
+      "brief_aset": "Alur dua node ponsel A dan B yang dihubungkan pipa terbuka; paket kecil bergerak bolak-balik. Label 'WebSocket' menempel di pipa. Jalur putus-putus request-reply di bawahnya dicoret. Kamera zoom ke pipa terbuka saat kata WebSocket.",
+      "ketukan": [],
+      "aset": "s06-alur"
+    },
+    {
+      "id": "s07",
+      "peran": "isi",
+      "ide_visual": "Amplop meluncur di jalur kilat dari ponsel A ke ponsel B; amplop diberi label nomor '07' dan stempel 'diterima' di ujung jalur.",
+      "shot": "dekat",
+      "template": "alur",
+      "heading": "surat kilat",
+      "kalimat_mulai": 9,
+      "kalimat_selesai": 9,
+      "latar": "sketsa",
+      "brief_aset": "Alur node ponsel A menuju jalur kilat menuju ponsel B. Amplop berlabel '07' bergerak di jalur; di ujung ada stempel 'diterima'. Kamera mengikuti amplop; sorot nomor dan stempel saat disebut.",
+      "ketukan": [],
+      "aset": "s07-alur"
+    },
+    {
+      "id": "s08",
+      "peran": "isi",
+      "ide_visual": "Dua ponsel berdampingan di meja sketsa, stopwatch besar di antaranya; panah pesan melesat dari layar A ke B dan jarum stopwatch berhenti di angka kecil.",
+      "shot": "sedang",
+      "template": "diagram",
+      "heading": "ukur latency",
+      "kalimat_mulai": 10,
+      "kalimat_selesai": 10,
+      "latar": "sketsa",
+      "brief_aset": "Diagram doodle dua ponsel berdampingan, stopwatch besar di tengah, panah pesan dari A ke B. Jarum stopwatch berhenti di angka kecil yang dilingkari. Kamera dekat ke stopwatch saat pengukuran disebut.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 98,
+          "target": "ponsel_a"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 103,
+          "target": "stopwatch"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 104,
+          "target": "stopwatch"
+        }
+      ],
+      "aset": "s08-diagram"
+    },
+    {
+      "id": "s09",
+      "peran": "isi",
+      "ide_visual": "Ponsel B diberi coretan putus dan kabel terlepas; amplop dari A memantul di ujung jalur, tanda seru 'offline' muncul di atas B.",
+      "shot": "sedang",
+      "template": "alur",
+      "heading": "eh, offline :(",
+      "kalimat_mulai": 11,
+      "kalimat_selesai": 11,
+      "latar": "sketsa",
+      "brief_aset": "Alur ponsel A menuju ponsel B. Ponsel B dicoret dan kabelnya terlepas; amplop memantul di ujung jalur. Tanda seru besar 'offline' muncul di atas B. Kamera zoom ke ponsel B dan amplop yang memantul.",
+      "ketukan": [],
+      "aset": "s09-alur"
+    },
+    {
+      "id": "s10",
+      "peran": "isi",
+      "ide_visual": "Amplop pesan masuk ke laci database berlabel 'simpan'; tiap amplop dicap nomor urut '5' dan id sementara 'tmp-9', sedangkan salinan ganda dicoret.",
+      "shot": "dekat",
+      "template": "diagram",
+      "heading": "kasih nomor urut",
+      "kalimat_mulai": 12,
+      "kalimat_selesai": 13,
+      "latar": "papan-tulis",
+      "brief_aset": "Diagram doodle: amplop masuk ke laci database berlabel 'simpan'. Setiap amplop diberi cap '#5' dan label 'tmp-9'; satu salinan ganda dicoret. Kamera dekat ke laci saat kalimat 12, lalu ke cap nomor dan id sementara saat kalimat 13.",
+      "ketukan": [
+        {
+          "aksi": "sorot",
+          "pada_kata": 124,
+          "target": "db"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 128,
+          "target": "nomor"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 131,
+          "target": "tmp"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 135,
+          "target": "pesan->ganda"
+        }
+      ],
+      "aset": "s10-diagram"
+    },
+    {
+      "id": "s11",
+      "peran": "isi",
+      "ide_visual": "Kabel ponsel B dicabut paksa dengan percikan kecil, lalu dicolok lagi; dari laci database, amplop bernomor 5, 6, 7 meluncur berurutan ke ponsel B.",
+      "shot": "sedang",
+      "template": "alur",
+      "heading": "putus, sambung lagi",
+      "kalimat_mulai": 14,
+      "kalimat_selesai": 15,
+      "latar": "sketsa",
+      "brief_aset": "Alur: kabel ponsel B dicabut dengan percikan merah, lalu dicolok kembali. Dari laci database, amplop 5, 6, 7 bergerak berurutan ke ponsel B. Kamera dekat ke colokan saat kalimat 15, lalu ikuti amplop berurutan saat kalimat 14.",
+      "ketukan": [],
+      "aset": "s11-alur"
+    },
+    {
+      "id": "s12",
+      "peran": "isi",
+      "ide_visual": "Papan skor tiga baris dicentang: 'real-time' dengan ikon kilat, 'terkirim/terbaca' dengan dua centang, 'latency' dengan stopwatch; semua berubah hijau sketsa.",
+      "shot": "sedang",
+      "template": "list",
+      "heading": "tiga lampu hijau",
+      "kalimat_mulai": 16,
+      "kalimat_selesai": 16,
+      "latar": "papan-tulis",
+      "brief_aset": "List checklist tiga baris: 'real-time' dengan ikon kilat, 'terkirim/terbaca' dengan dua centang, 'latency' dengan stopwatch. Setiap baris mendapat centang dan warna hijau sketsa. Kamera menyapu dari atas ke bawah.",
+      "ketukan": [
+        {
+          "aksi": "sorot",
+          "pada_kata": 154,
+          "target": "1"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 157,
+          "target": "2"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 161,
+          "target": "3"
+        }
+      ],
+      "poin": [
+        {
+          "teks": "real-time jalan: kilat menyala",
+          "pada_kata": 154
+        },
+        {
+          "teks": "terkirim/terbaca jalan: dua centang",
+          "pada_kata": 157
+        },
+        {
+          "teks": "latency sudah saya ukur: stopwatch",
+          "pada_kata": 161
+        }
+      ]
+    },
+    {
+      "id": "s13",
+      "peran": "isi",
+      "ide_visual": "Panel kiri 'udah' berisi centang real-time dan status terkirim; panel kanan 'belum' berisi ikon grup, foto, telepon yang dicoret besar dengan label 'belum'.",
+      "shot": "dekat",
+      "template": "compare",
+      "heading": "udah vs belum",
+      "kalimat_mulai": 17,
+      "kalimat_selesai": 17,
+      "latar": "papan-tulis",
+      "brief_aset": "Compare dua panel. Kiri: label 'udah' dengan centang real-time dan status terkirim/terbaca. Kanan: label 'belum' dengan ikon grup, foto, telepon dicoret besar. Kamera dekat ke panel kanan saat kata belum disebut.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 166,
+          "target": "belum"
+        },
+        {
+          "aksi": "coret",
+          "pada_kata": 170,
+          "target": "belum"
+        }
+      ],
+      "aset": "s13-compare"
+    },
+    {
+      "id": "s14",
+      "peran": "isi",
+      "ide_visual": "Layar chat tipis di atas; di bawahnya pipa tebal berisi amplop, cap nomor urut, dan centang 'sampai'. Panah 'kirim' digambar besar dan mudah, tetapi pipa 'jamin sampai' dilingkari tebal.",
+      "shot": "sedang",
+      "template": "diagram",
+      "heading": "di balik layar",
+      "kalimat_mulai": 18,
+      "kalimat_selesai": 18,
+      "latar": "sketsa",
+      "brief_aset": "Diagram potongan: lapisan tipis UI chat di atas, pipa tebal di bawah berisi amplop, cap nomor urut, dan centang 'sampai'. Panah 'kirim' besar; pipa 'jamin sampai' dilingkari tebal. Kamera mulai dari panah kirim, lalu geser dan lingkari pipa jamin sampai saat kalimat 18.",
+      "ketukan": [
+        {
+          "aksi": "sorot",
+          "pada_kata": 176,
+          "target": "kirim"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 179,
+          "target": "cap->sampai"
+        }
+      ],
+      "aset": "s14-diagram"
+    },
+    {
+      "id": "s15",
+      "peran": "isi",
+      "ide_visual": "Garis batas tebal antara permukaan layar dan pipa pengiriman; label 'permukaan' di atas, 'jaminan' di bawah, dan kamera menembus lapisan tipis itu.",
+      "shot": "dekat",
+      "template": "diagram",
+      "heading": "cuma permukaan",
+      "kalimat_mulai": 19,
+      "kalimat_selesai": 19,
+      "latar": "sketsa",
+      "brief_aset": "Detail diagram: garis batas tebal antara lapisan UI tipis berlabel 'permukaan' dan pipa tebal berlabel 'jaminan' berisi amplop serta cap urut. Kamera dekat menembus lapisan tipis saat kalimat 19; lingkari pipa jaminan.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 182,
+          "target": "permukaan"
+        },
+        {
+          "aksi": "munculkan",
+          "pada_kata": 186,
+          "target": "jaminan"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 188,
+          "target": "jaminan"
+        }
+      ],
+      "aset": "s15-diagram"
+    },
+    {
+      "id": "s16",
+      "peran": "isi",
+      "ide_visual": "Dua ponsel: kiri chat mini dengan timer 24:00 dan centang; kanan WhatsApp dengan gembok, grup, media, panggilan. Garis putus-putus lebar di antara keduanya.",
+      "shot": "sedang",
+      "template": "compare",
+      "heading": "jauh dari WhatsApp",
+      "kalimat_mulai": 20,
+      "kalimat_selesai": 20,
+      "latar": "papan-tulis",
+      "brief_aset": "Compare dua panel. Kiri: chat mini dengan timer 24:00 dan centang. Kanan: WhatsApp dengan ikon gembok, grup, media, panggilan. Garis putus-putus lebar di tengah. Kamera dari panel kiri bergeser ke celah lebar.",
+      "ketukan": [
+        {
+          "aksi": "munculkan",
+          "pada_kata": 193,
+          "target": "mini"
+        },
+        {
+          "aksi": "lingkari",
+          "pada_kata": 196,
+          "target": "mini"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 204,
+          "target": "wa"
+        }
+      ],
+      "aset": "s16-compare"
+    },
+    {
+      "id": "s17",
+      "peran": "transisi",
+      "ide_visual": "Kalender sobek 'H+1' dan papan tulis 'v2?'; tiga sticky note kosong berlabel grup, media, panggilan dengan tanda tanya.",
+      "shot": "dekat",
+      "template": "list",
+      "heading": "satu hari lagi?",
+      "kalimat_mulai": 21,
+      "kalimat_selesai": 21,
+      "latar": "papan-tulis",
+      "brief_aset": "List sticky note: 'grup', 'media', 'panggilan', masing-masing dengan tanda tanya. Di kiri, kalender sobek 'H+1'; di atas, papan tulis 'v2?'. Kamera dekat ke sticky note saat pertanyaan fitur v2.",
+      "ketukan": [
+        {
+          "aksi": "sorot",
+          "pada_kata": 210,
+          "target": "1"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 211,
+          "target": "2"
+        },
+        {
+          "aksi": "sorot",
+          "pada_kata": 216,
+          "target": "3"
+        }
+      ],
+      "poin": [
+        {
+          "teks": "grup?",
+          "pada_kata": 210
+        },
+        {
+          "teks": "media?",
+          "pada_kata": 211
+        },
+        {
+          "teks": "panggilan?",
+          "pada_kata": 212
+        }
+      ]
+    },
+    {
+      "id": "s18",
+      "peran": "penutup",
+      "ide_visual": "Gelembung komentar melayang ke kotak komentar; di bawahnya tombol 'Ikuti' dan tulisan seri 'System Design Santai' digarisbawahi.",
+      "shot": "sedang",
+      "template": "chat",
+      "heading": "komentar, ikuti!",
+      "kalimat_mulai": 22,
+      "kalimat_selesai": 22,
+      "latar": "sketsa",
+      "brief_aset": "Chat doodle: gelembung komentar 'fitur apa?' melayang ke kotak komentar. Di bawahnya tombol 'Ikuti' dan tulisan seri 'System Design Santai' digarisbawahi. Kamera dekat ke kotak komentar lalu tombol Ikuti.",
+      "ketukan": [],
+      "aset": "s18-chat"
+    }
+  ]
+}

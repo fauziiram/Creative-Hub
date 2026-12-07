@@ -11,7 +11,7 @@ import { GambarScene } from "../komponen/pratinjau";
 import { DaftarQc, Galat, StatusJob, sedangJalan } from "../komponen/umum";
 import { hrefTahap } from "../rute";
 
-const BERASET = ["list", "code", "terminal", "diagram", "compare", "chat", "alur"];
+const BERASET = ["list", "code", "terminal", "diagram", "compare", "chat", "alur", "adegan"];
 const NAMA_STATUS = { disetujui: "Disetujui", usang: "Berubah sejak direview", "perlu review": "Perlu review" } as const;
 const TITIK = { disetujui: "hijau", usang: "kuning", "perlu review": "oranye" } as const;
 

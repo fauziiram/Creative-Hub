@@ -30,25 +30,24 @@ npx remotion render Video-9x16 out/video.mp4 --props=path/ke/data.json
 | `Video/Video-16x9` | Contoh "Kenapa Redis cepat?", tema Cetak Biru |
 | `Video/Video-9x16-Pesan` | Contoh "Bagaimana pesan WhatsApp sampai?", template Chat dan Alur, tema Terminal Malam |
 | `Video/Video-9x16-SafeZone` | Contoh 9:16 dengan penanda safe zone (merah), area konten (biru), dan area caption (hijau) |
-| `Aset/Galeri-Karakter` | Semua karakter terdaftar dan ekspresinya |
-| `Aset/Tema-<id>` | Lembar tema: warna, maskot, ikon, kode, terminal, caption |
+| `Aset/Tema-<id>` | Lembar tema: warna, ikon, kode, terminal, caption |
 
 ## Tema dan aset bersama
 
-Konsistensi antar video dijaga oleh **paket tema** di `core/src/tema/`. Bible seri hanya memilih satu tema (`bible.tema`); warna, font, gaya heading, tema kode, latar bawaan, dan warna maskot semuanya datang dari tema itu.
+Konsistensi antar video dijaga oleh **paket tema** di `core/src/tema/`. Setiap video memilih satu tema (`gaya.tema` di `video.json`, bawaannya di `konten/pengaturan.json`); warna, font, gaya heading, tema kode, dan latar bawaan semuanya datang dari tema itu.
 
-| Tema | Untuk | Latar | Maskot |
-| --- | --- | --- | --- |
-| `cetak-biru` | Arsitektur, system design (16:9) | grid | Kursor kuning |
-| `terminal-malam` | Tips kode singkat (9:16) | titik | Kursor oranye |
-| `cabang` | Git dan alur kerja tim | sirkuit | Kursor hijau |
-| `log-debug` | Cerita bug dan insiden | titik | Kursor biru |
-| `langit-pagi` | Sains dan topik umum | gelembung | Kursor kuning |
-| `merah-muda` | Kesehatan ringan | sel darah | Ginjal |
+| Tema | Untuk | Latar |
+| --- | --- | --- |
+| `cetak-biru` | Arsitektur, system design (16:9) | grid |
+| `terminal-malam` | Tips kode singkat (9:16) | titik |
+| `cabang` | Git dan alur kerja tim | sirkuit |
+| `log-debug` | Cerita bug dan insiden | titik |
+| `langit-pagi` | Sains dan topik umum | gelembung |
+| `merah-muda` | Kesehatan ringan | sel darah |
 
 Aset bersama yang dipakai semua tema:
 
-- **Karakter plug-in** (`src/characters/<id>/`): Kursor (warna dari tema) dan Ginjal. Menambah karakter: buat folder, tambahkan metadatanya di `core/src/library/index.ts`, daftarkan di `characters/registry.ts`.
+- **Aktor adegan** (`templates/AdeganScene.tsx`): tokoh orang, kerumunan, dan benda (server, database, ponsel, …) untuk ilustrasi animasi dengan teks minimal: judul kata kunci, label, teks pop, dan gelembung bicara.
 - **Ikon** (`src/ikon/`): 30 ikon garis orisinal untuk konten teknologi. Logo merek sengaja tidak ada.
 - **Latar** (`components/Latar.tsx`): grid, titik, sirkuit, polos, gelembung, sel darah, bintik.
 - **Font** (dibundel lokal, semua SIL OFL): Space Grotesk, Plus Jakarta Sans, JetBrains Mono, Fredoka, Nunito.
@@ -70,16 +69,13 @@ Menambah tema: salin satu entri di `core/src/tema/index.ts`, ganti warnanya, tam
 src/
 ├─ Root.tsx              daftar komposisi
 ├─ Video.tsx             komposisi utama + validasi (calculateMetadata)
-├─ GaleriKarakter.tsx
 ├─ LembarTema.tsx        lembar tinjauan satu tema
 ├─ fonts.ts              font dibundel lokal (OFL)
 ├─ ikon/                 set ikon garis orisinal
 ├─ lib/
-│  ├─ lipsync.ts         lip-sync dari amplitudo audio, cadangan per kata
 │  └─ tata-letak.ts      ukuran turunan dari rasio (tanpa posisi absolut)
-├─ characters/           karakter plug-in (kursor/, ginjal/), registry.ts, Karakter.tsx (idle, kedip, lip-sync)
 ├─ components/           Latar, Caption, Heading, SafeZoneOverlay
-├─ templates/            Title, Character, List
+├─ templates/            Title, List, Code, Terminal, Diagram, Compare, Chat, Alur, Adegan
 └─ data/                 contoh-ginjal.json, contoh-redis.json
 scripts/buat-contoh.mjs  pembuat data contoh dengan waktu kata tiruan
 ```
@@ -87,9 +83,9 @@ scripts/buat-contoh.mjs  pembuat data contoh dengan waktu kata tiruan
 ## Cara kerja singkat
 
 - **Audio adalah sumber waktu.** Scene tidak menyimpan detik. Scene menyimpan rentang kata (`kata_mulai`–`kata_selesai`), dan waktunya dihitung dari transkrip. Scene pertama mulai di 0, setiap scene berlangsung sampai kata pertama scene berikutnya.
-- **Validasi sebelum render.** `calculateMetadata` mem-parse data dengan zod lalu menjalankan `periksaVideo`. Jika ada aturan kaku yang gagal (batas scene bukan titik potong, heading lebih dari 6 kata, poin list di luar rentang, ekspresi tidak ada di library, dll.), render berhenti dengan pesan yang menyebut scene dan nomor aturannya. Aturan saran hanya muncul sebagai peringatan di log.
-- **Deterministik.** Semua gerak dihitung dari nomor frame. Partikel latar dan jadwal kedip memakai `random()` dengan seed tetap.
-- **Audio.** Isi `transkrip.audio.berkas` dengan path relatif ke folder `public/` (misalnya `audio/v1.wav`). Jika diisi, audio diputar dan lip-sync memakai amplitudo audio. Jika `null`, lip-sync memakai waktu kata.
+- **Validasi sebelum render.** `calculateMetadata` mem-parse data dengan zod lalu menjalankan `periksaVideo`. Jika ada aturan kaku yang gagal (batas scene bukan titik potong, heading lebih dari 6 kata, poin list di luar rentang, aktor adegan tidak dikenal, dll.), render berhenti dengan pesan yang menyebut scene dan nomor aturannya. Aturan saran hanya muncul sebagai peringatan di log.
+- **Deterministik.** Semua gerak dihitung dari nomor frame. Partikel latar memakai `random()` dengan seed tetap.
+- **Audio.** Isi `transkrip.audio.berkas` dengan path relatif ke folder `public/` (misalnya `audio/v1.wav`). Jika diisi, audio diputar; jika `null`, video tetap mengikuti waktu kata dari transkrip.
 
 ## Catatan untuk tahap berikutnya
 

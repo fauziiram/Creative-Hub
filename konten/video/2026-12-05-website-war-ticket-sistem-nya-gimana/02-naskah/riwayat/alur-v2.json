@@ -1,0 +1,30 @@
+{
+  "versi": 2,
+  "judul": "System Design Santai: Anatomi Website War Tiket",
+  "hook": "Kenapa war tiket selalu gagal di detik pertama?",
+  "poin": [
+    {
+      "judul": "Masalahnya bukan halaman, tapi rebutan",
+      "inti": "Ribuan orang klik tombol yang sama, di detik yang sama. Tampilan web bukan masalah utama. Yang diuji itu throughput: server sanggup melayani berapa request per detik. Dan latency: balasannya cepat atau tidak."
+    },
+    {
+      "judul": "Load balancer: bagi traffic ke banyak server",
+      "inti": "Satu server pasti kewalahan. Load balancer membagi request ke beberapa server di belakangnya, yang biasanya diatur Kubernetes. Tapi ini baru bagi rata beban. Rebutan satu kursi yang sama belum selesai."
+    },
+    {
+      "judul": "Redis: jaga stok tetap di memori",
+      "inti": "Sisa stok jangan di-query ke database tiap kali ada yang klik. Simpan di Redis, baca-tulisnya cepat. Pakai operasi atomik dan lock supaya dua orang tidak dapat kursi yang sama. Ini bagian paling rawan."
+    },
+    {
+      "judul": "Kafka dan PostgreSQL: antre dulu, simpan kemudian",
+      "inti": "Yang berhasil dapat slot masuk antrean, bukan langsung menghantam database. Kafka menampung antrean itu. PostgreSQL menyimpan pesanan final. Replica dipakai buat baca, supaya database utama tidak berat."
+    }
+  ],
+  "penutup": "Nah, kalau kamu yang disuruh desain, kamu taruh penjaga stoknya di mana: Redis atau PostgreSQL? Tulis di komentar.",
+  "perlu_dicek": [
+    "Pastikan nama perintah Redis untuk operasi atomik atau lock sesuai dokumentasi resmi sebelum ditampilkan di layar.",
+    "Cek durasi baca tiap poin; target total 60 detik, poin 4 bisa dipotong kalau kepanjangan.",
+    "Pastikan tidak ada angka jumlah request, kapasitas server, atau benchmark yang ikut tersebut.",
+    "Konfirmasi apakah istilah Kubernetes perlu tetap ada, karena alur dasarnya tidak bergantung padanya."
+  ]
+}

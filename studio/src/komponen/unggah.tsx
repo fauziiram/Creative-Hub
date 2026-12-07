@@ -3,7 +3,7 @@
  * dan thumbnail dari scene pilihan (PRD F22, F23).
  */
 import { useEffect, useMemo, useState } from "react";
-import { ATURAN, DesainThumbnailSchema, msKeFrame, RASIO, type DesainThumbnail } from "@creative-hub/core";
+import { ATURAN, DesainThumbnailSchema, msKeFrame, RASIO, totalNilaiThumbnail, type DesainThumbnail } from "@creative-hub/core";
 import { minta, type DataVideo } from "../api";
 
 /** Waktu chapter dibulatkan ke bawah, sama seperti di metadata.md. */
@@ -13,19 +13,35 @@ import { Galat, StatusJob, sedangJalan } from "./umum";
 
 const JUDUL_MAKS = 70;
 
-const Salin = ({ teks, label = "Salin" }: { teks: string; label?: string }) => {
+/** Menyalin teks ke clipboard; cadangan execCommand bila Clipboard API tidak tersedia (mis. bukan https/localhost). */
+const keClipboard = async (teks: string) => {
+  try {
+    await navigator.clipboard.writeText(teks);
+  } catch {
+    const t = document.createElement("textarea");
+    t.value = teks;
+    t.style.position = "fixed";
+    t.style.opacity = "0";
+    document.body.appendChild(t);
+    t.select();
+    document.execCommand("copy");
+    t.remove();
+  }
+};
+
+export const Salin = ({ teks, label = "Salin", utama }: { teks: string; label?: string; utama?: boolean }) => {
   const [ok, setOk] = useState(false);
   return (
     <button
       type="button"
-      className="tombol kecil"
+      className={utama ? "tombol utama" : "tombol kecil"}
       onClick={async () => {
-        await navigator.clipboard.writeText(teks);
+        await keClipboard(teks);
         setOk(true);
         setTimeout(() => setOk(false), 1500);
       }}
     >
-      {ok ? "Tersalin" : label}
+      {ok ? "Tersalin ✓" : label}
     </button>
   );
 };
@@ -281,7 +297,23 @@ export const PilihThumbnail = ({ d, muat }: { d: DataVideo; muat: () => void }) 
 const T = ATURAN.thumbnail;
 
 /** Satu varian: pratinjau langsung, sunting teks, lalu pakai sebagai thumbnail final. */
-const KartuVarian = ({ d, indeks, awal, aktif, jalan, padaPakai }: { d: DataVideo; indeks: number; awal: DesainThumbnail; aktif: boolean; jalan: boolean; padaPakai: (x: DesainThumbnail) => void }) => {
+const KartuVarian = ({
+  d,
+  indeks,
+  awal,
+  aktif,
+  jalan,
+  rekomendasi,
+  padaPakai,
+}: {
+  d: DataVideo;
+  indeks: number;
+  awal: DesainThumbnail;
+  aktif: boolean;
+  jalan: boolean;
+  rekomendasi: boolean;
+  padaPakai: (x: DesainThumbnail) => void;
+}) => {
   const [desain, setDesain] = useState(awal);
   useEffect(() => setDesain(awal), [awal]);
   if (!d.props) return null;
@@ -290,14 +322,16 @@ const KartuVarian = ({ d, indeks, awal, aktif, jalan, padaPakai }: { d: DataVide
   const sah = DesainThumbnailSchema.safeParse(desain).success && desain.teks.trim().length > 0;
   const ubah = (x: Partial<DesainThumbnail>) => setDesain((v) => ({ ...v, ...x }));
   return (
-    <div style={{ display: "flex", flexDirection: "column", gap: 8, border: `2px solid ${aktif ? "var(--oranye, #FF5A1F)" : "var(--garis)"}`, borderRadius: 8, padding: 10 }}>
-      <div style={{ borderRadius: 5, overflow: "hidden" }}>
+    <div className={`varian${aktif ? " aktif" : ""}`}>
+      <div className="gambar-varian">
         <GambarSampul props={d.props} desain={desain} />
       </div>
       <span className="kecil">
         VARIAN {indeks + 1} · {desain.visual.jenis.toUpperCase()}
         {aktif ? " · DIPAKAI" : ""}
+        {rekomendasi ? " · ★ REKOMENDASI AI" : ""}
       </span>
+      {awal.nilai && <NilaiVarian nilai={awal.nilai} />}
       {desain.ide && <span className="redup" style={{ fontSize: 13 }}>{desain.ide}</span>}
       <label className="medan">
         <span>
@@ -305,7 +339,7 @@ const KartuVarian = ({ d, indeks, awal, aktif, jalan, padaPakai }: { d: DataVide
         </span>
         <input value={desain.teks} onChange={(e) => ubah({ teks: e.target.value })} aria-invalid={terlalu} />
       </label>
-      <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
+      <div className="dua-medan">
         <label className="medan">
           <span>Kata sorotan</span>
           <input value={desain.sorot ?? ""} onChange={(e) => ubah({ sorot: e.target.value || undefined })} />
@@ -315,7 +349,7 @@ const KartuVarian = ({ d, indeks, awal, aktif, jalan, padaPakai }: { d: DataVide
           <input value={desain.label ?? ""} maxLength={T.label_maks_karakter} onChange={(e) => ubah({ label: e.target.value || undefined })} />
         </label>
       </div>
-      <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
+      <div className="aksi">
         <button type="button" className="tombol" onClick={() => ubah({ tata: desain.tata === "teks-kanan" ? "teks-kiri" : "teks-kanan" })}>
           Teks di {desain.tata === "teks-kanan" ? "kiri" : "kanan"}
         </button>
@@ -324,6 +358,59 @@ const KartuVarian = ({ d, indeks, awal, aktif, jalan, padaPakai }: { d: DataVide
         </button>
       </div>
     </div>
+  );
+};
+
+/** Nilai AI per varian: tiga angka 1–5 dan catatan kelemahannya. */
+const NilaiVarian = ({ nilai }: { nilai: NonNullable<DesainThumbnail["nilai"]> }) => {
+  const total = nilai.terbaca + nilai.penasaran + nilai.pelengkap;
+  const bagian: [string, number][] = [
+    ["Terbaca", nilai.terbaca],
+    ["Penasaran", nilai.penasaran],
+    ["Pelengkap judul", nilai.pelengkap],
+  ];
+  return (
+    <div className="nilai">
+      <div className="baris-nilai">
+        <strong className="total">{total}/15</strong>
+        {bagian.map(([nama, n]) => (
+          <span key={nama} title={`${nama}: ${n} dari 5`}>
+            {nama} <span className={`bulat${n >= 4 ? " baik" : n <= 2 ? " lemah" : ""}`} aria-label={`${n} dari 5`}>{"●".repeat(n)}{"○".repeat(5 - n)}</span>
+          </span>
+        ))}
+      </div>
+      {nilai.catatan && <span className="redup">Kelemahan: {nilai.catatan}</span>}
+    </div>
+  );
+};
+
+/**
+ * Pratinjau di feed HP: tiap varian sekecil kartu di layar ponsel (lebar
+ * ~160 px), dengan judul video di bawahnya, untuk menguji keterbacaan.
+ */
+const PratinjauFeed = ({ d, varian }: { d: DataVideo; varian: DesainThumbnail[] }) => {
+  if (!d.props) return null;
+  const potret = d.ide.format === "9:16";
+  return (
+    <details className="lipat" style={{ marginTop: 14 }}>
+      <summary>
+        <span>Pratinjau di feed HP</span>
+        <span className="kecil">UKURAN SEBENARNYA</span>
+      </summary>
+      <div className={`feed${potret ? "" : " lanskap"}`}>
+        {varian.map((v, i) => (
+          <div key={i} className="kartu-feed">
+            <div className="gambar-feed">
+              <GambarSampul props={d.props!} desain={v} />
+            </div>
+            <div className="teks-feed">
+              <div className="judul-feed">{d.video.judul}</div>
+              <div className="sub-feed">Varian {i + 1}</div>
+            </div>
+          </div>
+        ))}
+      </div>
+    </details>
   );
 };
 
@@ -339,6 +426,10 @@ export const DesainThumbnailAi = ({ d, muat }: { d: DataVideo; muat: () => void 
   const jalan = sedangJalan(d.jobs, ["thumbnail-desain", "thumbnail"]);
   if (!d.props) return null;
   const potret = d.ide.format === "9:16";
+  // Varian dengan nilai AI tertinggi (hanya kalau nilainya tidak seri).
+  const total = desain?.varian.map(totalNilaiThumbnail) ?? [];
+  const tertinggi = Math.max(...total.map((x) => x ?? -1));
+  const terbaik = tertinggi >= 0 && total.filter((x) => x === tertinggi).length === 1 ? total.indexOf(tertinggi) : -1;
   const job = async (jenis: string, masukan: Record<string, unknown> = {}) => {
     setGalat(null);
     try {
@@ -360,7 +451,7 @@ export const DesainThumbnailAi = ({ d, muat }: { d: DataVideo; muat: () => void 
       <StatusJob jobs={d.jobs} jenis={["thumbnail-desain", "thumbnail"]} padaUlang={muat} />
       {galat && <Galat pesan={galat} />}
       <p className="redup" style={{ margin: "0 0 12px", fontSize: 14 }}>
-        AI menulis {T.jumlah_varian} varian teks hook (maksimal {T.teks_maks_kata} kata) dengan satu fokus visual: maskot, ikon, atau scene video. Sunting teksnya bila perlu, lalu pakai satu sebagai thumbnail.
+        AI menulis {T.jumlah_varian} varian teks hook (maksimal {T.teks_maks_kata} kata) dengan satu fokus visual: ikon, angka hasil, atau scene video (di-zoom ke bagian penting). Tiap varian dinilai AI; buka pratinjau feed HP untuk melihatnya seukuran aslinya. Sunting teksnya bila perlu, lalu pakai satu sebagai thumbnail.
       </p>
       <span>
         <button type="button" className={desain ? "tombol" : "tombol utama"} disabled={jalan} onClick={() => job("thumbnail-desain")}>
@@ -368,7 +459,7 @@ export const DesainThumbnailAi = ({ d, muat }: { d: DataVideo; muat: () => void 
         </button>
       </span>
       {desain && (
-        <div style={{ display: "grid", gridTemplateColumns: `repeat(auto-fill, minmax(${potret ? 220 : 320}px, 1fr))`, gap: 12, marginTop: 14 }}>
+        <div className={`kisi-varian${potret ? " tegak" : ""}`}>
           {desain.varian.map((v, i) => (
             <KartuVarian
               key={`${desain.dibuat}-${i}`}
@@ -376,12 +467,14 @@ export const DesainThumbnailAi = ({ d, muat }: { d: DataVideo; muat: () => void 
               indeks={i}
               awal={v}
               aktif={t?.jenis === "desain" && t.varian === i}
+              rekomendasi={i === terbaik}
               jalan={jalan}
               padaPakai={(x) => job("thumbnail", { varian: i, desain: x })}
             />
           ))}
         </div>
       )}
+      {desain && <PratinjauFeed d={d} varian={desain.varian} />}
     </section>
   );
 };

@@ -1,0 +1,68 @@
+{
+  "id": "s07-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "lb",
+      "label": "load balancer",
+      "gambar": {
+        "ikon": "penyeimbang"
+      },
+      "catatan": "gerbang"
+    },
+    {
+      "id": "app",
+      "label": "app",
+      "gambar": {
+        "ikon": "server"
+      },
+      "catatan": "proses"
+    },
+    {
+      "id": "redis",
+      "label": "Redis",
+      "gambar": {
+        "logo": "redis"
+      },
+      "catatan": "cache"
+    },
+    {
+      "id": "pg",
+      "label": "PostgreSQL",
+      "gambar": {
+        "logo": "postgresql"
+      },
+      "catatan": "DB"
+    },
+    {
+      "id": "kafka",
+      "label": "Kafka",
+      "gambar": {
+        "ikon": "antrean"
+      },
+      "catatan": "lambat"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "lb",
+      "ke": "app",
+      "label": "request"
+    },
+    {
+      "dari": "app",
+      "ke": "redis"
+    },
+    {
+      "dari": "app",
+      "ke": "pg"
+    },
+    {
+      "dari": "app",
+      "ke": "kafka",
+      "label": "lambat"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

@@ -4,9 +4,9 @@
 
 | | |
 | --- | --- |
-| Seri | System Design Santai (tema Cetak Biru) |
+| Tema | Cetak Biru |
 | Format | 16:9 · target 1:30 |
-| Tahap | 04 Suara · rekam naskah, taruh berkasnya di 04-suara/, lalu selaraskan |
+| Tahap | 04 Suara · rekam suara (opsional), atau langsung render tanpa suara |
 
 ## Gerbang
 
@@ -20,14 +20,14 @@
 
 ## Perlu tindakan
 
-- [ ] Rekam naskah, taruh berkasnya di 04-suara/, lalu selaraskan: `npm run hub -- suara 2026-12-05-kenapa-redis-cepat`
-- [ ] Lengkapi aset `../../seri/system-design-santai/aset/unduhan/logo-redis.svg` (perlu dilengkapi)
+- [ ] Rekam suara (opsional), atau langsung render tanpa suara: `npm run hub -- render 2026-12-05-kenapa-redis-cepat`
+- [ ] Lengkapi aset `unduhan/logo-redis.svg` (perlu dilengkapi)
 - [ ] Lengkapi aset `ai/ram-vs-disk.svg` (perlu cek)
 
 ## Aset
 
 | Aset | Asal | Status |
 | --- | --- | --- |
-| logo-redis | seri | perlu dilengkapi |
+| logo-redis | unduhan | perlu dilengkapi |
 | ram-vs-disk | AI | perlu cek |
 | diagram-arsitektur | manual | siap |

@@ -27,6 +27,11 @@ export type KonfigurasiRasio = {
     kode_karakter: number;
     terminal_baris: number;
     diagram_node: number;
+    grafik_item: number;
+    dokumen_karakter: number;
+    linimasa_titik: number;
+    antarmuka_komponen: number;
+    media_anotasi: number;
   };
 };
 
@@ -41,7 +46,7 @@ export const RASIO: Record<RasioId, KonfigurasiRasio> = {
     // di dalam safe zone, jadi diturunkan ke 24.
     caption_maks_karakter: 24,
     batas_durasi_detik: 180,
-    aset: { kode_baris: 8, kode_karakter: 32, terminal_baris: 6, diagram_node: 5 },
+    aset: { kode_baris: 8, kode_karakter: 32, terminal_baris: 6, diagram_node: 5, grafik_item: 5, dokumen_karakter: 220, linimasa_titik: 4, antarmuka_komponen: 4, media_anotasi: 3 },
   },
   "16:9": {
     width: 1920,
@@ -50,7 +55,7 @@ export const RASIO: Record<RasioId, KonfigurasiRasio> = {
     safe: { atas: 0.06, bawah: 0.1, kiri: 0.05, kanan: 0.05 },
     caption_maks_karakter: 42,
     batas_durasi_detik: 3600,
-    aset: { kode_baris: 14, kode_karakter: 60, terminal_baris: 12, diagram_node: 8 },
+    aset: { kode_baris: 14, kode_karakter: 60, terminal_baris: 12, diagram_node: 8, grafik_item: 8, dokumen_karakter: 340, linimasa_titik: 6, antarmuka_komponen: 5, media_anotasi: 5 },
   },
   "1:1": {
     width: 1080,
@@ -59,7 +64,7 @@ export const RASIO: Record<RasioId, KonfigurasiRasio> = {
     safe: { atas: 0.06, bawah: 0.1, kiri: 0.06, kanan: 0.06 },
     caption_maks_karakter: 32,
     batas_durasi_detik: 90,
-    aset: { kode_baris: 10, kode_karakter: 40, terminal_baris: 8, diagram_node: 6 },
+    aset: { kode_baris: 10, kode_karakter: 40, terminal_baris: 8, diagram_node: 6, grafik_item: 6, dokumen_karakter: 260, linimasa_titik: 5, antarmuka_komponen: 5, media_anotasi: 4 },
   },
   "4:5": {
     width: 1080,
@@ -68,7 +73,7 @@ export const RASIO: Record<RasioId, KonfigurasiRasio> = {
     safe: { atas: 0.06, bawah: 0.12, kiri: 0.06, kanan: 0.06 },
     caption_maks_karakter: 32,
     batas_durasi_detik: 90,
-    aset: { kode_baris: 10, kode_karakter: 36, terminal_baris: 8, diagram_node: 6 },
+    aset: { kode_baris: 10, kode_karakter: 36, terminal_baris: 8, diagram_node: 6, grafik_item: 5, dokumen_karakter: 240, linimasa_titik: 4, antarmuka_komponen: 4, media_anotasi: 3 },
   },
 };
 

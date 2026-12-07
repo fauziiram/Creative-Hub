@@ -1,0 +1,44 @@
+{
+  "id": "s08-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "ponsel_a",
+      "label": "Ponsel A",
+      "gambar": {
+        "ikon": "ponsel"
+      },
+      "catatan": "kirim"
+    },
+    {
+      "id": "stopwatch",
+      "label": "Stopwatch",
+      "gambar": {
+        "ikon": "jam"
+      },
+      "catatan": "angka kecil"
+    },
+    {
+      "id": "ponsel_b",
+      "label": "Ponsel B",
+      "gambar": {
+        "ikon": "ponsel"
+      },
+      "catatan": "diterima"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "ponsel_a",
+      "ke": "stopwatch",
+      "label": "kirim"
+    },
+    {
+      "dari": "stopwatch",
+      "ke": "ponsel_b",
+      "label": "diterima"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

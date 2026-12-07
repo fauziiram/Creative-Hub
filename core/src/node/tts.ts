@@ -12,7 +12,8 @@ import { catatSuara } from "./gerbang";
 import { hash } from "./jejak";
 import { segarkanWaktuMetadata } from "./metadata";
 import type { InfoSuara, LaporanSuara, Pelapor } from "./pipeline";
-import { bacaSeri, bacaVideo, muatEnv } from "./produksi";
+import { muatEnv } from "./produksi";
+import { bacaPengaturan } from "./proyek";
 import { bacaProyek, ROOT } from "./proyek";
 
 /** Audio mentah: PCM 16-bit little-endian, mono. */
@@ -122,7 +123,7 @@ export const wav = (a: AudioPcm) => {
 // ---------- Lafal dan waktu ----------
 const escapeRe = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
 
-/** Ganti istilah (tanpa beda huruf besar/kecil) dengan cara bacanya (seri.json "lafal": {"SQL": "es-kyu-el"}); hanya untuk teks yang dikirim ke TTS. */
+/** Ganti istilah (tanpa beda huruf besar/kecil) dengan cara bacanya (konten/pengaturan.json "lafal": {"SQL": "es-kyu-el"}); hanya untuk teks yang dikirim ke TTS. */
 export const terapkanLafal = (teks: string, lafal: Record<string, string> = {}) =>
   Object.entries(lafal)
     .sort((a, b) => b[0].length - a[0].length)
@@ -163,8 +164,8 @@ export const prosesTts = async (folder: string, o: Pelapor & { penyedia?: Penyed
   const env = infoTtsEnv();
   const suara = o.suara ?? env.suara;
   const kecepatan = Math.max(0.5, Math.min(2, o.kecepatan ?? 1));
-  const seri = bacaSeri(bacaVideo(folder));
-  const lafal = seri?.lafal ?? {};
+  const bawaan = bacaPengaturan();
+  const lafal = bawaan.lafal;
   const folderData = o.folderData ?? path.join(ROOT, "data");
   const folderCache = path.join(folderData, "tts-cache");
   mkdirSync(folderCache, { recursive: true });
@@ -224,7 +225,7 @@ export const prosesTts = async (folder: string, o: Pelapor & { penyedia?: Penyed
   writeFileSync(path.join(folderSuara, "transkrip.json"), JSON.stringify(transkrip, null, 1) + "\n");
 
   const bicara = kata.length / Math.max((kata[kata.length - 1].selesai_ms - kata[0].mulai_ms) / 1000, 1);
-  const info: InfoSuara = { rekaman: `Suara AI · ${suara}`, model: `${penyedia.nama}/${penyedia.model}`, kpd: bicara, kpd_seri: seri?.bible.kecepatan_bicara_kpd ?? 2.5, durasi_ms: durasi, potong: { awal_ms: 0, akhir_ms: 0 } };
+  const info: InfoSuara = { rekaman: `Suara AI · ${suara}`, model: `${penyedia.nama}/${penyedia.model}`, kpd: bicara, kpd_seri: bawaan.kecepatan_bicara_kpd, durasi_ms: durasi, potong: { awal_ms: 0, akhir_ms: 0 } };
   const laporan: LaporanTts = {
     skor: 1,
     jumlah_kata: kata.length,
@@ -246,12 +247,12 @@ export const prosesTts = async (folder: string, o: Pelapor & { penyedia?: Penyed
       "# Laporan suara",
       "",
       `- Sumber: suara AI (${penyedia.nama}/${penyedia.model}, suara ${suara}, kecepatan ${kecepatan})`,
-      `- Durasi: ${(durasi / 1000).toFixed(1)} detik · ${bicara.toFixed(2)} kata per detik (seri ${info.kpd_seri})`,
+      `- Durasi: ${(durasi / 1000).toFixed(1)} detik · ${bicara.toFixed(2)} kata per detik (bawaan ${info.kpd_seri})`,
       `- Kalimat: ${kalimat.length} (${dariCache} dari cache, ${karakter} karakter disintesis)`,
-      Object.keys(lafal).length ? `- Lafal seri: ${Object.entries(lafal).map(([a, b]) => `${a} → ${b}`).join(", ")}` : "",
+      Object.keys(lafal).length ? `- Lafal: ${Object.entries(lafal).map(([a, b]) => `${a} → ${b}`).join(", ")}` : "",
       "",
       "Waktu kalimat pasti (satu potong audio per kalimat); waktu kata di dalam kalimat dibagi menurut panjang kata.",
-      "Dengarkan sekali: istilah teknis yang salah ucap bisa diberi cara baca di seri.json (\"lafal\").",
+      "Dengarkan sekali: istilah teknis yang salah ucap bisa diberi cara baca di konten/pengaturan.json (\"lafal\").",
       "",
     ]
       .filter((x) => x !== "")

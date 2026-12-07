@@ -1,0 +1,57 @@
+{
+  "id": "s09-alur",
+  "jenis": "alur",
+  "node": [
+    {
+      "id": "app",
+      "label": "App",
+      "gambar": {
+        "ikon": "laptop"
+      }
+    },
+    {
+      "id": "kafka",
+      "label": "Kafka topic orders",
+      "gambar": {
+        "ikon": "antrean"
+      }
+    },
+    {
+      "id": "worker",
+      "label": "Worker pool",
+      "gambar": {
+        "ikon": "gir"
+      }
+    },
+    {
+      "id": "postgres",
+      "label": "PostgreSQL",
+      "gambar": {
+        "logo": "postgresql"
+      }
+    }
+  ],
+  "langkah": [
+    {
+      "dari": "app",
+      "ke": "kafka",
+      "label": "lempar pesanan",
+      "ikon": "antrean",
+      "pada_kata": 78
+    },
+    {
+      "dari": "kafka",
+      "ke": "worker",
+      "label": "proses bertahap",
+      "ikon": "gir",
+      "pada_kata": 83
+    },
+    {
+      "dari": "worker",
+      "ke": "postgres",
+      "label": "sesuai kapasitas",
+      "ikon": "database",
+      "pada_kata": 85
+    }
+  ]
+}

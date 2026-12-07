@@ -5,7 +5,7 @@
  * Aturan (PRD §8.5):
  * - Logo dipakai apa adanya: tidak diubah warna, bentuk, atau proporsinya.
  * - Logo hanya untuk menyebut produk yang dibahas, bukan menyiratkan kerja sama.
- * - Video yang akan dipublikasikan tidak boleh memakai logo tanpa sumber.
+ * - Logo tanpa berkas/sumber tidak dipakai: renderer menggambar nama produk sebagai ilustrasi teks.
  */
 import type { LogoId } from "../library";
 

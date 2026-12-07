@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 import { jobAktif, minta, NAMA_JOB, type DataVideo, type HasilQc, type Job } from "../api";
 import { hrefTahap, TAHAP, type Tahap } from "../rute";
 
@@ -33,7 +33,9 @@ export const Bilah = ({ remah }: { remah: ReactNode }) => {
       <span className="remah">{remah}</span>
       <span className={`antrean${aktif.length ? " aktif" : ""}`} title={aktif.map((j) => `${j.video}: ${NAMA_JOB[j.jenis] ?? j.jenis}`).join("\n")}>
         <i />
-        {jalan ? `${NAMA_JOB[jalan.jenis] ?? jalan.jenis}${aktif.length > 1 ? ` · ${aktif.length - 1} antre` : ""}` : aktif.length ? `${aktif.length} job antre` : "Antrean kosong"}
+        <span className="teks-antrean">
+          {jalan ? `${NAMA_JOB[jalan.jenis] ?? jalan.jenis}${aktif.length > 1 ? ` · ${aktif.length - 1} antre` : ""}` : aktif.length ? `${aktif.length} job antre` : "Antrean kosong"}
+        </span>
       </span>
     </header>
   );
@@ -59,8 +61,14 @@ const NAMA_TAHAP: Record<Tahap, string> = { ide: "Ide", naskah: "Naskah", storyb
 
 export const Rel = ({ d, kini }: { d: DataVideo; kini: Tahap }) => {
   const st = statusTahap(d);
+  const rel = useRef<HTMLElement>(null);
+  // Di HP rel bisa digeser: pastikan tahap aktif terlihat.
+  useEffect(() => {
+    const a = rel.current?.querySelector<HTMLElement>("a.kini");
+    if (a && rel.current && rel.current.scrollWidth > rel.current.clientWidth) rel.current.scrollTo({ left: a.offsetLeft - 14, behavior: "smooth" });
+  }, [kini]);
   return (
-    <nav className="rel" aria-label="Tahapan video">
+    <nav className="rel" aria-label="Tahapan video" ref={rel}>
       {TAHAP.map((t, i) => (
         <a key={t} href={hrefTahap(d.video.id, t)} className={t === kini ? "kini" : ""} aria-current={t === kini ? "page" : undefined}>
           <span className="atas">
@@ -170,14 +178,3 @@ export const Usang = ({ d, tahap }: { d: DataVideo; tahap: string[] }) => {
     </div>
   );
 };
-
-/** Kepala kotak Kursor (maskot bawaan) dengan warna tema. */
-export const Maskot = ({ badan, ukuran = 40 }: { badan: string; ukuran?: number }) => (
-  <svg width={ukuran} height={ukuran} viewBox="0 0 100 100" aria-hidden="true" style={{ flex: "none" }}>
-    <rect x="8" y="12" width="84" height="76" rx="18" fill={badan} />
-    <rect x="20" y="26" width="60" height="44" rx="8" fill="#14171C" />
-    <rect x="32" y="38" width="9" height="14" rx="3" fill="#FFFFFF" />
-    <rect x="59" y="38" width="9" height="14" rx="3" fill="#FFFFFF" />
-    <rect x="44" y="58" width="14" height="4" rx="2" fill={badan} />
-  </svg>
-);

@@ -1,0 +1,57 @@
+{
+  "id": "s07-alur",
+  "jenis": "alur",
+  "node": [
+    {
+      "id": "ponsel",
+      "label": "ponsel user",
+      "gambar": {
+        "ikon": "ponsel"
+      }
+    },
+    {
+      "id": "kafka",
+      "label": "Kafka",
+      "gambar": {
+        "ikon": "antrean"
+      }
+    },
+    {
+      "id": "worker",
+      "label": "worker",
+      "gambar": {
+        "ikon": "gir"
+      }
+    },
+    {
+      "id": "postgres",
+      "label": "PostgreSQL",
+      "gambar": {
+        "logo": "postgresql"
+      }
+    }
+  ],
+  "langkah": [
+    {
+      "dari": "ponsel",
+      "ke": "postgres",
+      "label": "ditolak",
+      "ikon": "silang",
+      "pada_kata": 76
+    },
+    {
+      "dari": "ponsel",
+      "ke": "kafka",
+      "label": "lempar",
+      "ikon": "antrean",
+      "pada_kata": 81
+    },
+    {
+      "dari": "kafka",
+      "ke": "worker",
+      "label": "bertahap",
+      "ikon": "jam",
+      "pada_kata": 84
+    }
+  ]
+}

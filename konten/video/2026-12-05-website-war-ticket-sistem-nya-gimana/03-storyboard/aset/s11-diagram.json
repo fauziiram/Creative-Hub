@@ -1,0 +1,44 @@
+{
+  "id": "s11-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "kafka",
+      "label": "Kafka",
+      "gambar": {
+        "ikon": "antrean"
+      },
+      "catatan": "tulis"
+    },
+    {
+      "id": "shard-event",
+      "label": "shard-event",
+      "gambar": {
+        "ikon": "database"
+      },
+      "catatan": "tabel event"
+    },
+    {
+      "id": "shard-region",
+      "label": "shard-region",
+      "gambar": {
+        "ikon": "database"
+      },
+      "catatan": "tabel region"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "kafka",
+      "ke": "shard-event",
+      "label": "event"
+    },
+    {
+      "dari": "kafka",
+      "ke": "shard-region",
+      "label": "region"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

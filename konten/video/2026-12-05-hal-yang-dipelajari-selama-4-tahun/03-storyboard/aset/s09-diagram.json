@@ -1,0 +1,44 @@
+{
+  "id": "s09-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "app",
+      "label": "app",
+      "gambar": {
+        "ikon": "server"
+      },
+      "catatan": "sistem penuh"
+    },
+    {
+      "id": "keputusan",
+      "label": "keputusan",
+      "gambar": {
+        "ikon": "cabang"
+      },
+      "catatan": "mahal"
+    },
+    {
+      "id": "kode",
+      "label": "kode",
+      "gambar": {
+        "ikon": "kode"
+      },
+      "catatan": "dicoret"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "app",
+      "ke": "keputusan",
+      "label": "mahal"
+    },
+    {
+      "dari": "kode",
+      "ke": "keputusan",
+      "label": "bukan"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

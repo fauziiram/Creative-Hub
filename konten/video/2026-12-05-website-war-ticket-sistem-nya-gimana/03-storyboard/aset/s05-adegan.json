@@ -1,0 +1,83 @@
+{
+  "id": "s05-adegan",
+  "jenis": "adegan",
+  "aktor": [
+    {
+      "id": "org_kiri",
+      "jenis": "orang",
+      "slot": "kiri",
+      "keadaan": "normal"
+    },
+    {
+      "id": "org_kanan",
+      "jenis": "orang",
+      "slot": "kanan",
+      "keadaan": "normal"
+    },
+    {
+      "id": "tiket_ganda",
+      "jenis": "tiket",
+      "slot": "tengah",
+      "keadaan": "normal"
+    },
+    {
+      "id": "gembok",
+      "jenis": "gembok",
+      "slot": "atas",
+      "keadaan": "terbuka"
+    },
+    {
+      "id": "silang",
+      "jenis": "dokumen",
+      "slot": "kanan-atas",
+      "keadaan": "galat",
+      "pada_kata": 60
+    },
+    {
+      "id": "tiket_turun",
+      "jenis": "tiket",
+      "slot": "bawah",
+      "keadaan": "sukses",
+      "skala": 1.2,
+      "pada_kata": 62
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "alir",
+      "pada_kata": 50,
+      "dari": "org_kiri",
+      "ke": "tiket_ganda",
+      "deras": "sedikit"
+    },
+    {
+      "aksi": "alir",
+      "pada_kata": 50,
+      "dari": "org_kanan",
+      "ke": "tiket_ganda",
+      "deras": "sedikit"
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 57,
+      "aktor": "gembok"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 57,
+      "aktor": "gembok",
+      "keadaan": "terkunci"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 60,
+      "aktor": "tiket_ganda",
+      "jumlah": 2
+    },
+    {
+      "aksi": "keluar",
+      "pada_kata": 62,
+      "aktor": "tiket_ganda"
+    }
+  ]
+}

@@ -1,0 +1,44 @@
+{
+  "id": "s12-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "4tahun",
+      "label": "4 tahun",
+      "gambar": {
+        "ikon": "jam"
+      },
+      "catatan": "fondasi"
+    },
+    {
+      "id": "tradeoff",
+      "label": "milih trade-off",
+      "gambar": {
+        "ikon": "penyeimbang"
+      },
+      "catatan": "kunci"
+    },
+    {
+      "id": "hafal",
+      "label": "hafal syntax",
+      "gambar": {
+        "ikon": "kode"
+      },
+      "catatan": "bukan"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "4tahun",
+      "ke": "tradeoff",
+      "label": "soal"
+    },
+    {
+      "dari": "4tahun",
+      "ke": "hafal",
+      "label": "bukan"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

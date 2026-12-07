@@ -1,0 +1,42 @@
+{
+  "id": "s06-alur",
+  "jenis": "alur",
+  "node": [
+    {
+      "id": "ponsel-a",
+      "label": "Ponsel A",
+      "gambar": {
+        "ikon": "ponsel"
+      }
+    },
+    {
+      "id": "ponsel-b",
+      "label": "Ponsel B",
+      "gambar": {
+        "ikon": "ponsel"
+      }
+    }
+  ],
+  "langkah": [
+    {
+      "dari": "ponsel-a",
+      "ke": "ponsel-b",
+      "label": "WebSocket",
+      "ikon": "jaringan",
+      "pada_kata": 77
+    },
+    {
+      "dari": "ponsel-b",
+      "ke": "ponsel-a",
+      "label": "dua arah",
+      "pada_kata": 83
+    },
+    {
+      "dari": "ponsel-a",
+      "ke": "ponsel-b",
+      "label": "selalu terbuka",
+      "ikon": "centang",
+      "pada_kata": 86
+    }
+  ]
+}

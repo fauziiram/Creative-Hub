@@ -1,0 +1,28 @@
+{
+  "id": "s05-compare",
+  "jenis": "compare",
+  "sisi": [
+    {
+      "id": "javascript",
+      "judul": "JavaScript",
+      "gambar": {
+        "ikon": "kode"
+      },
+      "nada": "baik",
+      "poin": [
+        "pilih satu",
+        "satu bahasa"
+      ]
+    },
+    {
+      "id": "python",
+      "judul": "Python",
+      "gambar": {
+        "ikon": "terminal"
+      },
+      "nada": "netral",
+      "poin": []
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

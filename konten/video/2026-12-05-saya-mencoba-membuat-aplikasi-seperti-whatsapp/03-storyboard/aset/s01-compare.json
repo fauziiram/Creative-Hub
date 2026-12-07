@@ -1,0 +1,29 @@
+{
+  "id": "s01-compare",
+  "jenis": "compare",
+  "sisi": [
+    {
+      "id": "tampilan",
+      "judul": "tampilan",
+      "gambar": {
+        "ikon": "ponsel"
+      },
+      "nada": "buruk",
+      "poin": []
+    },
+    {
+      "id": "pesan",
+      "judul": "pesan",
+      "gambar": {
+        "ikon": "antrean"
+      },
+      "nada": "baik",
+      "poin": [
+        "real-time",
+        "urut",
+        "nggak hilang"
+      ]
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

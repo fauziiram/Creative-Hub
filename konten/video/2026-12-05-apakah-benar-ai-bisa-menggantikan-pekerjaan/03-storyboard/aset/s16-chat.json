@@ -1,0 +1,16 @@
+{
+  "id": "s16-chat",
+  "jenis": "chat",
+  "judul": "Tulis alasanmu",
+  "gambar": {
+    "ikon": "pengguna"
+  },
+  "pesan": [
+    {
+      "dari": "kanan",
+      "teks": "Tulis alasanmu…",
+      "pada_kata": 151,
+      "dibaca_pada_kata": 152
+    }
+  ]
+}

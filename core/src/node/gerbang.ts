@@ -17,8 +17,8 @@ import { AlurVideoSchema } from "../llm/skills";
 import type { Scene } from "../schema";
 import { periksaVideo } from "../schema/validasi";
 import { cariUsang, hitungSidik, sidikRender, type Sidik, type Usang } from "./jejak";
-import { aturKunci, bacaSeri, bacaVideo, butuhAset, tulisVideo, type Seri, type VideoJson } from "./produksi";
-import { bacaProyek, buatProps, KONTEN, ROOT } from "./proyek";
+import { aturKunci, bacaVideo, butuhAset, tulisVideo, type VideoJson } from "./produksi";
+import { bacaPengaturan, bacaProyek, buatProps, ROOT, type Pengaturan } from "./proyek";
 import { catatRenderTurunan, keadaanTurunan, versiRenderTurunan } from "./turunan";
 
 const bacaJson = <T>(f: string): T | null => (existsSync(f) ? (JSON.parse(readFileSync(f, "utf8")) as T) : null);
@@ -45,7 +45,7 @@ export type EntriAset = {
 export type Keadaan = {
   folder: string;
   video: VideoJson;
-  seri: Seri | null;
+  pengaturan: Pengaturan;
   sidik: Sidik;
   usang: Usang[];
   ada: { alur: boolean; naskah: boolean; storyboard: boolean; transkrip: boolean };
@@ -67,7 +67,7 @@ export const alasanPerluCek = (s: Scene, bahasaAman: string[] = []): { aset: str
   if (s.kode && s.kode.status_cek !== "dicek") {
     const bahasa = s.kode.bahasa.toLowerCase();
     if (s.kode.status_cek === "perlu-cek") hasil.push({ aset: "kode", alasan: `Kode ${s.kode.bahasa} belum lolos parser` });
-    else if (!bahasaAman.includes(bahasa)) hasil.push({ aset: "kode", alasan: `Kode ${s.kode.bahasa} lolos parser; cek isinya atau tandai bahasa ini aman di seri.json` });
+    else if (!bahasaAman.includes(bahasa)) hasil.push({ aset: "kode", alasan: `Kode ${s.kode.bahasa} lolos parser; cek isinya atau tandai bahasa ini aman di konten/pengaturan.json (bahasa_aman)` });
   }
   if (s.terminal && s.terminal.status_cek !== "dicek") hasil.push({ aset: "terminal", alasan: "Perintah dan output terminal ditulis AI" });
   if (s.diagram && s.diagram.status_cek === "perlu-cek") hasil.push({ aset: "diagram", alasan: "Diagram ditandai perlu cek" });
@@ -80,7 +80,7 @@ export const bacaAsetVideo = (folder: string) => bacaJson<{ aset: EntriAset[] }>
 
 export const bacaKeadaan = (folder: string): Keadaan => {
   const video = bacaVideo(folder);
-  const seri = bacaSeri(video);
+  const pengaturan = bacaPengaturan();
   const sidik = hitungSidik(folder, video.ide);
   const ada = {
     alur: existsSync(path.join(folder, "02-naskah", "alur.json")),
@@ -105,9 +105,9 @@ export const bacaKeadaan = (folder: string): Keadaan => {
     const sb = bacaJson<{ scenes: Parameters<typeof butuhAset>[0][] }>(path.join(folder, "03-storyboard", "storyboard.json"));
     kurang = (sb?.scenes ?? []).filter(butuhAset).map((s) => s.id);
   }
-  const perluCek = (scenes ?? []).flatMap((s) => alasanPerluCek(s, seri?.bahasa_aman).map((x) => ({ scene: s.id, ...x })));
-  const sensitif = Boolean(video.ide.sensitif) || (seri?.kategori !== undefined && (ATURAN.kategori_sensitif as readonly string[]).includes(seri.kategori));
-  return { folder, video, seri, sidik, usang: cariUsang(video.jejak, sidik), ada, terkunci, butuhAset: kurang, perluCek, scenes, galat, sensitif, aset: bacaAsetVideo(folder) };
+  const perluCek = (scenes ?? []).flatMap((s) => alasanPerluCek(s, pengaturan.bahasa_aman).map((x) => ({ scene: s.id, ...x })));
+  const sensitif = Boolean(video.ide.sensitif);
+  return { folder, video, pengaturan, sidik, usang: cariUsang(video.jejak, sidik), ada, terkunci, butuhAset: kurang, perluCek, scenes, galat, sensitif, aset: bacaAsetVideo(folder) };
 };
 
 // ---------- Pemeriksa kualitas ----------
@@ -239,7 +239,7 @@ export const periksaKualitas = (folder: string, tujuan: Tujuan, o: { rasio?: Ras
   grup((t) => {
     for (const [logo, sc] of logoDipakai(k.scenes ?? []))
       if (!logoSiapTerbit(logo))
-        t(tujuan === "render" ? "kaku" : "saran", "8.5-2", sc.join(","), `Logo ${LOGO[logo].nama} belum punya berkas dan sumber brand kit di core/src/logo`);
+        t("saran", "8.5-2", sc.join(","), `Logo ${LOGO[logo].nama} belum punya berkas brand kit; tampil sebagai ilustrasi teks "${LOGO[logo].nama}". Isi berkas dan sumber di core/src/logo kalau ingin logo resmi`);
   });
 
   // Lisensi aset (PRD §11). Kaku hanya jika berkasnya dipakai scene atau musik latar.
@@ -248,8 +248,7 @@ export const periksaKualitas = (folder: string, tujuan: Tujuan, o: { rasio?: Ras
       const teksScene = JSON.stringify(k.scenes ?? []);
       const norm = (s: string) => s.replace(/\\/g, "/").replace(/^\.\//, "");
       const musikRel = k.video.musik ? norm(k.video.musik.berkas) : null;
-      const seriAset = k.seri ? (bacaJson<{ aset: EntriAset[] }>(path.join(KONTEN, "seri", k.seri.id, "aset", "aset.json"))?.aset ?? []) : [];
-      const semuaAset = [...k.aset, ...seriAset];
+      const semuaAset = k.aset;
       let musikTerlaporkan = false;
       for (const a of semuaAset) {
         const tanpaLisensi = (a.asal === "unduhan" || a.asal === "manual") && !a.lisensi;
@@ -432,11 +431,11 @@ export const catatSuara = (folder: string, skor: number) => {
   tulisVideo(folder, v);
 };
 
-/** Nama hasil render: seri, video, rasio, versi (PRD §8.9-4). */
+/** Nama hasil render: video, rasio, versi (PRD §8.9-4). */
 export const namaRender = (folder: string, rasio: RasioId, draf: boolean) => {
   const v = bacaVideo(folder);
   const versi = rasio === v.ide.format ? (v.gerbang.render?.versi ?? 0) + 1 : versiRenderTurunan(folder, rasio);
-  return { nama: `${v.seri ?? "lepas"}-${v.id}-${rasio.replace(":", "x")}${draf ? "-draf" : `-v${versi}`}.mp4`, versi };
+  return { nama: `${v.id}-${rasio.replace(":", "x")}${draf ? "-draf" : `-v${versi}`}.mp4`, versi };
 };
 
 /** Dipanggil setelah render final selesai: gerbang render menunggu review. */

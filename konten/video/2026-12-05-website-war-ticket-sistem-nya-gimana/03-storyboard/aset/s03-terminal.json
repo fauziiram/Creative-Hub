@@ -1,0 +1,34 @@
+{
+  "id": "s03-terminal",
+  "jenis": "terminal",
+  "prompt": "$",
+  "baris": [
+    {
+      "tipe": "perintah",
+      "teks": "kubectl get pods",
+      "pada_kata": 24
+    },
+    {
+      "tipe": "output",
+      "teks": "ticket-app-5f7c9 1/1 Running"
+    },
+    {
+      "tipe": "output",
+      "teks": "ticket-app-6d8b2 1/1 Running"
+    },
+    {
+      "tipe": "output",
+      "teks": "ticket-app-7a9c4 1/1 Running"
+    },
+    {
+      "tipe": "perintah",
+      "teks": "kubectl scale deployment ticket-app --replicas=10",
+      "pada_kata": 28
+    },
+    {
+      "tipe": "output",
+      "teks": "deployment.apps/ticket-app scaled"
+    }
+  ],
+  "status_cek": "dicek"
+}

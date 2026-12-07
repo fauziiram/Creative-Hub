@@ -76,6 +76,8 @@ export const ATURAN = {
   thumbnail: {
     teks_maks_kata: 5,
     teks_maks_karakter: 28,
+    /** Minimal kata berhuruf (bukan simbol/operator) supaya teks terbaca orang awam. */
+    teks_min_kata_huruf: 2,
     label_maks_karakter: 20,
     jumlah_varian: 3,
   },

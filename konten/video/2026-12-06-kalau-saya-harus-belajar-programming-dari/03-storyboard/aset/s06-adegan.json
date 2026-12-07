@@ -1,0 +1,79 @@
+{
+  "id": "s06-adegan",
+  "jenis": "adegan",
+  "judul": "// mulai dari kecil",
+  "aktor": [
+    {
+      "id": "orang",
+      "jenis": "orang",
+      "slot": "kiri",
+      "keadaan": "senang",
+      "skala": 1.2
+    },
+    {
+      "id": "dok1",
+      "jenis": "dokumen",
+      "slot": "kiri-atas",
+      "keadaan": "normal",
+      "skala": 0.9,
+      "label": "JavaScript",
+      "pada_kata": 64
+    },
+    {
+      "id": "dok2",
+      "jenis": "dokumen",
+      "slot": "atas",
+      "keadaan": "normal",
+      "skala": 0.9,
+      "label": "Python",
+      "pada_kata": 66
+    },
+    {
+      "id": "laptop",
+      "jenis": "laptop",
+      "slot": "kanan",
+      "keadaan": "normal",
+      "skala": 1.2,
+      "label": "program"
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "keluar",
+      "pada_kata": 67,
+      "aktor": "dok2",
+      "ke": "atas"
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 72,
+      "aktor": "dok1"
+    },
+    {
+      "aksi": "pindah",
+      "pada_kata": 73,
+      "aktor": "dok1",
+      "ke": "kanan-atas"
+    },
+    {
+      "aksi": "teks",
+      "pada_kata": 74,
+      "teks": "program kecil",
+      "dekat": "laptop",
+      "nada": "baik",
+      "sampai_kata": 76
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 75,
+      "aktor": "laptop",
+      "keadaan": "memuat"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 76,
+      "aktor": "laptop",
+      "keadaan": "sukses"
+    }
+  ]
+}

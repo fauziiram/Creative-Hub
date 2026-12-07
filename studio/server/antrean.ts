@@ -11,6 +11,7 @@ import {
   pakaiDesainThumbnail,
   tahapDesainThumbnail,
   asetTurunan,
+  perbaikiOtomatis,
   KONTEN,
   konteksBawaan,
   prosesSuara,
@@ -30,7 +31,7 @@ import {
 import type { RasioId } from "@creative-hub/core";
 import type { Indeks } from "./indeks";
 
-export const JENIS_JOB = ["alur", "naskah", "revisi", "storyboard", "aset", "suara", "transkripsi-mentah", "render", "metadata", "thumbnail", "thumbnail-desain", "aset-turunan", "tts"] as const;
+export const JENIS_JOB = ["alur", "naskah", "revisi", "storyboard", "aset", "suara", "transkripsi-mentah", "render", "metadata", "thumbnail", "thumbnail-desain", "aset-turunan", "tts", "perbaiki"] as const;
 export type JenisJob = (typeof JENIS_JOB)[number];
 
 type Masukan = { indeks?: number; instruksi?: string; scene?: string; ulang?: boolean; model?: string; paksa?: boolean; rekaman?: string; rasio?: RasioId; draf?: boolean; perBagian?: boolean; bagianDetik?: number; posisi?: number; suara?: string; kecepatan?: number; varian?: number; desain?: unknown };
@@ -112,6 +113,13 @@ const PELAKSANA: Record<JenisJob, Pelaksana> = {
     l.progres(0.1, `Aset ${m.scene} untuk ${m.rasio}`);
     await asetTurunan(f, m.rasio, m.scene, k());
     return { scene: m.scene, rasio: m.rasio };
+  },
+  perbaiki: async (f, m, l, k) => {
+    l.progres(0.05, "Memeriksa isu");
+    const hasil = await perbaikiOtomatis(f, k(), { rasio: m.rasio, onLangkah: l.progres });
+    for (const x of hasil.diperbaiki) l.log(`✓ ${x.artefak}: ${x.tindakan}`);
+    for (const x of hasil.gagal) l.log(`✗ ${x.artefak}: ${x.tindakan}`);
+    return hasil;
   },
   render: async (f, m, l) => {
     try {

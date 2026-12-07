@@ -1,0 +1,57 @@
+{
+  "id": "s06-alur",
+  "jenis": "alur",
+  "node": [
+    {
+      "id": "request",
+      "label": "Request numpuk",
+      "gambar": {
+        "ikon": "api"
+      }
+    },
+    {
+      "id": "lb",
+      "label": "Load balancer",
+      "gambar": {
+        "ikon": "penyeimbang"
+      }
+    },
+    {
+      "id": "lambat",
+      "label": "Proses lambat",
+      "gambar": {
+        "ikon": "jam"
+      }
+    },
+    {
+      "id": "kafka",
+      "label": "Kafka",
+      "gambar": {
+        "ikon": "antrean"
+      }
+    }
+  ],
+  "langkah": [
+    {
+      "dari": "request",
+      "ke": "lb",
+      "label": "pakai LB",
+      "ikon": "penyeimbang",
+      "pada_kata": 82
+    },
+    {
+      "dari": "lb",
+      "ke": "lambat",
+      "label": "bagi beban",
+      "ikon": "jaringan",
+      "pada_kata": 84
+    },
+    {
+      "dari": "lambat",
+      "ke": "kafka",
+      "label": "pindah antrean",
+      "ikon": "antrean",
+      "pada_kata": 87
+    }
+  ]
+}

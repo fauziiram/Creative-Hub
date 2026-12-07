@@ -1,0 +1,88 @@
+{
+  "id": "s09-adegan",
+  "jenis": "adegan",
+  "judul": "AI mentor baca error",
+  "aktor": [
+    {
+      "id": "orang",
+      "jenis": "orang",
+      "slot": "kiri",
+      "keadaan": "panik",
+      "skala": 1.1
+    },
+    {
+      "id": "laptop",
+      "jenis": "laptop",
+      "slot": "tengah",
+      "keadaan": "galat",
+      "skala": 1.25,
+      "label": "kode"
+    },
+    {
+      "id": "robot",
+      "jenis": "robot",
+      "slot": "kanan",
+      "keadaan": "normal",
+      "skala": 1.2,
+      "label": "AI mentor",
+      "masuk_dari": "kanan"
+    }
+  ],
+  "aksi": [
+    {
+      "aksi": "getar",
+      "pada_kata": 99,
+      "aktor": "orang"
+    },
+    {
+      "aksi": "teks",
+      "pada_kata": 101,
+      "teks": "TypeError: 'user' undefined",
+      "dekat": "laptop",
+      "nada": "buruk",
+      "sampai_kata": 103
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 102,
+      "aktor": "laptop"
+    },
+    {
+      "aksi": "bicara",
+      "pada_kata": 104,
+      "aktor": "robot",
+      "teks": "Baris 3.",
+      "ikon": "ide",
+      "sampai_kata": 105
+    },
+    {
+      "aksi": "sorot",
+      "pada_kata": 106,
+      "aktor": "robot"
+    },
+    {
+      "aksi": "bicara",
+      "pada_kata": 106,
+      "aktor": "robot",
+      "teks": "kenapa?",
+      "ikon": "tanya"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 108,
+      "aktor": "laptop",
+      "keadaan": "sukses"
+    },
+    {
+      "aksi": "ubah",
+      "pada_kata": 109,
+      "aktor": "orang",
+      "keadaan": "senang"
+    },
+    {
+      "aksi": "lompat",
+      "pada_kata": 109,
+      "aktor": "orang"
+    }
+  ]
+}

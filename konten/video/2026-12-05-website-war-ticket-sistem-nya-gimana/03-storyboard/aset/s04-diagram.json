@@ -1,0 +1,41 @@
+{
+  "id": "s04-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "app",
+      "label": "App",
+      "gambar": {
+        "ikon": "server"
+      }
+    },
+    {
+      "id": "redis",
+      "label": "Redis",
+      "gambar": {
+        "logo": "redis"
+      },
+      "catatan": "stok tiket"
+    },
+    {
+      "id": "postgres",
+      "label": "PostgreSQL",
+      "gambar": {
+        "logo": "postgresql"
+      }
+    }
+  ],
+  "edge": [
+    {
+      "dari": "app",
+      "ke": "postgres"
+    },
+    {
+      "dari": "app",
+      "ke": "redis",
+      "label": "GET"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

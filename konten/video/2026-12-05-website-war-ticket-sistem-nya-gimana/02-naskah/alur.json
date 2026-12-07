@@ -1,0 +1,29 @@
+{
+  "versi": 9,
+  "judul": "War Ticket: Cara Handle User Rebutan Barengan",
+  "hook": "Kenapa website tiket bisa tumbang pas war ticket?",
+  "poin": [
+    {
+      "judul": "Sebar trafik pakai load balancer",
+      "inti": "Satu server nggak akan kuat. Taruh load balancer di depan, bagi request ke beberapa instance aplikasi. Jalankan di Kubernetes supaya scaling-nya cepat dan kalau satu instance mati, yang lain masih jalan."
+    },
+    {
+      "judul": "Cek stok di Redis, kunci pengurangannya",
+      "inti": "Jangan tembak PostgreSQL tiap user cek sisa tiket. Simpan stok di Redis, pakai GET buat baca. Saat ngurangin stok, operasinya harus atomik atau pakai lock, bukan baca-dulu-tulis-belakangan, biar stok nggak minus."
+    },
+    {
+      "judul": "Antrikan pesanan pakai Kafka",
+      "inti": "Begitu user klik beli, jangan langsung tulis ke PostgreSQL. Lempar ke Kafka, proses bertahap sesuai kapasitas. Yang kalah war dapat notifikasi habis, database nggak jebol."
+    },
+    {
+      "judul": "PostgreSQL: replica buat baca, sharding buat tulis",
+      "inti": "Beban baca diarahkan ke replica. Kalau data sudah besar, pecah tabel berdasarkan event atau region. Tujuannya jaga latency tetap rendah dan throughput tetap naik."
+    }
+  ],
+  "penutup": "Intinya tiga lapis: sebar trafik, antrikan pesanan, tulis dengan aman. Sisanya soal latency dan throughput yang diukur, bukan ditebak.",
+  "perlu_dicek": [
+    "Angka kapasitas, benchmark, atau latensi konkret sengaja tidak dicantumkan; verifikasi bila ingin menambah data.",
+    "Pastikan operasi atomik atau lock di Redis yang disebut sesuai versi dan konfigurasi yang dipakai.",
+    "Strategi sharding per event atau region masih usulan, perlu divalidasi dengan pola akses nyata."
+  ]
+}

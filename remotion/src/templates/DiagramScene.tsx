@@ -5,6 +5,7 @@ import {
   gabungKotak,
   hitungTingkat,
   type Kotak,
+  headingTampil,
 } from "@creative-hub/core";
 import { EdgeDiagram, NodeDiagram } from "../components/DiagramUnsur";
 import { Heading } from "../components/Heading";
@@ -38,7 +39,7 @@ export const DiagramScene: React.FC<TemplateProps> = ({
   const { s, konten } = tata;
   const lanskap = konten.lebar > konten.tinggi;
 
-  const ruangHeading = 200 * s;
+  const ruangHeading = headingTampil(scene) ? 200 * s : 40 * s;
   const area = {
     x: 0,
     y: ruangHeading,
@@ -57,13 +58,15 @@ export const DiagramScene: React.FC<TemplateProps> = ({
   const silang = lanskap ? area.tinggi : area.lebar;
   const selUtama = utama / jumlahTingkat;
   const selSilang = silang / maksSejajar;
+  // Di layar tegak kotak boleh lebih besar supaya diagram mengisi layar dan
+  // labelnya terbaca di HP.
   const lebarKotak = Math.min(
     lanskap ? selUtama * 0.6 : selSilang * 0.82,
-    340 * s,
+    (lanskap ? 340 : 460) * s,
   );
   const tinggiKotak = Math.min(
-    lanskap ? selSilang * 0.62 : selUtama * 0.58,
-    150 * s,
+    lanskap ? selSilang * 0.62 : selUtama * 0.5,
+    (lanskap ? 150 : 180) * s,
   );
   const adaGambar = d.node.some((n) => n.gambar);
 
@@ -137,7 +140,7 @@ export const DiagramScene: React.FC<TemplateProps> = ({
         }}
       >
         <Heading
-          teks={scene.heading}
+          teks={headingTampil(scene) ? scene.heading : ""}
           tema={tema}
           ukuran={(lanskap ? 64 : 72) * s}
           s={s}

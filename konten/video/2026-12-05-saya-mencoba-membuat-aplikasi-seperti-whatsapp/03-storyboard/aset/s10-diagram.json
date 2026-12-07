@@ -1,0 +1,69 @@
+{
+  "id": "s10-diagram",
+  "jenis": "diagram",
+  "tata": "otomatis",
+  "node": [
+    {
+      "id": "pesan",
+      "label": "amplop pesan",
+      "gambar": {
+        "ikon": "dokumen"
+      }
+    },
+    {
+      "id": "db",
+      "label": "laci simpan",
+      "gambar": {
+        "ikon": "database"
+      },
+      "catatan": "simpan"
+    },
+    {
+      "id": "nomor",
+      "label": "cap #5",
+      "gambar": {
+        "ikon": "commit"
+      },
+      "catatan": "urut"
+    },
+    {
+      "id": "tmp",
+      "label": "id tmp-9",
+      "gambar": {
+        "ikon": "kode"
+      },
+      "catatan": "sementara"
+    },
+    {
+      "id": "ganda",
+      "label": "salinan dobel",
+      "gambar": {
+        "ikon": "silang"
+      },
+      "catatan": "dobel"
+    }
+  ],
+  "edge": [
+    {
+      "dari": "pesan",
+      "ke": "db",
+      "label": "simpan"
+    },
+    {
+      "dari": "pesan",
+      "ke": "nomor",
+      "label": "cap"
+    },
+    {
+      "dari": "pesan",
+      "ke": "tmp",
+      "label": "id"
+    },
+    {
+      "dari": "pesan",
+      "ke": "ganda",
+      "label": "dobel"
+    }
+  ],
+  "status_cek": "lolos-otomatis"
+}

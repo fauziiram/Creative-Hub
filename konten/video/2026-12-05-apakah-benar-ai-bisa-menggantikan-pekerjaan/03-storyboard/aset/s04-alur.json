@@ -1,0 +1,43 @@
+{
+  "id": "s04-alur",
+  "jenis": "alur",
+  "node": [
+    {
+      "id": "repo",
+      "label": "repo-sederhana",
+      "gambar": {
+        "ikon": "folder"
+      }
+    },
+    {
+      "id": "tugas",
+      "label": "Tambah fitur",
+      "gambar": {
+        "ikon": "dokumen"
+      }
+    },
+    {
+      "id": "ai",
+      "label": "AI",
+      "gambar": {
+        "ikon": "cpu"
+      }
+    }
+  ],
+  "langkah": [
+    {
+      "dari": "repo",
+      "ke": "tugas",
+      "label": "siapkan tugas",
+      "ikon": "dokumen",
+      "pada_kata": 43
+    },
+    {
+      "dari": "tugas",
+      "ke": "ai",
+      "label": "kirim ke AI",
+      "ikon": "roket",
+      "pada_kata": 44
+    }
+  ]
+}

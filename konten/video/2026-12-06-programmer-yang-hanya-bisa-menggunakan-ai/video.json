@@ -1,0 +1,101 @@
+{
+  "id": "2026-12-06-programmer-yang-hanya-bisa-menggunakan-ai",
+  "judul": "Cukup Pandai Prompt? Risiko Programmer yang Cuma Pakai AI",
+  "ide": {
+    "teks": "Programmer yang hanya bisa menggunakan AI akan kesulitan di masa depan?.\nHook: Kalau satu-satunya skill kamu adalah menulis prompt, apa yang tersisa ketika AI-nya salah?\nSudut: Risiko bergantung penuh pada AI tanpa kemampuan menilai hasilnya, disampaikan tanpa menolak AI.\nMasalah: Banyak pemula membangun aplikasi lewat prompt dan tidak tahu harus berbuat apa saat muncul bug yang aneh.\nPertanyaan: Apakah programmer yang hanya bisa memakai AI akan kesulitan di masa depan?\nAlur:\n- Nyatakan opini di awal.\n- Demo: AI membuat fitur, lalu saya tunjukkan masalahnya.\n- Jelaskan kenapa pemahaman dibutuhkan untuk menilai.\n- Sisi lawan: AI makin baik dan bisa memperbaiki dirinya.\n- Kesimpulan: pakai AI, tapi tetap bangun dasarnya.\nPenutup: Menurutmu 'cukup pandai prompt' itu cukup atau tidak?",
+    "durasi_detik": 60,
+    "format": "9:16",
+    "penonton": "umum",
+    "jenis_hook": "question",
+    "sensitif": false,
+    "bank": "op-05"
+  },
+  "gaya": {
+    "tema": "cetak-biru"
+  },
+  "tahap_aktif": "storyboard",
+  "gerbang": {
+    "alur": {
+      "status": "disetujui",
+      "versi": 1,
+      "pada": "2026-12-06T16:48:38.347Z"
+    },
+    "naskah": {
+      "status": "disetujui",
+      "versi": 1,
+      "terkunci": true,
+      "pada": "2026-12-06T16:49:03.938Z"
+    },
+    "storyboard": {
+      "status": "butuh aset",
+      "versi": 1
+    },
+    "render": {
+      "status": "belum"
+    }
+  },
+  "jejak": {
+    "alur": {
+      "ide": "d1f001faea81"
+    },
+    "naskah": {
+      "alur": "b9e5ce0c73f1"
+    },
+    "storyboard": {
+      "disetujui": false,
+      "scene": {
+        "s01": {
+          "kalimat": "ba98d719aa11"
+        },
+        "s02": {
+          "kalimat": "f0655e7cd8c6"
+        },
+        "s03": {
+          "kalimat": "fc623aaf4940"
+        },
+        "s04": {
+          "kalimat": "f5202f862457"
+        },
+        "s05": {
+          "kalimat": "6421b1717c51"
+        },
+        "s06": {
+          "kalimat": "4c5151ff6df2"
+        },
+        "s07": {
+          "kalimat": "621d19139752"
+        },
+        "s08": {
+          "kalimat": "4fd0971ceab9"
+        },
+        "s09": {
+          "kalimat": "9a7985dc62bf"
+        },
+        "s10": {
+          "kalimat": "17c320182ac4"
+        },
+        "s11": {
+          "kalimat": "3320c2ef9668"
+        },
+        "s12": {
+          "kalimat": "2bbd00e0b5c3"
+        },
+        "s13": {
+          "kalimat": "69374d59b169"
+        },
+        "s14": {
+          "kalimat": "d9e6608357ff"
+        },
+        "s15": {
+          "kalimat": "c496ca848a63"
+        },
+        "s16": {
+          "kalimat": "a6617c5f8394"
+        },
+        "s17": {
+          "kalimat": "884eca2d6fc7"
+        }
+      }
+    }
+  }
+}
